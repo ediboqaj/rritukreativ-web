@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio — Rritu Kreativ Studio</title>
+<meta name="description" content="Rritu Kreativ Studio — an independent brand and digital design practice.">
+<script>try{if(sessionStorage.getItem('k-wipe')==='1')document.documentElement.classList.add('wipe-in')}catch(e){}</script>
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-page="studio">
+
+<div class="wipe" id="wipe"></div>
+<div class="app-bg"></div>
+<div class="grain"></div>
+<div class="gradient gradient--top"></div>
+
+<header class="nav grid" id="nav">
+  <a class="nav__logo" href="index.html"><b>Rritu</b>&nbsp;Kreativ</a>
+  <ul class="nav__links">
+    <li><a class="nav__link" href="works.html"><span data-roll>All works</span><span class="nav__link-dot"></span></a></li>
+    <li><a class="nav__link is-current" href="studio.html"><span data-roll>Studio</span><span class="nav__link-dot"></span></a></li>
+    <li><a class="nav__link" href="contacts.html"><span data-roll>Contact</span><span class="nav__link-dot"></span></a></li>
+  </ul>
+  <div class="nav__lang">
+    <button class="nav__lang-btn" type="button">sq</button>
+    <span class="nav__lang-sep">/</span>
+    <button class="nav__lang-btn is-active" type="button">en</button>
+  </div>
+  <button class="nav__menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="mobileMenu">Menu</button>
+</header>
+
+<nav class="mobile-menu" id="mobileMenu" aria-hidden="true">
+  <div class="mobile-menu__nav">
+    <a class="mobile-menu__link" href="index.html">Home</a>
+    <a class="mobile-menu__link" href="works.html">All works</a>
+    <a class="mobile-menu__link" href="studio.html">Studio</a>
+    <a class="mobile-menu__link" href="contacts.html">Contact</a>
+  </div>
+  <p class="label" style="margin:0;opacity:.6">Brand &amp; digital design studio</p>
+</nav>
+
+<main class="page">
+
+  <section class="page-hero wrap">
+    <p class="eyebrow label" data-reveal="up"><span class="dot"></span>Studio — est. 2017</p>
+    <h1 class="hero-title">
+      <span class="hero-title__line" data-reveal="words">We don't decorate.</span>
+      <span class="hero-title__line" data-reveal="words">We build brands</span>
+      <span class="hero-title__line" data-reveal="words">that take a stance.</span>
+    </h1>
+    <p class="lede" data-reveal="words">Rritu Kreativ Studio is an independent brand and digital design practice. This is placeholder copy — swap it for the real studio introduction; the type, the spacing and the motion are already in place. Branding / Digital / Type / Packaging.</p>
+  </section>
+
+  <section class="section about grid">
+    <figure class="about__media" data-reveal="up">
+      <img src="https://picsum.photos/seed/kern-studio/900/1100" alt="The studio" loading="lazy" decoding="async">
+    </figure>
+    <div class="about__text">
+      <p class="label section__kick" data-reveal="up">Philosophy</p>
+      <p class="about__p" data-reveal="words">For us, design is total: form and function are not two separate things. A brand is not a logo on a shelf — it is every point where an idea touches a person, from a letterhead to a loading state.</p>
+      <p class="about__p" data-reveal="words">We work in small, senior teams and stay close to the craft: drawing type, setting pages, printing proofs, shipping code. Placeholder copy again — replace it with the studio's own words when they're ready.</p>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <h2 class="display-title" data-reveal="words">Services</h2>
+    <ul class="services">
+      <li class="service" data-reveal="up"><span class="service__num label">01</span><span class="service__name">Branding &amp; visual identity</span><span class="service__desc">Naming, logo systems, guidelines and every asset a brand needs to stay coherent.</span></li>
+      <li class="service" data-reveal="up"><span class="service__num label">02</span><span class="service__name">Packaging design</span><span class="service__desc">Structure, materials and print production, from a single label to a full range.</span></li>
+      <li class="service" data-reveal="up"><span class="service__num label">03</span><span class="service__name">Editorial design</span><span class="service__desc">Books, magazines and catalogues — grids, typography and sequencing.</span></li>
+      <li class="service" data-reveal="up"><span class="service__num label">04</span><span class="service__name">Type design</span><span class="service__desc">Custom typefaces and lettering, engineered for print and screen.</span></li>
+      <li class="service" data-reveal="up"><span class="service__num label">05</span><span class="service__name">Web design &amp; UI/UX</span><span class="service__desc">Sites and products designed and built in-house, motion included.</span></li>
+      <li class="service" data-reveal="up"><span class="service__num label">06</span><span class="service__name">Motion &amp; social</span><span class="service__desc">Animation systems and content formats that keep a brand moving.</span></li>
+      <li class="service" data-reveal="up"><span class="service__num label">07</span><span class="service__name">Naming &amp; copywriting</span><span class="service__desc">Words that sound like the brand looks.</span></li>
+      <li class="service" data-reveal="up"><span class="service__num label">08</span><span class="service__name">Art direction</span><span class="service__desc">Photography, styling and campaign direction across every channel.</span></li>
+    </ul>
+  </section>
+
+  <section class="section wrap">
+    <p class="label section__kick" data-reveal="up">Team</p>
+    <div class="team-grid">
+      <figure class="member" data-reveal="up">
+        <img src="https://picsum.photos/seed/team1/600/750" alt="" loading="lazy" decoding="async">
+        <figcaption><span class="member__name">Alex Ferri</span><span class="member__role label">Co-founder / Creative Director</span></figcaption>
+      </figure>
+      <figure class="member" data-reveal="up">
+        <img src="https://picsum.photos/seed/team2/600/750" alt="" loading="lazy" decoding="async">
+        <figcaption><span class="member__name">Sam Greco</span><span class="member__role label">Co-founder / Strategy</span></figcaption>
+      </figure>
+      <figure class="member" data-reveal="up">
+        <img src="https://picsum.photos/seed/team3/600/750" alt="" loading="lazy" decoding="async">
+        <figcaption><span class="member__name">Nora Bianchi</span><span class="member__role label">Graphic Designer</span></figcaption>
+      </figure>
+      <figure class="member" data-reveal="up">
+        <img src="https://picsum.photos/seed/team4/600/750" alt="" loading="lazy" decoding="async">
+        <figcaption><span class="member__name">Iris Kalb</span><span class="member__role label">Type Designer</span></figcaption>
+      </figure>
+      <figure class="member" data-reveal="up">
+        <img src="https://picsum.photos/seed/team5/600/750" alt="" loading="lazy" decoding="async">
+        <figcaption><span class="member__name">Leo Marra</span><span class="member__role label">Developer</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <p class="label section__kick" data-reveal="up">Recognition</p>
+    <ul class="awards">
+      <li class="award" data-reveal="up"><span class="award__year label">2025</span><span class="award__name">Site of the Day</span><span class="award__what label">Harbour Studio</span></li>
+      <li class="award" data-reveal="up"><span class="award__year label">2025</span><span class="award__name">Honorable Mention</span><span class="award__what label">Northline</span></li>
+      <li class="award" data-reveal="up"><span class="award__year label">2024</span><span class="award__name">Website of the Day</span><span class="award__what label">Tap Two</span></li>
+      <li class="award" data-reveal="up"><span class="award__year label">2024</span><span class="award__name">Best Identity — shortlist</span><span class="award__what label">Atlas Invest</span></li>
+      <li class="award" data-reveal="up"><span class="award__year label">2023</span><span class="award__name">Type Directors Selection</span><span class="award__what label">Meridian Grotesk</span></li>
+      <li class="award" data-reveal="up"><span class="award__year label">2023</span><span class="award__name">Editorial Design Award</span><span class="award__what label">Passage Weekly</span></li>
+      <li class="award" data-reveal="up"><span class="award__year label">2022</span><span class="award__name">Developer Award</span><span class="award__what label">Harbour Studio</span></li>
+      <li class="award" data-reveal="up"><span class="award__year label">2022</span><span class="award__name">Honorable Mention</span><span class="award__what label">Public Health Review</span></li>
+      <li class="award" data-reveal="up"><span class="award__year label">2021</span><span class="award__name">Poster of the Year — shortlist</span><span class="award__what label">Cantans Festival</span></li>
+      <li class="award" data-reveal="up"><span class="award__year label">2021</span><span class="award__name">Packaging Selection</span><span class="award__what label">Brine &amp; Co</span></li>
+      <li class="award" data-reveal="up"><span class="award__year label">2020</span><span class="award__name">Photography Annual</span><span class="award__what label">Salt Road</span></li>
+      <li class="award" data-reveal="up"><span class="award__year label">2019</span><span class="award__name">Regional Design Prize</span><span class="award__what label">Circolo Notte</span></li>
+    </ul>
+  </section>
+
+</main>
+
+<div id="siteFooter"></div>
+<div class="cursor" id="cursor"><span class="cursor__label" id="cursorLabel"></span></div>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

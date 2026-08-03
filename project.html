@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project — Rritu Kreativ Studio</title>
+<meta name="description" content="A Rritu Kreativ Studio project.">
+<script>try{if(sessionStorage.getItem('k-wipe')==='1')document.documentElement.classList.add('wipe-in')}catch(e){}</script>
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-page="project">
+
+<div class="wipe" id="wipe"></div>
+<div class="app-bg"></div>
+<div class="grain"></div>
+<div class="gradient gradient--top"></div>
+
+<header class="nav grid" id="nav">
+  <a class="nav__logo" href="index.html"><b>Rritu</b>&nbsp;Kreativ</a>
+  <ul class="nav__links">
+    <li><a class="nav__link" href="works.html"><span data-roll>All works</span><span class="nav__link-dot"></span></a></li>
+    <li><a class="nav__link" href="studio.html"><span data-roll>Studio</span><span class="nav__link-dot"></span></a></li>
+    <li><a class="nav__link" href="contacts.html"><span data-roll>Contact</span><span class="nav__link-dot"></span></a></li>
+  </ul>
+  <div class="nav__lang">
+    <button class="nav__lang-btn" type="button">sq</button>
+    <span class="nav__lang-sep">/</span>
+    <button class="nav__lang-btn is-active" type="button">en</button>
+  </div>
+  <button class="nav__menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="mobileMenu">Menu</button>
+</header>
+
+<nav class="mobile-menu" id="mobileMenu" aria-hidden="true">
+  <div class="mobile-menu__nav">
+    <a class="mobile-menu__link" href="index.html">Home</a>
+    <a class="mobile-menu__link" href="works.html">All works</a>
+    <a class="mobile-menu__link" href="studio.html">Studio</a>
+    <a class="mobile-menu__link" href="contacts.html">Contact</a>
+  </div>
+  <p class="label" style="margin:0;opacity:.6">Brand &amp; digital design studio</p>
+</nav>
+
+<main class="page">
+
+  <section class="proj-head wrap">
+    <p class="eyebrow label" data-reveal="up"><span class="dot"></span><span id="projYear">[2025]</span></p>
+    <h1 class="hero-title" id="projTitle" data-reveal="words">Project</h1>
+  </section>
+
+  <figure class="proj-hero" data-reveal="up">
+    <img id="projHero" alt="" decoding="async">
+  </figure>
+
+  <section class="proj-meta grid">
+    <div class="meta-block" data-reveal="up">
+      <p class="label">Categories</p>
+      <p id="projCats"></p>
+    </div>
+    <div class="meta-block" data-reveal="up">
+      <p class="label">Roles</p>
+      <ul id="projRoles"></ul>
+    </div>
+    <div class="meta-block meta-block--intro" data-reveal="up">
+      <p class="label">About</p>
+      <p id="projIntro"></p>
+    </div>
+  </section>
+
+  <div id="projBody"></div>
+
+  <a class="next wrap" id="nextLink" href="#" data-cursor="Next">
+    <p class="label">Next project</p>
+    <span class="next__title" id="nextTitle"></span>
+  </a>
+
+</main>
+
+<div id="siteFooter"></div>
+<div class="cursor" id="cursor"><span class="cursor__label" id="cursorLabel"></span></div>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

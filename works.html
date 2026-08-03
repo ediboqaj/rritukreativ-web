@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All works — Rritu Kreativ Studio</title>
+<meta name="description" content="All projects by Rritu Kreativ Studio — branding, editorial, type and web design.">
+<script>try{if(sessionStorage.getItem('k-wipe')==='1')document.documentElement.classList.add('wipe-in')}catch(e){}</script>
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-page="works">
+
+<div class="wipe" id="wipe"></div>
+<div class="app-bg"></div>
+<div class="grain"></div>
+<div class="gradient gradient--top"></div>
+
+<header class="nav nav--works" id="nav">
+  <a class="nav__logo" href="index.html"><b>Rritu</b>&nbsp;Kreativ</a>
+
+  <!-- centred in the bar, the way K95 carries it on this page only -->
+  <div class="view-switch" id="viewSwitch" role="group" aria-label="Layout">
+    <span class="view-switch__pill" aria-hidden="true"></span>
+    <button type="button" class="view-btn is-active" data-view="grid">Grid</button>
+    <button type="button" class="view-btn" data-view="list">List</button>
+  </div>
+
+  <div class="nav__right">
+    <ul class="nav__links">
+      <li><a class="nav__link is-current" href="works.html"><span data-roll>All works</span><span class="nav__link-dot"></span></a></li>
+      <li><a class="nav__link" href="studio.html"><span data-roll>Studio</span><span class="nav__link-dot"></span></a></li>
+      <li><a class="nav__link" href="contacts.html"><span data-roll>Contact</span><span class="nav__link-dot"></span></a></li>
+    </ul>
+    <div class="nav__lang">
+      <button class="nav__lang-btn" type="button">sq</button>
+      <span class="nav__lang-sep">/</span>
+      <button class="nav__lang-btn is-active" type="button">en</button>
+    </div>
+    <button class="nav__menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="mobileMenu">Menu</button>
+  </div>
+</header>
+
+<nav class="mobile-menu" id="mobileMenu" aria-hidden="true">
+  <div class="mobile-menu__nav">
+    <a class="mobile-menu__link" href="index.html">Home</a>
+    <a class="mobile-menu__link" href="works.html">All works</a>
+    <a class="mobile-menu__link" href="studio.html">Studio</a>
+    <a class="mobile-menu__link" href="contacts.html">Contact</a>
+  </div>
+  <p class="label" style="margin:0;opacity:.6">Brand &amp; digital design studio</p>
+</nav>
+
+<!-- No hero and no footer: the page loops, so anything that exists once
+     would either repeat or never come back. K95's works page is the same —
+     its document is exactly one viewport tall and never scrolls natively. -->
+<main class="page page--loop">
+  <h1 class="sr-only">All works</h1>
+  <div class="works-grid" id="worksGrid"></div>
+  <ul class="works-list" id="worksList"></ul>
+
+  <!-- floating category pill: collapsed it shows only the active one -->
+  <div class="works-filter" id="filters" aria-label="Filter projects by category"></div>
+</main>
+<div class="cursor" id="cursor"><span class="cursor__label" id="cursorLabel"></span></div>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

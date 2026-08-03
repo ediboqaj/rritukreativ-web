@@ -1,0 +1,42 @@
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-workspace
+
+# Logs / temp
+*.log
+npm-debug.log*
+yarn-error.log*
+*.tmp
+*.bak
+.cache/
+
+# Dependencies and build output — none today, but this is a static site
+# that will likely grow a bundler or a deploy step later.
+node_modules/
+dist/
+build/
+.parcel-cache/
+
+# Env / secrets — never commit these
+.env
+.env.*
+!.env.example
+
+# Local preview server artefacts
+.venv/
+__pycache__/

@@ -1,0 +1,16 @@
+# Normalise line endings: LF in the repository, whatever the OS checks out.
+# Without this, committing from Windows stores CRLF and every file looks
+# rewritten to anyone on macOS or Linux.
+* text=auto eol=lf
+
+*.html text
+*.css  text
+*.js   text
+*.md   text
+
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.webp binary
+*.woff  binary
+*.woff2 binary
