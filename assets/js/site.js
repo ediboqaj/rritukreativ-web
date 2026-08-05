@@ -40,47 +40,313 @@ function wrapLoop(sm){
 
 /* ==========================================================
    CONTENT
-   The first 13 entries mirror index.html's PROJECTS array in
-   the same order — the homepage links to project.html?p=N by
-   that index, so the order is load-bearing. The rest exist
-   only here (home says "13 / 20 selected works").
+   Every entry mirrors index.html's PROJECTS array in the same
+   order — the homepage links to project.html?p=N by that
+   index, so the order is load-bearing. Add a client here and
+   it must go there too, in the same position.
+
+   The NAMES are real. So are the services. One field is not:
+
+   cat  — the services actually delivered. These drive the works
+          filter and its live counts, so the spelling has to match
+          exactly across entries; a stray "Brand" would open a
+          second pill next to "Branding". Kept in one fixed order
+          — Branding, Web Design, Video, Content Creation, Social
+          Media — so no card contradicts the page it opens.
+   year — genuinely unknown, so it renders as a dash on the
+          project page rather than a plausible wrong number.
+
+   DESCRIPTIONS go here too, and both are optional:
+
+     intro    the paragraph under the project title
+     sections up to three { h: heading, t: body } movements
+              down the page, each one followed by photos
+
+   Leave either off, or empty, and the generic placeholder copy
+   is used instead — so they can be filled in one client at a
+   time without the page ever looking half-built.
+
+   THE COPY BELOW IS WRITTEN FROM TWO SOURCES ONLY — the
+   photographs in assets/img/work/, and the live sites, all six
+   of them our builds. Listed here so a future edit can check a
+   claim instead of guessing at one:
+
+     hotelcentrumprizren.com    the hotel, its restaurant, and
+                                Utopia on the roof — three of our
+                                projects are one building
+     utopia-rooftop.com         the roof, on its own domain
+     inkfectiontatto.com        Shadervan, Prizren
+     vasoffice.com              architecture, Prizren
+     bauvision-sanierung.de     Schorndorf, Germany
+     twinrims.com               resolves to TwinTeam GmbH,
+                                Beringen, Switzerland
+
+   Nothing claims a result, a date, a budget or a headcount,
+   because none of that is known here.
+   Read it as a first draft in the studio's voice and cut freely;
+   the one rule is that a sentence has to stay true to the photos
+   sitting under it, since a visitor sees both at once.
+
+   Three sections per project is not arbitrary — the layout
+   variants cycle full / two / offset, which consumes exactly
+   1 + 2 + 1 = 4 photos, matching 01–04 in every folder. Add a
+   fourth section and the page starts asking for 05.
+
+   `t` is written into innerHTML, so no raw & or angle brackets
+   in the body copy — spell "and". `intro` goes in via
+   textContent and takes anything.
    ========================================================== */
 var PROJECTS = [
-  { title:'Northline',            cat:['Branding','Packaging'],   year:2025 },
-  { title:'Vela Card',            cat:['Branding'],               year:2024 },
-  { title:'Tap Two',              cat:['Branding','Web Design'],  year:2024 },
-  { title:'Passage Weekly',       cat:['Editorial'],              year:2023 },
-  { title:'Cosmo Lab',            cat:['Branding'],               year:2025 },
-  { title:'Public Health Review', cat:['Editorial'],              year:2022 },
-  { title:'Meridian Grotesk',     cat:['Type Design'],            year:2023 },
-  { title:'Atlas Invest',         cat:['Branding'],               year:2024 },
-  { title:'Cantans Festival',     cat:['Branding'],               year:2021 },
-  { title:'Harbour Studio',       cat:['Web Design'],             year:2022 },
-  { title:'Ortiga Design Week',   cat:['Branding','Editorial'],   year:2023 },
-  { title:'Twelve Archive',       cat:['Editorial'],              year:2021 },
-  { title:'Salt Road',            cat:['Editorial','Photography'],year:2020 },
-  { title:'Foglio Uno',           cat:['Type Design'],            year:2022 },
-  { title:'Brine & Co',           cat:['Branding','Packaging'],   year:2021 },
-  { title:'Museo Ferro',          cat:['Editorial'],              year:2020 },
-  { title:'Circolo Notte',        cat:['Branding'],               year:2019 },
-  { title:'Quartz Radio',         cat:['Web Design'],             year:2020 },
-  { title:'Ponte Books',          cat:['Editorial'],              year:2019 },
-  { title:'Lira Festival',        cat:['Branding'],               year:2019 }
+  { title:'Hotel Centrum', cat:['Branding','Web Design','Content Creation','Social Media'], year:'—',
+    intro:'The first hotel in Prizren built to international standards in the years after the '
+    + 'war, still run by the family who founded it. The history was the strongest thing it had; '
+    + 'our job was an identity equal to it, and the photography and feed that keep it in view.',
+    sections:[
+      { h:'Identity',
+        t:'Warm wood, brass and a plain wordmark, drawn to sit on a key card, a door sign and a '
+        + 'phone screen without being redrawn for any of them. The old town starts at the door, '
+        + 'so it became an illustrated motif that can hold a surface on its own.' },
+      { h:'The site',
+        t:'A hotel site earns its keep at one moment, the decision to book, so everything is a '
+        + 'short route to it — the rooms, the dining room, Utopia on the roof, events and the '
+        + 'shuttle from the airport. Prizren gets its own guide alongside them, because a '
+        + 'visitor chooses the street before they choose the room.' },
+      { h:'Photography and social',
+        t:'Shot inside the building rather than staged around it: the reception desk, the '
+        + 'telephone in the corridor, a coffee before service. Available light and no gloss, '
+        + 'because the point is what a guest actually walks into — and the feed then runs on '
+        + 'that same library, planned ahead and kept to a rhythm the hotel can hold all season.' }
+    ] },
+
+  { title:'Restaurant Centrum', cat:['Branding','Content Creation','Social Media'], year:'—',
+    intro:'The hotel’s dining room, cooking Kosovar food with a modern hand. The kitchen was '
+    + 'already good; the pictures had to agree with the plate.',
+    sections:[
+      { h:'Identity',
+        t:'A quiet mark and a palette lifted straight out of the room — timber, stone and the '
+        + 'gold of the table linen. Restrained on purpose, so that it never competes with what '
+        + 'is on the plate, and so it sits under the hotel without vanishing into it.' },
+      { h:'The food',
+        t:'Photographed as it leaves the pass, on the slate it is served on, lit warm rather '
+        + 'than clinical. Every dish shot the way it arrives at the table instead of being '
+        + 'rebuilt for the camera.' },
+      { h:'Social',
+        t:'A month of posts planned at a time, so the feed reads as one restaurant with one '
+        + 'voice rather than a run of separate photographs.' }
+    ] },
+
+  { title:'Utopia Rooftop', cat:['Branding','Web Design','Content Creation','Social Media'], year:'—',
+    intro:'Third floor of Hotel Centrum, with the old town spread out underneath it. A rooftop '
+    + 'is read at night, in low light, from a table — so Utopia got a monogram, a menu worth '
+    + 'holding, a site that takes the booking, and the photography and feed that carry all of it.',
+    sections:[
+      { h:'Identity',
+        t:'One monogram, drawn to work small and in the dark — gold on navy, pressed into the '
+        + 'coasters and foiled on the menu. It had to read as its own address rather than as a '
+        + 'hotel amenity, at a size where a logo is a shape before it is a name.' },
+      { h:'The site',
+        t:'The old town falls quiet and a hidden universe opens over the rooftops of Prizren. '
+        + 'The navigation is written the way that is spoken — The Rooftop, The Experience, The '
+        + 'Invitation — so a visitor is being invited rather than handed a menu bar. Booking '
+        + 'then runs on a plan of the roof itself: the date, the hour and the actual table, '
+        + 'because up here which table you get is most of what you are choosing.' },
+      { h:'Menu, photography and social',
+        t:'The list is a bound book rather than a card — heavy, navy, foil-blocked — and the '
+        + 'golden hour is sold as an event rather than a drink. Cocktails shot on the bar in the '
+        + 'light the bar actually has, grain and shadow left in, because a rooftop lit like a '
+        + 'studio looks like anywhere else.' }
+    ] },
+
+  { title:'Nook95', cat:['Content Creation','Social Media'], year:'—',
+    intro:'Nook 95 stands where the old Corner Bar stood, and that history was the strongest '
+    + 'thing it had. We built the content around it — archive beside new photography, and a feed '
+    + 'that keeps telling the story.',
+    sections:[
+      { h:'The story',
+        t:'E Kaluara Krijoi te Ardhmen. Archive photographs of the Corner Bar run in the feed '
+        + 'alongside the tables of today, so the place is introduced as a continuation rather '
+        + 'than as a new opening.' },
+      { h:'Photography',
+        t:'Black and white for the room and the people in it, full colour for the food. Two '
+        + 'registers in one feed, and the contrast between them carries more of the voice than '
+        + 'any single post does.' },
+      { h:'Social',
+        t:'Planned in advance, published on a steady rhythm and answered in the comments. On a '
+        + 'bar this local, community management is most of the work.' }
+    ] },
+
+  { title:'Casper Go', cat:['Branding','Content Creation','Social Media'], year:'—',
+    intro:'Food delivery lives on a phone and arrives in a paper bag. Casper Go needed an '
+    + 'identity that survives both, so we drew one, photographed it and ran the feed it lives on.',
+    sections:[
+      { h:'Identity',
+        t:'A wordmark with a wobble in it, an orange you can pick out through a car window, and '
+        + 'a delivery mark that still reads at the size of an app icon. None of it is quiet, '
+        + 'which is the point.' },
+      { h:'Packaging and the world around it',
+        t:'The bag is the only part of the brand a customer actually holds, so it carries the '
+        + 'logo at full size. Around it an illustrated cast — Casper World — gives the feed '
+        + 'something to run on when there is no new photograph.' },
+      { h:'Content and social',
+        t:'Shot where the food is really collected: a hand through a car window, a bag on an '
+        + 'orange stool, the van mark on the side of the box. Porosia. K’tu.' }
+    ] },
+
+  { title:'Sunna Collection', cat:['Content Creation','Social Media'], year:'—',
+    intro:'Evening and bridal wear sells on drape, light and a single silhouette. We photograph '
+    + 'Sunna Collection and run its feed — the clothes treated as objects worth framing.',
+    sections:[
+      { h:'Look book',
+        t:'Each piece lit on its own against warm ground and shot for the fall of the fabric '
+        + 'rather than the styling around it. Gowns photographed the way jewellery is.' },
+      { h:'The frame',
+        t:'A gilded frame turns a product shot into a portrait and gives a seasonal drop — '
+        + 'Vjeshtë 2025 — an edge that is recognisable in a feed otherwise full of clothes.' },
+      { h:'Social',
+        t:'Studio work and worn shots alternate, so every piece is shown both as it hangs and '
+        + 'as it moves.' }
+    ] },
+
+  { title:'Selita', cat:['Content Creation','Social Media'], year:'—',
+    intro:'A dark room, a gold monogram and a wall of wine. Selita is photographed and published '
+    + 'the way it is experienced — after sunset.',
+    sections:[
+      { h:'Photography',
+        t:'Low light, kept low. The bottles behind the bar, a coupe on the pass, the wine wall '
+        + 'lit from inside — exposed for the room rather than corrected back to daylight.' },
+      { h:'Type and captions',
+        t:'A gold script set over the photograph carries the short lines — But first, cocktail — '
+        + 'so a post lands at a glance, which is all a post gets.' },
+      { h:'Social',
+        t:'A planned calendar of drinks, dishes and the room itself, published to a schedule the '
+        + 'bar can hold through a whole season rather than a good month.' }
+    ] },
+
+  { title:'TwinRims', cat:['Web Design'], year:'—',
+    intro:'Premium-Veredelung für dein Fahrzeug. Wheels, wraps and exhaust systems out of a '
+    + 'workshop in Beringen — work nobody wants until they have seen it finished, which is the '
+    + 'whole brief for the site.',
+    sections:[
+      { h:'Approach',
+        t:'Nothing here is bought off a page: a customer picks a look, then books the car in. So '
+        + 'the site is a portfolio and not a shop — no prices, no cart, just the work at full '
+        + 'width and a short route to getting in touch.' },
+      { h:'Interface',
+        t:'The photography is the product, so the design gets out of its way. Dark ground, '
+        + 'full-bleed images, and type small enough that a wheel never has to share the screen '
+        + 'with a paragraph.' },
+      { h:'Build',
+        t:'German throughout, and responsive down to a phone, because a good half of this gets '
+        + 'looked at while standing next to the car.' }
+    ] },
+
+  { title:'BauVision Sanierung', cat:['Web Design'], year:'—',
+    intro:'A renovation and interior fit-out firm in Schorndorf, selling work that is only '
+    + 'visible once it is finished. The site had to make the finished thing the argument.',
+    sections:[
+      { h:'Structure',
+        t:'Ihre Vision. Unser Handwerk. The headline does the selling; under it the site answers '
+        + 'what a client actually arrives wanting to know, in that order — who you are, what you '
+        + 'do, how to reach you. The four Leistungen sit together on one page: Sanierungen, '
+        + 'Trockenbau, schlüsselfertige Bäder, Bodenbeläge.' },
+      { h:'Interface',
+        t:'One red against white, and a lot of air. The photographs are of sites and rooms '
+        + 'mid-work, which is what the trade honestly looks like, and the type stays out of '
+        + 'their way.' },
+      { h:'Build',
+        t:'Laid out for the phone first and checked on one at every step, since that is where a '
+        + 'trade site is usually opened — often standing in the room being quoted.' }
+    ] },
+
+  { title:'VAS Office', cat:['Web Design'], year:'—',
+    intro:'An architecture office in Prizren working across buildings, urban design and spatial '
+    + 'research. In their own words: spaces that belong to their place without simply '
+    + 'reproducing it. The site had to be built on the same principle.',
+    sections:[
+      { h:'Approach',
+        t:'A building is judged in plan, in section and on site, so a project is given room to '
+        + 'be shown more than one way. Full-width frames, the scroll left to do the pacing, and '
+        + 'nothing captioned on top of the work.' },
+      { h:'Interface',
+        t:'Clarity, proportion and permanence are what the practice asks of a building, so the '
+        + 'page asks the same of itself: one weight of type, a fixed measure, wide margins, and '
+        + 'no motion that outlives its usefulness.' },
+      { h:'Structure',
+        t:'Projects, Media and Publications each behave differently, because a built work, a '
+        + 'photograph and a written piece are not the same object. Beside them sits Random — a '
+        + 'way into the archive for someone who does not yet know what they are looking for.' }
+    ] },
+
+  { title:'INKfection Tatto',
+    cat:['Branding','Web Design','Video','Content Creation','Social Media'], year:'—',
+    intro:'A studio at Shadervan in Prizren, working custom, rework and coverup. A tattoo shop '
+    + 'sells two things at once — the work on the skin, and the hand that makes it — so we built '
+    + 'the identity, then shot both, stills and video, and run the feed they live on.',
+    sections:[
+      { h:'Identity',
+        t:'Fine-line work needs a fine-line brand: black, thin, and quiet enough that nothing '
+        + 'competes with the design on the arm beside it. The same restraint runs through the '
+        + 'name cards each artist gets in the feed.' },
+      { h:'The site',
+        t:'Get inked or go home. The line does the work; everything under it is built to end in '
+        + 'one action, because the studio wants the appointment made and the idea talked through '
+        + 'before anyone turns up. Four sections, and nothing standing between a visitor and the '
+        + 'booking.' },
+      { h:'Video, photography and social',
+        t:'The machine, the stencil, the first pass — cut short and cut close, because the part '
+        + 'people want to watch is the part that takes the longest. Around it, finished work '
+        + 'photographed in the studio’s own red light and portraits in black and white, with '
+        + 'every artist credited by name.' }
+    ] }
 ];
 
+/* What each service breaks down into on a project page. Keys must match
+   PROJECTS[].cat exactly — an unlisted service silently contributes no
+   roles rather than erroring, so a typo here shows up as a short list,
+   not a crash.
+
+   These sub-items are the conventional contents of each service, not
+   something quoted from a brief: edit freely to match what was actually
+   delivered. Services with none of this detail can simply be dropped
+   from the map. */
 var ROLES = {
-  'Branding':    ['Art Direction','Visual Identity','Logo Design','Brand Guidelines'],
-  'Packaging':   ['Packaging Design','Print Production'],
-  'Editorial':   ['Editorial Design','Typesetting','Print Production'],
-  'Type Design': ['Type Design','Font Engineering','Specimen Design'],
-  'Web Design':  ['UX / UI Design','Front-end Development'],
-  'Photography': ['Photography','Post-production']
+  'Branding':         ['Visual Identity','Logo Design','Art Direction','Brand Guidelines'],
+  'Web Design':       ['UX / UI Design','Front-end Development','Responsive Build'],
+  'Video':            ['Video Production','Editing','Motion Graphics'],
+  'Content Creation': ['Photography','Art Direction','Copywriting'],
+  'Social Media':     ['Content Planning','Publishing','Community Management']
 };
 
 /* same seeds as the homepage cards, so a project keeps its image
    from the tunnel to the works grid to its own page */
-function thumb(i){ return 'https://picsum.photos/seed/kern' + i + '/420/560'; }
+/* ---- photos -------------------------------------------------------
+   Real files live in assets/img/work/<slug>/ — see the README there.
+   Everything falls back to picsum while a folder is still empty, so a
+   half-filled folder still looks finished and photos can be added one
+   at a time. Folder name is derived from the client name (duplicated
+   in index.html); rename a client and the folder has to follow. */
+function slug(s){
+  return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+function work(i, file){
+  var p = PROJECTS[i % PROJECTS.length];
+  return 'assets/img/work/' + slug(p.title) + '/' + file;
+}
+function thumb(i){ return work(i, 'thumb.jpg'); }
 function photo(seed, w, h){ return 'https://picsum.photos/seed/' + seed + '/' + w + '/' + h; }
+
+/* Attach the fallback to an <img> — once only, so a URL that is also
+   unreachable cannot put the browser in a retry loop. */
+function onMissing(img, url){
+  if (!img) return;
+  img.onerror = function(){ img.onerror = null; img.src = url; };
+}
+/* innerHTML-built images carry their fallback as data attributes and
+   get wired after insertion, rather than an inline onerror string. */
+function wireMissing(root){
+  var imgs = root.querySelectorAll('img[data-fb]');
+  for (var i = 0; i < imgs.length; i++) onMissing(imgs[i], imgs[i].getAttribute('data-fb'));
+}
 
 /* offline fallback: any image that fails collapses to a flat card */
 document.addEventListener('error', function(e){
@@ -92,6 +358,38 @@ document.addEventListener('error', function(e){
     + '<rect width="100" height="120" fill="#f2f0eb"/>'
     + '<circle cx="50" cy="52" r="30" fill="#0a0a0a"/></svg>');
 }, true);
+
+/* ==========================================================
+   MENU BUTTON
+   Built here rather than written into five files. K95's shape:
+   a dot and MENU sitting in the pill, CLOSE waiting a line below,
+   and the two swapping letter by letter with a beat between each.
+
+   The spacer holds the longer word invisibly so the pill is sized
+   for CLOSE from the start — without it the button changes width
+   the moment it is pressed, which is the one time you are looking
+   straight at it.
+   ========================================================== */
+function buildMenuBtn(btn){
+  if (!btn || btn.dataset.built) return;
+  btn.dataset.built = '1';
+  var label = (btn.textContent || 'Menu').trim() || 'Menu';
+  function phrase(word, kind, dot){
+    var html = '<span class="nav__btn-phrase nav__btn-phrase--' + kind + '" aria-hidden="true">';
+    var n = 0;
+    if (dot) html += '<span class="nav__btn-char" style="--i:0"><span class="nav__menu-dot"></span></span>', n = 1;
+    word.split('').forEach(function(ch, i){
+      html += '<span class="nav__btn-char" style="--i:' + (i + n) + '"><span>' + ch + '</span></span>';
+    });
+    return html + '</span>';
+  }
+  btn.innerHTML =
+      '<span class="nav__btn-spacer" aria-hidden="true">• Close</span>'
+    + phrase('Menu', 'menu', true)
+    + phrase('Close', 'close', false)
+    /* the only part a screen reader reads; the letters above are decoration */
+    + '<span class="sr-only">' + label + '</span>';
+}
 
 /* ==========================================================
    FOOTER — one definition, injected on every page.
@@ -168,13 +466,46 @@ function initWorks(){
      above and below the one being read; wrapLoop() keeps the viewer in
      the middle one. The image URLs repeat, so the extra copies cost
      layout but not bandwidth. */
-  var REPEATS = 3;
+  /* Grown on demand — see needCopies(). Three is enough whenever one
+     copy already stands taller than the window; short copies need more,
+     and asking for them is cheaper than always carrying nine. */
+  var REPEATS = 0;
+  /* set once the category filter exists, so copies laid down later get
+     the same category the reader is already looking at */
+  var afterRebuild = null;
+
+  /* Columns, matching the breakpoints in site.css. The grid is padded to
+     a whole number of ROWS, so a copy never ends on a half-empty line —
+     the seam between copies would show as a hole otherwise, and the
+     measured period would come out a fraction of a row short. */
+  function colsNow(){
+    var w = window.innerWidth;
+    return w <= 900 ? 2 : (w <= 1200 ? 3 : 4);
+  }
+  /* The order a copy lays down: every project once, then as many more as
+     it takes to finish the row. The fillers are taken from the MIDDLE of
+     the list, never the ends — pad with the first project and the last
+     card of a copy would sit directly above the first card of the next,
+     the same picture twice across the seam. */
+  function copyOrder(){
+    var cols = colsNow(), n = PROJECTS.length;
+    var order = [];
+    for (var i = 0; i < n; i++) order.push(i);
+    var pad = (cols - (n % cols)) % cols;
+    for (var k = 0; k < pad; k++) order.push(Math.floor(n / 2) + k) ;
+    for (var j = n; j < order.length; j++) order[j] = order[j] % n;
+    return order;
+  }
+  var ORDER = copyOrder();
 
   function buildCopy(copy){
-    PROJECTS.forEach(function(p, i){
+    ORDER.forEach(function(i, slot){
+      var p = PROJECTS[i];
       var label = p.title + ' — ' + p.cat.join(', ');
       var a = document.createElement('a');
-      a.className = 'work-card';
+      /* first card of a copy back to column 1, so a copy always starts a
+         fresh row even if the padding above is ever wrong */
+      a.className = 'work-card' + (slot === 0 ? ' is-copy-start' : '');
       a.href = 'project.html?p=' + i;
       a.dataset.i = i;
       /* the name plate says "open" better than a cursor bubble, and the
@@ -189,8 +520,11 @@ function initWorks(){
       if (copy > 0) a.setAttribute('aria-hidden', 'true');
       a.innerHTML =
         '<span class="work-card__media" style="--tilt:' + tilt(i).toFixed(2) + 'deg">'
-        + '<img src="' + thumb(i) + '" alt="" loading="lazy" decoding="async"></span>';
+        + '<img src="' + thumb(i) + '" data-fb="'
+        + 'https://picsum.photos/seed/kern' + i + '/420/560'
+        + '" alt="" loading="lazy" decoding="async"></span>';
       grid.appendChild(a);
+      wireMissing(a);
 
       if (!list) return;
       var li = document.createElement('li');
@@ -206,7 +540,31 @@ function initWorks(){
       list.appendChild(li);
     });
   }
-  for (var c = 0; c < REPEATS; c++) buildCopy(c);
+
+  /* Lay down copies until there are n of them. Called again from
+     measureLoop when the period turns out to need more than are
+     already down, so a short list on a tall screen still loops
+     instead of falling back to a page with an end. */
+  function needCopies(n){
+    if (n <= REPEATS) return false;
+    for (var c = REPEATS; c < n; c++) buildCopy(c);
+    REPEATS = n;
+    /* fresh copies arrive unfiltered — put the active category back on
+       them before anyone measures a period that counts cards which
+       ought to be hidden */
+    if (afterRebuild) afterRebuild();
+    return true;
+  }
+  /* Rebuild from scratch — the padding depends on the column count, so
+     crossing a breakpoint changes what a copy is. */
+  function rebuildCopies(){
+    grid.innerHTML = '';
+    if (list) list.innerHTML = '';
+    REPEATS = 0;
+    ORDER = copyOrder();
+    needCopies(3);
+  }
+  needCopies(3);
 
   /* ---- loop measurement ------------------------------------------
      One copy's height, taken between the first still-visible item of
@@ -224,8 +582,33 @@ function initWorks(){
     }
     if (!first || !second){ loop.block = 0; return; }
     var h = second.getBoundingClientRect().top - first.getBoundingClientRect().top;
-    /* too little content to be worth looping — leave it a normal page */
-    loop.block = (h > 40 && h * REPEATS > window.innerHeight * 1.5) ? h : 0;
+    if (h <= 40){ loop.block = 0; return; }
+
+    /* The period has to be TALLER THAN THE SCREEN. This used to check
+       only that the total content beat the viewport, which is a
+       different thing: with eleven projects one copy of the list is
+       about 716px against a 900px window, so the reader was wrapped
+       back before they had moved a full screen and the page simply
+       would not go down. Twenty projects hid it — a copy was nearly
+       twice as tall — so the bug arrived with the real client list,
+       not with any change to the scrolling.
+
+       When one copy is too short, loop on a whole NUMBER of copies
+       instead of giving up on the loop. It has to be whole, or the
+       seam lands mid-copy and the content does not line up. */
+    var need = window.innerHeight * 1.15;
+    var mult = Math.max(1, Math.ceil(need / h));
+
+    /* There must be a whole period above and below the one being read,
+       or the document simply is not tall enough to reach the wrap point
+       and the reader hits the bottom instead — which is what "it does
+       not go down" was. Lay down more copies rather than giving up on
+       the loop: the pictures are already cached, so another copy is
+       layout and nothing else. Measured once more afterwards, because
+       adding copies cannot change the period but CAN change which
+       elements the two samples land on. */
+    if (needCopies(mult * 3)) { measureLoop(); return; }
+    loop.block = h * mult;
   }
   /* Only pull the position back when it has actually fallen outside the
      middle copy. Doing it unconditionally means every resize snaps the
@@ -250,9 +633,21 @@ function initWorks(){
   /* images settling changes row heights, so take it again once loaded */
   window.addEventListener('load', relayout);
   var rz = 0;
+  var lastCols = colsNow();
   window.addEventListener('resize', function(){
     window.clearTimeout(rz);
-    rz = window.setTimeout(relayout, 200);
+    rz = window.setTimeout(function(){
+      /* crossing a breakpoint changes how many cards fill a row, so the
+         padding — and therefore what one copy IS — has to be laid down
+         again before anything is measured */
+      if (colsNow() !== lastCols) {
+        lastCols = colsNow();
+        var keep = window.scrollY;
+        rebuildCopies();          /* needCopies() re-applies the filter */
+        window.scrollTo(0, keep);
+      }
+      relayout();
+    }, 200);
   }, { passive:true });
   /* touch and keyboard scrolling never reach the wheel scroller */
   window.addEventListener('scroll', function(){ wrapLoop(null); }, { passive:true });
@@ -362,6 +757,7 @@ function initWorks(){
   }
   function showPreview(i){
     if (!prev) return;
+    onMissing(prevImg, 'https://picsum.photos/seed/kern' + i + '/420/560');
     prevImg.src = thumb(i);
     prev.classList.add('is-visible');
   }
@@ -471,7 +867,14 @@ function initWorks(){
     if (e.key === 'Escape') setOpen(false);
   });
 
-  function apply(name){
+  var activeFilter = 'All';
+  /* Split in two on purpose. apply() ends by re-measuring the loop, and
+     measuring can lay down more copies, and new copies need the filter
+     put back on them — which would call apply() again and never stop.
+     applyFilter() is the DOM half with no measuring in it, and that is
+     what the rebuild hook uses. */
+  function applyFilter(name){
+    activeFilter = name;
     var shown = 0;
     $$('.work-card', grid).forEach(function(card){
       var ok = name === 'All' || card.dataset.cats.split('|').indexOf(name) > -1;
@@ -493,9 +896,15 @@ function initWorks(){
           !(name === 'All' || row.dataset.cats.split('|').indexOf(name) > -1));
       });
     }
+  }
+  function apply(name){
+    applyFilter(name);
     /* fewer items means a shorter period */
     relayout();
   }
+  /* now that applyFilter exists, copies laid down later can inherit the
+     category the reader is on */
+  afterRebuild = function(){ applyFilter(activeFilter); };
 }
 
 /* ==========================================================
@@ -514,7 +923,8 @@ function initProject(){
   title.textContent = p.title;
   $('#projYear').textContent = '[' + p.year + ']';
   $('#projCats').textContent = p.cat.join(', ');
-  $('#projHero').src = photo('kern' + q + '-hero', 1800, 1100);
+  onMissing($('#projHero'), photo('kern' + q + '-hero', 1800, 1100));
+  $('#projHero').src = work(q, 'hero.jpg');
   $('#projHero').alt = p.title;
 
   var roles = [], seen = {};
@@ -528,14 +938,24 @@ function initProject(){
     rolesUl.appendChild(li);
   });
 
-  $('#projIntro').textContent =
-    p.title + ' is a placeholder case study — a ' + p.cat.join(' and ').toLowerCase()
-    + ' project. Real photography and copy drop straight into this template; the layout, '
-    + 'type and motion are already doing the job.';
+  /* "a, b and c" — joining on ' and ' was fine at one or two services
+     and turned into "branding and content creation and social media"
+     the moment a client had three */
+  function listOf(a){
+    if (a.length < 2) return a.join('');
+    return a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  }
+  $('#projIntro').textContent = p.intro ||
+    (p.title + ' — ' + listOf(p.cat.map(function(c){ return c.toLowerCase(); }))
+    + '. This case study is still to be written; the photography is in place and the '
+    + 'copy drops straight into the template beneath it.');
 
   /* body: three text+image movements, layouts cycling per project
-     so consecutive projects don't repeat the same page shape */
-  var SECTIONS = [
+     so consecutive projects don't repeat the same page shape.
+     PROJECTS[].sections replaces these wholesale when it has entries;
+     the count drives how many photos the page asks for, so a client
+     with two sections needs fewer files than one with three. */
+  var SECTIONS = (p.sections && p.sections.length) ? p.sections : [
     { h:'Concept',
       t:'The concept leans on geometric precision, high contrast and an essential visual '
       + 'rhythm. Every decision subtracts rather than adds, so the few elements that '
@@ -550,6 +970,17 @@ function initProject(){
       + 'in for that range.' }
   ];
   var body = document.getElementById('projBody');
+  /* Case-study photos are numbered in the order they appear down the
+     page — 01, 02, 03, 04 — rather than by section, so the folder reads
+     as a sequence. The layout variant decides how many a section takes,
+     hence a running counter rather than an index off `k`. */
+  var shot = 0;
+  function fig(w, h, wide){
+    shot++;
+    var file = work(q, (shot < 10 ? '0' : '') + shot + '.jpg');
+    var fb = photo('kern' + q + '-' + shot, w, h);
+    return '<img src="' + file + '" data-fb="' + fb + '" alt="" loading="lazy">';
+  }
   SECTIONS.forEach(function(s, k){
     var sec = document.createElement('section');
     sec.className = 'proj-sec';
@@ -559,21 +990,21 @@ function initProject(){
       + '<p class="proj-sec__p" data-reveal="words">' + s.t + '</p>'
       + '</div>';
     var variant = ['full','two','offset'][(q + k) % 3];
-    var seed = 'kern' + q + '-' + k;
     if (variant === 'full'){
-      html += '<figure class="fig-full wrap" data-reveal="up"><img src="'
-        + photo(seed + 'a', 1800, 1050) + '" alt="" loading="lazy"></figure>';
+      html += '<figure class="fig-full wrap" data-reveal="up">'
+        + fig(1800, 1050) + '</figure>';
     } else if (variant === 'two'){
       html += '<div class="fig-two">'
-        + '<figure data-reveal="up"><img src="' + photo(seed + 'a', 760, 950) + '" alt="" loading="lazy"></figure>'
-        + '<figure data-reveal="up"><img src="' + photo(seed + 'b', 760, 950) + '" alt="" loading="lazy"></figure>'
+        + '<figure data-reveal="up">' + fig(760, 950) + '</figure>'
+        + '<figure data-reveal="up">' + fig(760, 950) + '</figure>'
         + '</div>';
     } else {
       html += '<div class="fig-offset grid">'
-        + '<figure data-reveal="up"><img src="' + photo(seed + 'a', 1100, 1300) + '" alt="" loading="lazy"></figure>'
+        + '<figure data-reveal="up">' + fig(1100, 1300) + '</figure>'
         + '</div>';
     }
     sec.innerHTML = html;
+    wireMissing(sec);
     body.appendChild(sec);
   });
 
@@ -686,33 +1117,91 @@ function initSiteMark(){
     { p:0.90, x:0.84, y:0.62, s:0.62 },
     { p:1.00, x:0.56, y:0.44, s:0.90 }    /* footer — room to be big again */
   ];
+  /* Hermite through the waypoints, not straight lines between them.
+
+     This used to lerp each pair and run the result through a smoothstep,
+     with a comment claiming that removed the corners at the joins. It
+     did the opposite. Smoothstep's derivative is zero at BOTH ends, so
+     applying it per segment drove the mark's speed to nothing at every
+     waypoint — measured at 7% of cruising at all five interior ones. It
+     surged and stalled five times down the page, and that stop-start is
+     what read as unsmooth.
+
+     Finite-difference tangents give a curve that passes through the
+     same points with continuous, non-zero speed. The tangents are
+     divided by the p-gap they span because the waypoints are NOT evenly
+     spaced (0, .18, .36, .55, .74, .90, 1) — skip that and the long
+     segments get overdriven and the curve loops.
+
+     It still eases where the path genuinely doubles back: the mark
+     zigzags right-left-right, so at a horizontal extreme the neighbours
+     on either side sit almost on top of each other, the tangent there
+     is small, and it turns rather than corners. That slowing is the
+     shape of the path, not a defect — the difference is that it now
+     happens only where there is a turn, instead of everywhere. */
+  function tangent(k, key){
+    var n = WAY.length;
+    if (k <= 0)     return (WAY[1][key] - WAY[0][key]) / (WAY[1].p - WAY[0].p);
+    if (k >= n - 1) return (WAY[n-1][key] - WAY[n-2][key]) / (WAY[n-1].p - WAY[n-2].p);
+    return (WAY[k+1][key] - WAY[k-1][key]) / (WAY[k+1].p - WAY[k-1].p);
+  }
   function sample(p){
-    var a = WAY[0], b = WAY[WAY.length - 1];
-    for (var i = 0; i < WAY.length - 1; i++){
-      if (p >= WAY[i].p && p <= WAY[i + 1].p){ a = WAY[i]; b = WAY[i + 1]; break; }
+    var i = 0;
+    while (i < WAY.length - 2 && p > WAY[i + 1].p) i++;
+    var A = WAY[i], B = WAY[i + 1];
+    var h = B.p - A.p, t = h > 0 ? (p - A.p) / h : 0;
+    var t2 = t * t, t3 = t2 * t;
+    var h00 = 2*t3 - 3*t2 + 1, h10 = t3 - 2*t2 + t,
+        h01 = -2*t3 + 3*t2,    h11 = t3 - t2;
+    function at(key){
+      return h00 * A[key] + h10 * h * tangent(i, key)
+           + h01 * B[key] + h11 * h * tangent(i + 1, key);
     }
-    var span = b.p - a.p;
-    var t = span > 0 ? (p - a.p) / span : 0;
-    t = t * t * (3 - 2 * t);                 /* smoothstep: no corners at the joins */
-    return { x:a.x + (b.x - a.x) * t, y:a.y + (b.y - a.y) * t, s:a.s + (b.s - a.s) * t };
+    return { x:at('x'), y:at('y'), s:at('s') };
   }
 
+  /* scrollHeight is a layout read. Asking for it inside the frame loop
+     forces the browser to flush layout on every single frame, on pages
+     that are mostly text — measured or not, that is the wrong place for
+     it. Cached, and refreshed only when something can actually have
+     changed the height. */
+  var docMax = 0;
+  function measureDoc(){
+    docMax = document.documentElement.scrollHeight - window.innerHeight;
+  }
+  measureDoc();
+  window.addEventListener('load', measureDoc);
+  if (window.ResizeObserver) {
+    /* images and web fonts land after first paint and move the floor */
+    new ResizeObserver(measureDoc).observe(document.body);
+  }
   function progress(){
-    var max = document.documentElement.scrollHeight - window.innerHeight;
-    return max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    return docMax > 0 ? Math.min(1, Math.max(0, window.scrollY / docMax)) : 0;
   }
 
-  var cur = null, drift = 0, raf = 0, running = false;
-  function frame(){
-    drift += 0.0012;                         /* alive even when nothing scrolls */
+  var cur = null, drift = 0, raf = 0, running = false, last = 0;
+  function frame(now){
+    now = now || performance.now();
+    /* In seconds, not in frames. The three lerps below closed a fixed
+       fraction of their gap per FRAME, so the mark crossed the page 2.4x
+       faster on a 144Hz panel than on a 60Hz one and stalled on every
+       dropped frame. Clamped, or a backgrounded tab returns with a dt of
+       seconds and the mark teleports to wherever the scroll now is.
+       Rates are the old factors converted: -60*ln(1-k). */
+    var dt = last ? Math.min((now - last) / 1000, 1 / 30) : 1 / 60;
+    last = now;
+    var kPos = 1 - Math.exp(-4.354 * dt);    /* was .07 per frame */
+    var kRot = 1 - Math.exp(-5.003 * dt);    /* was .08 */
+
+    drift += 0.072 * dt;                     /* alive even when nothing scrolls */
     var p = progress(), w = sample(p);
     var tx = w.x * window.innerWidth, ty = w.y * window.innerHeight;
     var trot = p * Math.PI * 6 + drift;      /* three turns down the page */
     if (!cur) cur = { x:tx, y:ty, s:w.s, rot:trot };
-    cur.x   += (tx - cur.x) * 0.07;
-    cur.y   += (ty - cur.y) * 0.07;
-    cur.s   += (w.s - cur.s) * 0.07;
-    cur.rot += (trot - cur.rot) * 0.08;
+    cur.x   += (tx - cur.x) * kPos;
+    cur.y   += (ty - cur.y) * kPos;
+    cur.s   += (w.s - cur.s) * kPos;
+    cur.rot += (trot - cur.rot) * kRot;
     /* Z leftmost so it is the outermost rotation — that is the diagonal
        set on screen. X next, so the spin runs about a tilted axis and
        you get a look at the top face instead of a flat silhouette. */
@@ -727,7 +1216,9 @@ function initSiteMark(){
     raf = running ? requestAnimationFrame(frame) : 0;
   }
 
-  function start(){ if (!running){ running = true; raf = requestAnimationFrame(frame); } }
+  /* last=0 so the first frame after a resume measures a fresh dt rather
+     than the whole time the tab spent hidden */
+  function start(){ if (!running){ running = true; last = 0; raf = requestAnimationFrame(frame); } }
   function stop(){ running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
   start();
   /* nothing to animate for a tab nobody is looking at */
@@ -738,7 +1229,7 @@ function initSiteMark(){
   var rw = 0;
   window.addEventListener('resize', function(){
     window.clearTimeout(rw);
-    rw = window.setTimeout(function(){ build(); cur = null; }, 200);
+    rw = window.setTimeout(function(){ build(); measureDoc(); cur = null; }, 200);
   }, { passive:true });
 }
 
@@ -819,34 +1310,34 @@ function initMotion(){
 
   /* nav stuck state */
   var nav = document.getElementById('nav');
-  function onScroll(){ if (nav) nav.classList.toggle('is-stuck', window.scrollY > 40); }
+  /* A looping page has no top. wrapLoop keeps scrollY inside the middle
+     period, so it never returns to 0 and the nav was permanently stuck
+     by accident. Say so instead: there is always work running underneath
+     it there, so it always needs its backing. */
+  function onScroll(){
+    if (nav) nav.classList.toggle('is-stuck', !!loop.block || window.scrollY > 40);
+  }
   window.addEventListener('scroll', onScroll, { passive:true });
   onScroll();
 
-  /* mobile menu */
+  /* menu */
   var btn = document.getElementById('menuBtn');
   var menu = document.getElementById('mobileMenu');
+  buildMenuBtn(btn);
   function setMenu(open){
     if (!btn || !menu) return;
     menu.classList.toggle('is-open', open);
     menu.setAttribute('aria-hidden', String(!open));
     btn.setAttribute('aria-expanded', String(open));
-    btn.textContent = open ? 'Close' : 'Menu';
+    /* a class, NOT textContent — writing text here would throw away the
+       two phrases the roll animates between */
+    btn.classList.toggle('is-open', open);
     document.body.classList.toggle('menu-open', open);
   }
   if (btn && menu){
     btn.addEventListener('click', function(){ setMenu(!menu.classList.contains('is-open')); });
     document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setMenu(false); });
   }
-
-  /* language toggle (visual state only) */
-  var langBtns = $$('.nav__lang-btn');
-  langBtns.forEach(function(b){
-    b.addEventListener('click', function(){
-      langBtns.forEach(function(o){ o.classList.remove('is-active'); });
-      b.classList.add('is-active');
-    });
-  });
 
   /* custom cursor — delegated, so generated cards get it too */
   var cursor = document.getElementById('cursor');
@@ -856,13 +1347,18 @@ function initMotion(){
     window.addEventListener('mousemove', function(e){
       tx = e.clientX; ty = e.clientY;
       cursor.classList.add('is-visible');
-      if (!raf) raf = requestAnimationFrame(loop);
+      if (!raf) raf = requestAnimationFrame(chase);
     });
-    var loop = function(){
+    /* NOT `loop` — that is the module-level { block } this file's
+       endless scroll runs on, and a `var loop` anywhere in initMotion
+       shadows it for the WHOLE function, including onScroll below.
+       Reading loop.block there then threw on every page and took the
+       rest of site.js with it. */
+    var chase = function(){
       cx += (tx - cx) * 0.2;
       cy += (ty - cy) * 0.2;
       cursor.style.transform = 'translate(' + cx.toFixed(2) + 'px,' + cy.toFixed(2) + 'px)';
-      raf = (Math.abs(tx - cx) > 0.1 || Math.abs(ty - cy) > 0.1) ? requestAnimationFrame(loop) : null;
+      raf = (Math.abs(tx - cx) > 0.1 || Math.abs(ty - cy) > 0.1) ? requestAnimationFrame(chase) : null;
     };
     document.addEventListener('mouseleave', function(){ cursor.classList.remove('is-visible'); });
     document.addEventListener('mouseover', function(e){

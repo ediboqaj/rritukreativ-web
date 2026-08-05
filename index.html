@@ -8,11 +8,79 @@
 <script>try{if(sessionStorage.getItem('k-wipe')==='1')document.documentElement.classList.add('wipe-in')}catch(e){}</script>
 <style>
 /* ============================================================
+   POPPINS — self-hosted
+   Six files, 39KB total. Self-hosted rather than linked from
+   Google: it removes a third-party DNS lookup, connection and
+   round trip from the critical path, and the type is then not
+   a request that can fail.
+
+   latin-ext is NOT optional here. Albanian needs e-diaeresis
+   and c-cedilla, and the site's own copy is full of them —
+   without this subset every "e" and "c" in Prizren, Rrugetimi
+   or Per would fall back to a different typeface mid-word.
+
+   font-display:swap — text paints immediately in the fallback
+   and reflows when Poppins lands. On a cold open the intro is
+   covering anyway, so the swap is not seen.
+   ============================================================ */
+@font-face{
+  font-family:'Poppins';
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+  src:url('assets/fonts/poppins-400-latin.woff2') format('woff2');
+  unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face{
+  font-family:'Poppins';
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+  src:url('assets/fonts/poppins-400-latin-ext.woff2') format('woff2');
+  unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face{
+  font-family:'Poppins';
+  font-style:normal;
+  font-weight:500;
+  font-display:swap;
+  src:url('assets/fonts/poppins-500-latin.woff2') format('woff2');
+  unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face{
+  font-family:'Poppins';
+  font-style:normal;
+  font-weight:500;
+  font-display:swap;
+  src:url('assets/fonts/poppins-500-latin-ext.woff2') format('woff2');
+  unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face{
+  font-family:'Poppins';
+  font-style:normal;
+  font-weight:700;
+  font-display:swap;
+  src:url('assets/fonts/poppins-700-latin.woff2') format('woff2');
+  unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face{
+  font-family:'Poppins';
+  font-style:normal;
+  font-weight:700;
+  font-display:swap;
+  src:url('assets/fonts/poppins-700-latin-ext.woff2') format('woff2');
+  unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ============================================================
    TOKENS
    Swap --color-bg for your brand colour and the whole page follows.
    ============================================================ */
 :root{
   --color-bg:#431B4D;
+  /* the same purple as channels, so the fades and the field's depth
+     stops can carry an alpha. Keep the two in step. */
+  --bg-hsl:288 48% 20%;
   --color-white:#fff;
   --color-black:#000;
   --color-paper:#f2f0eb;
@@ -54,9 +122,14 @@ html,body{
 }
 html{
   color:var(--color-white);
-  font-family:"Helvetica Now Display","Helvetica Neue",Helvetica,Arial,Inter,system-ui,"Segoe UI",sans-serif;
+  font-family:'Poppins',"Helvetica Neue",Helvetica,Arial,system-ui,"Segoe UI",sans-serif;
   font-weight:400;
-  letter-spacing:.5px;
+  /* Was .5px, which was tracking for Helvetica. Poppins is geometric
+     and already wide — near-circular o, e and c, generous sidebearings —
+     so the same positive tracking reads as gappy rather than airy. It
+     wants slightly negative at text sizes and more so at display ones
+     (see .display-title / .hero-title below). */
+  letter-spacing:-.005em;
   /* clip, NOT hidden: overflow-x:hidden computes overflow-y to auto, which
      makes this a scroll container and breaks .stage__pin's position:sticky.
      clip contains the 3D scene without creating one. */
@@ -70,24 +143,97 @@ html::-webkit-scrollbar{ display:none; }
 body{ overflow-x:clip; }
 body.menu-open{ overflow:hidden; }
 
-/* full-bleed brand field + texture ------------------------------------- */
+/* full-bleed brand field ------------------------------------------------
+   Flat, like K95's. This carried three wide radials for a while — a lift
+   under the nav, a sink at the foot, a corner vignette — on the theory
+   that a flat fill needed modelling to survive at that scale. Put the
+   two pages side by side and the modelling is exactly what reads as
+   muddy: theirs is one colour edge to edge, and the depth comes from
+   the cage in front of it, not from shading behind it. */
 .app-bg{
   position:fixed; inset:0; z-index:0;
   background:var(--color-bg);
   pointer-events:none;
 }
+
+/* No second wireframe here. K95's background cylinder is already in
+   this page — it is .tunnel / buildWall(), and it rotates with the
+   scene, which is what sells the cylinder in the first place. A
+   fixed canvas cage was added alongside it once and the two read as
+   one doubled grid at two different pitches. Tune the wall. */
+
+/* Film grain, not static.
+   Three things separate this from the speckle it replaces: it is
+   monochrome (feColorMatrix flattens the turbulence's colour — coloured
+   noise always reads as compression damage), it tiles seamlessly
+   (stitchTiles, or the repeat seams show as a faint plaid at low
+   opacity), and it MOVES. Real grain is resampled every frame; a fixed
+   pattern reads as dirt on the lens.
+
+   It also earns its keep: it sits over the field and the cage, so it
+   dithers the one large gradient left on the page — the nav fade —
+   and takes the digital edge off the hairlines. Hence soft-light at
+   .08 rather than overlay at .16: you should feel it, not see it.
+
+   Still under the content: with the scene painting after it, the
+   backdrop it blends against is one static layer, so the blend is
+   composited once and cached rather than recomputed beneath an
+   animating tunnel every frame.
+
+   Oversized and translated in discrete jumps: transform composites on
+   the GPU, where background-position would repaint the layer. -20%
+   inset covers the largest jump with room to spare. */
 .grain{
-  position:fixed; inset:0; z-index:1;
-  pointer-events:none; opacity:.16; mix-blend-mode:overlay;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  position:fixed; inset:-20%; z-index:3;
+  pointer-events:none; opacity:.08; mix-blend-mode:soft-light;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:260px 260px;
+  will-change:transform;
+  animation:grain .8s steps(1,end) infinite;
 }
+/* ~12 resamples a second — film, not strobe */
+@keyframes grain{
+  0%  { transform:translate3d(0,0,0); }
+  10% { transform:translate3d(-4%,-3%,0); }
+  20% { transform:translate3d(5%,-6%,0); }
+  30% { transform:translate3d(-6%,4%,0); }
+  40% { transform:translate3d(3%,6%,0); }
+  50% { transform:translate3d(-3%,-5%,0); }
+  60% { transform:translate3d(6%,2%,0); }
+  70% { transform:translate3d(-5%,-2%,0); }
+  80% { transform:translate3d(2%,5%,0); }
+  90% { transform:translate3d(-2%,-6%,0); }
+}
+
+/* Don't copy K95's fades. They ship .gradient--top and --bottom at
+   20vh, z-index 10 — and then paint .app-blend-scope:before, an
+   opaque fixed fill of --color-bg, at z-index 11 straight over both.
+   They are vestigial; nothing on that site renders them. What their
+   homepage actually shows is flat blue plus the WebGL warp.
+
+   Ours is load-bearing, which is why it stays over the content: the
+   tunnel fills the viewport from pixel one, so the nav is always over
+   flying photographs and this is the only thing behind it until
+   .is-stuck arrives at 40px. Taking it to 20vh on an eased ramp makes
+   it both DARKER where the nav sits and softer where it ends — a
+   linear ramp finishes on a visible line, which is what got the
+   bottom one cut here. The bottom stays cut: at this height it would
+   wash out the mode switch, and there is no fidelity argument for it
+   when the original never renders. */
 .gradient{
-  position:fixed; left:0; right:0; height:10vh;
+  position:fixed; left:0; right:0; height:20vh;
   z-index:900; pointer-events:none;
 }
-.gradient--top{ top:0; background:linear-gradient(to bottom,var(--color-bg) 0,transparent 100%); }
-/* No bottom fade: over light artwork it reads as a rendering artefact
-   rather than a vignette. The top fade stays — it carries the nav. */
+.gradient--top{
+  top:0;
+  background:linear-gradient(to bottom,
+    var(--color-bg) 0%,
+    hsl(var(--bg-hsl) / .88) 24%,
+    hsl(var(--bg-hsl) / .58) 45%,
+    hsl(var(--bg-hsl) / .28) 66%,
+    hsl(var(--bg-hsl) / .08) 85%,
+    hsl(var(--bg-hsl) / 0) 100%);
+}
 
 /* ============================================================
    GRID
@@ -116,14 +262,22 @@ body.menu-open{ overflow:hidden; }
   position:fixed; top:0; left:0; right:0; z-index:1000;
   padding:28px var(--margin);
   align-items:center;
-  transition:background .4s var(--ease), backdrop-filter .4s var(--ease);
 }
-.nav.is-stuck{
-  background:var(--color-glass);
-  backdrop-filter:blur(14px) saturate(140%);
-  -webkit-backdrop-filter:blur(14px) saturate(140%);
-  border-bottom:1px solid var(--color-glass-border);
-}
+/* The bar has no box of its own — no panel, no hairline, no blur. Only
+   the mark and the pill sit up there, floating straight over the page
+   the way K95's do.
+
+   What made it read as a box was never only the 1px rule; it was the
+   .is-stuck glass fill, which is a tinted rectangle and therefore has
+   four edges no matter how soft the tint. Legibility does not need it:
+   .gradient--top above is already 20vh of eased fade, darkest exactly
+   where the nav sits and ending on nothing. That covers the same job
+   with no edge to see, and it is there from the first pixel rather than
+   arriving at 40px — so the header also stops changing appearance mid
+   scroll.
+
+   .is-stuck is still toggled in JS and is the hook to bring a
+   background back; it is deliberately styleless. */
 .nav__logo{
   grid-column:1 / span 3;
   color:var(--color-white); text-decoration:none;
@@ -149,30 +303,61 @@ body.menu-open{ overflow:hidden; }
   transition:opacity .3s var(--ease), transform .3s var(--ease);
 }
 .nav__link:hover .nav__link-dot{ opacity:1; transform:scale(1); }
-.nav__lang{
-  grid-column:11 / span 2;
-  justify-self:end; display:flex; align-items:center; gap:6px;
-}
-.nav__lang-btn{
-  background:transparent; border:0; padding:0; cursor:pointer;
-  font:inherit; font-size:.875rem; letter-spacing:.06em;
-  color:var(--color-white); text-transform:uppercase;
-  opacity:.45; transition:opacity .2s ease;
-}
-.nav__lang-btn:hover,.nav__lang-btn.is-active{ opacity:1; }
-.nav__lang-sep{ opacity:.45; font-size:.875rem; }
 
+/* The bar carries the mark and one button, nothing else — K95's
+   arrangement. Everything that was strung across it lives in the
+   overlay now. */
+.nav__links{ display:none; }
+
+/* K95's own pill, values and all: glass over a 10px blur, a hairline
+   border, fully round, 13px medium uppercase. */
 .nav__menu-btn{
-  display:none;
-  grid-column:4 / span 1; justify-self:end;
-  background:transparent; border:0; padding:0; cursor:pointer;
-  font:inherit; font-size:.875rem; letter-spacing:.06em;
-  color:var(--color-white); text-transform:uppercase;
+  grid-column:9 / -1; justify-self:end;
+  display:flex; align-items:center; justify-content:center;
+  position:relative; overflow:hidden;
+  padding:10px 18px; border-radius:100px;
+  background:var(--color-glass);
+  border:1px solid var(--color-glass-border);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  color:var(--color-white); cursor:pointer;
+  font:inherit; font-size:13px; font-weight:500;
+  text-transform:uppercase; letter-spacing:.06em;
+  transition:background .3s var(--ease), border-color .3s var(--ease);
 }
+.nav__menu-btn:hover{ background:rgba(255,255,255,.14); }
+/* holds the longer word invisibly, so the pill is sized for CLOSE and
+   never changes width the moment it is pressed */
+.nav__btn-spacer{ visibility:hidden; white-space:nowrap; }
+.nav__btn-phrase{
+  position:absolute; left:50%; top:50%;
+  transform:translate(-50%,-50%);
+  display:flex; align-items:center; white-space:nowrap;
+}
+.nav__btn-char{
+  display:inline-block; height:1em; line-height:1;
+  overflow:hidden; position:relative;
+}
+.nav__btn-char > span,
+.nav__btn-char > .nav__menu-dot{
+  display:block;
+  transition:transform .35s cubic-bezier(.4,0,.2,1);
+  transition-delay:calc(var(--i,0) * 40ms);   /* a beat per letter */
+}
+.nav__btn-char:first-child{ margin-right:7px; }
+.nav__menu-dot{
+  width:6px; height:6px; border-radius:50%;
+  background:var(--color-white);
+  margin-top:calc(.5em - 3px); flex-shrink:0;
+}
+.nav__btn-phrase--close .nav__btn-char > span{ transform:translateY(1em); }
+.nav__menu-btn.is-open .nav__btn-phrase--menu .nav__btn-char > span,
+.nav__menu-btn.is-open .nav__btn-phrase--menu .nav__btn-char > .nav__menu-dot{
+  transform:translateY(-1em);
+}
+.nav__menu-btn.is-open .nav__btn-phrase--close .nav__btn-char > span{ transform:translateY(0); }
 @media (max-width:768px){
-  .nav__links,.nav__lang{ display:none; }
-  .nav__menu-btn{ display:block; }
   .nav__logo{ grid-column:1 / span 3; }
+  .nav__menu-btn{ backdrop-filter:none; -webkit-backdrop-filter:none; background:rgba(255,255,255,.12); }
 }
 
 /* mobile menu ---------------------------------------------------------- */
@@ -189,7 +374,9 @@ body.menu-open{ overflow:hidden; }
 .mobile-menu__link{
   color:var(--color-white); text-decoration:none;
   font-size:10.4vw; line-height:1.15;
-  text-transform:uppercase; letter-spacing:-.02em;
+  /* -.02em was Helvetica's setting; geometric uppercase this large
+     still reads gappy there. Specimens put it at -.03. */
+  text-transform:uppercase; letter-spacing:-.03em;
   transition:opacity .25s ease;
 }
 .mobile-menu__link:active{ opacity:.5; }
@@ -271,13 +458,98 @@ main{ position:relative; z-index:10; }
   position:absolute; left:0; top:0;
   transform-origin:50% 50%;
   will-change:transform,opacity;
-  background:var(--color-paper);
+  transform-style:preserve-3d;
+  /* NO background here. It used to hold paper until the photo landed,
+     but the strips now bow BEHIND the card's own plane, and an opaque
+     fill at z=0 sits in front of them and hides the bend. The paper
+     moved onto the strips, where it curves with everything else. */
 }
 .card img{
   display:block; width:100%; height:100%;
   object-fit:cover;
   pointer-events:none;
 }
+
+/* --- clicking a print -------------------------------------------------
+   The card steps out of the ring and comes to the front before the page
+   goes anywhere, so the work leads the navigation instead of the wipe
+   arriving on top of it.
+
+   A copy is flown rather than the card itself: the card lives inside a
+   preserve-3d cylinder that is still turning under it, and lifting a
+   member out of that mid-flight fights everything else in the scene.
+   The copy is a plain fixed element with the same photograph, handed
+   the card's own screen rect as a starting point.
+
+   It is scaled UNIFORMLY from that rect to a 3:4 panel — same ratio in,
+   same ratio out — so the photograph never stretches on the way, and
+   the whole move stays on the compositor. */
+.card-fly{
+  position:fixed; left:50%; top:50%; z-index:1140;
+  background-position:50% 50%; background-size:cover;
+  background-color:var(--color-paper);
+  transform-origin:50% 50%;
+  will-change:transform;
+  transition:transform .74s cubic-bezier(.16,1,.3,1);
+  pointer-events:none;
+}
+/* The ring gives way to it. NOT by fading .scene: opacity below 1 is a
+   grouping property, and grouping forces transform-style back to flat —
+   dimming the scene that way collapses the entire tunnel into a plane
+   at the exact moment of the click. A scrim over it instead, which the
+   3D subtree never sees. It sits under .stage__ui (z-index 5) so the
+   controls can fade on their own; they are not preserve-3d and can take
+   an opacity safely. */
+.stage__scrim{
+  position:absolute; inset:0; z-index:4;
+  background:var(--color-bg);
+  opacity:0; pointer-events:none;
+  transition:opacity .55s ease;
+}
+.stage__ui, .card-info{ transition:opacity .4s ease; }
+body.is-focusing .stage__scrim{ opacity:.9; }
+body.is-focusing .stage__ui,
+body.is-focusing .card-info{ opacity:0; }
+
+/* --- the bend --------------------------------------------------------
+   K95's prints are not rigid. Their panels are subdivided planes and a
+   vertex shader arches them in Z on BOTH axes — sideways off the spin
+   velocity, vertically off the scroll — and one wheel gesture drives
+   both, so a scroll curls every sheet on the cylinder and billows it at
+   the same time. CSS has no vertex stage, so the sheet is cut up and
+   each piece pushed back along the parabola: the same slice trick the
+   3D marks use, in two directions.
+
+   Two axes means a grid, and the grid is NESTED rather than flat: bands
+   arch vertically, and the strips inside each band arch sideways within
+   it. Composing two 1D bends that way is both the cheaper transform and
+   the more accurate one — each strip inherits its band's arch instead
+   of having to reconstruct the corner of a 2D surface.
+
+   Every piece carries the SAME bend, so the whole thing rides four
+   inherited custom properties set once per frame on the gallery. Four
+   writes move every tile on every card, through the CSS engine rather
+   than hundreds of style assignments out of JS. */
+.card__band{
+  position:absolute; left:0; width:100%;
+  transform-style:preserve-3d;
+  transform-origin:50% 50%;
+  transform:
+    translate3d(0,0, calc(var(--archY) * var(--bendV, 0px)))
+    rotateX(calc(var(--tanY) * var(--bendVDeg, 0deg)));
+}
+.card__strip{
+  position:absolute; top:0; height:100%;
+  background-color:var(--color-paper);
+  background-repeat:no-repeat;
+  transform-origin:50% 50%;
+  transform:
+    translate3d(0,0, calc(var(--archX) * var(--bend, 0px)))
+    rotateY(calc(var(--tanX) * var(--bendDeg, 0deg)));
+  backface-visibility:hidden;
+}
+/* Sizes, offsets and overlaps all come from sizeStrips() — they depend
+   on the card size and on how far a piece can rotate. */
 
 /* --- extruded RR mark ------------------------------------------------
    CSS has no solid geometry, so the depth is faked the way it is done
@@ -372,26 +644,17 @@ main{ position:relative; z-index:10; }
 .mode:hover{ opacity:.85; }
 .mode.is-active{ opacity:1; background:rgba(255,255,255,.16); }
 
-.stage__count{
-  margin:0 0 0 auto;
-  display:inline-flex; align-items:center; gap:10px;
-  opacity:.8;
-  color:inherit; text-decoration:none;
-  transition:opacity .25s ease;
-}
-a.stage__count:hover{ opacity:1; }
-.stage__copy{ margin:0; opacity:.55; }
-.stage__dot{
-  width:8px; height:8px; border-radius:50%;
-  background:#ffd400;
-  flex:0 0 auto;
-}
-.stage__hint{ margin:0; opacity:.8; }
+/* The two labels take equal shares of whatever the switch leaves, which
+   is what puts the switch dead centre — and keeps it there as the words
+   either side change length. */
+.stage__hint,.stage__copy{ flex:1 1 0; margin:0; min-width:0; }
+.stage__hint{ opacity:.8; }
+.stage__copy{ opacity:.55; text-align:right; }
 
 @media (max-width:768px){
   .stage{ height:420vh; }
-  .stage__ui{ flex-wrap:wrap; gap:14px; }
-  .stage__count{ margin-left:0; }
+  /* no wrapping: three items, and the middle one has to stay centred */
+  .stage__ui{ gap:12px; }
   .mode{ padding:9px 16px; }
 
   /* The two things that cost the most per frame on a phone, both of them
@@ -401,16 +664,21 @@ a.stage__count:hover{ opacity:1; }
      single frame, and mix-blend-mode forces the whole stacking context
      to be composited again. On desktop there is headroom for that. On a
      phone they are the difference between smooth and stuttering, and at
-     this size flat translucency is indistinguishable from the blur. */
-  .nav.is-stuck{
-    backdrop-filter:none; -webkit-backdrop-filter:none;
-    background:rgba(20,20,20,.32);
-  }
+     this size flat translucency is indistinguishable from the blur.
+
+     The nav used to be the third one here. It no longer paints anything
+     at all, on any width, so it costs nothing to begin with. */
   .stage__modes{
     backdrop-filter:none; -webkit-backdrop-filter:none;
     background:rgba(20,20,20,.34);
   }
-  .grain{ display:none; }
+  /* The grain stays — it is what keeps the fades from banding, and a
+     phone's smaller, denser panel is where banding shows worst. It no
+     longer blends over the scene, so the note above no longer applies
+     to it; what goes is the resample, which re-composites the full
+     viewport twelve times a second for a texture nobody looks at. One
+     static layer, blended once. */
+  .grain{ animation:none; transform:translate3d(0,0,0); opacity:.07; }
 }
 
 /* Without 3D the scene is meaningless — show the readable index instead. */
@@ -475,40 +743,101 @@ a.stage__count:hover{ opacity:1; }
 
 /* ============================================================
    INTRO
-   A sheet of paper over everything, showing one frame of the
-   work at a time. It leaves on the same 1.04s curve the page
-   transition uses, so the cold open and the wipe feel like one
-   move. It sits above the cursor layer — the cursor is drawn
-   dark over it, since a white dot on paper is nothing at all.
+   K95's cold open, mechanism for mechanism. A sheet of paper
+   over everything holds one stack of frames: nine boxes pinned
+   to the same centre, each opening from zero width out to its
+   own share of the stack (84% … 100%), staggered so they land
+   in sequence. Because every box is a hair bigger than the one
+   under it, each arrival swallows the last and leaves a thin
+   rim behind — the work assembles rather than flickers.
+
+   The last box carries no photograph, only brand purple. That
+   is the whole trick of the exit: the purple block hands off
+   to .intro__patch, a 0×0 box whose 200vmax box-shadow paints
+   the sheet everywhere EXCEPT itself. It is a hole, not a
+   rectangle — so scaling it up doesn't cover the page, it eats
+   the sheet from the middle outward and the site is simply
+   already there. The stack blurs off while that happens.
+
+   It sits above the cursor layer — the cursor is drawn dark
+   over it, since a white dot on paper is nothing at all.
    ============================================================ */
 .intro{
   position:fixed; inset:0; z-index:1200;
   background:var(--color-paper);
-  display:grid; place-items:center;
-  transform:translate3d(0,0,0);
-  transition:transform 1.04s cubic-bezier(.16,1,.3,1);
+  display:grid; place-content:center;
+  opacity:1; filter:blur(0);
+  transition:opacity .9s cubic-bezier(.22,1,.36,1),
+             filter 1.1s cubic-bezier(.22,1,.36,1);
+}
+.intro.is-fading{ opacity:0; filter:blur(28px); pointer-events:none; }
+/* the patch already opened the page — blurring the empty sheet on
+   top of it just smears the reveal */
+.intro.is-fading.is-patch-expanding{ filter:none; }
+
+.intro__stack{
+  position:relative; z-index:2;
+  width:min(40vw,420px); aspect-ratio:3/4;
+  transform:scale(1);
+  transition:transform 2.4s cubic-bezier(.12,.9,.22,1);
   will-change:transform;
 }
-.intro.is-out{ transform:translate3d(0,-100%,0); }
-.intro__frame{ position:relative; }
-.intro__img{
-  display:block;
-  width:auto; height:62vh; max-width:78vw;
-  object-fit:cover;
+.intro.is-fading .intro__stack{ transform:scale(1.06); }
+.intro.is-patch-preview .intro__stack{
+  opacity:0; filter:blur(8px);
+  transition:opacity .42s ease, filter .42s ease;
+}
+.intro.is-patch-expanding .intro__stack{
+  opacity:0; filter:blur(8px);
+  transition:opacity .26s ease, filter .32s ease;
+}
+
+/* width is the animated property — aspect-ratio drags the height
+   along, so the box grows from its own centre on both axes */
+.intro__layer{
+  position:absolute; left:50%; top:50%;
+  transform:translate(-50%,-50%);
+  width:0; aspect-ratio:3/4; overflow:hidden;
   background:var(--color-bg);
+  border:1px solid hsla(0,0%,5%,.08);
+}
+.intro__layer--final{ background:var(--color-bg); border-color:transparent; }
+.intro__img{
+  position:absolute; inset:-1px;
+  width:calc(100% + 2px); height:calc(100% + 2px);
+  object-fit:cover; background:var(--color-bg);
 }
 .intro__count{
-  position:absolute; top:0; left:calc(100% + var(--margin));
-  margin:0; color:var(--color-bg);
+  position:absolute; bottom:100%; left:calc(100% + 12px);
+  margin:0; z-index:11; color:var(--color-bg);
+  font-size:14px; line-height:1; letter-spacing:.02em;
   font-variant-numeric:tabular-nums;
+  white-space:nowrap; pointer-events:none;
 }
+/* the hole. Sized and parked over the stack by JS, then scaled
+   until its white surround is off screen on every side. */
+.intro__patch{
+  position:fixed; top:0; left:0; width:0; height:0; z-index:10;
+  background:transparent;
+  box-shadow:0 0 0 200vmax var(--color-paper);
+  opacity:0; pointer-events:none;
+  transform:translate3d(0,0,0) scale(1); transform-origin:center center;
+  will-change:transform,opacity;
+}
+.intro.is-patch-preview .intro__patch,
+.intro.is-patch-expanding .intro__patch{ opacity:1; }
+/* from here on the paper comes from the patch's shadow, not the
+   sheet — leave both painting it and the hole would never show */
+.intro.is-patch-preview,
+.intro.is-patch-expanding{ background:transparent; }
+
 body.intro-open{ overflow:hidden; }
 body.intro-open .cursor{ background:var(--color-bg); }
 @media (max-width:768px){
-  /* no room for a margin note beside the frame — sit it underneath */
-  .intro__img{ height:52vh; max-width:86vw; }
-  .intro__count{ left:auto; right:0; top:calc(100% + 14px); }
+  .intro__stack{ width:min(72vw,320px); }
+  .intro__count{ font-size:12px; left:calc(100% + 8px); }
 }
+@media (max-width:767px){ .intro__stack{ width:min(59vw,240px); } }
 @media (prefers-reduced-motion:reduce){ .intro{ display:none; } }
 
 /* --- full-bleed wipe, K95's exact 1.04s curve ------------------------
@@ -570,14 +899,15 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
 </svg>
 
 <!-- ================= INTRO =================
-     K95's cold open: the work flashes past a frame at a time on paper
-     while a counter runs up, then the whole sheet lifts away to reveal
-     the gallery. Click, scroll or any key cuts it short. -->
+     K95's cold open: a stack of frames opens outward on paper while a
+     counter runs to 100, then the last frame turns into a hole and eats
+     the sheet to reveal the gallery. The layers are built by JS.
+     Click, scroll or any key cuts it short. -->
 <div class="intro" id="intro" aria-hidden="true">
-  <div class="intro__frame">
-    <img class="intro__img" id="introImg" alt="" decoding="async">
-    <p class="intro__count label" id="introCount">[00]</p>
+  <div class="intro__stack" id="introStack">
+    <p class="intro__count label" id="introCount">[0]</p>
   </div>
+  <div class="intro__patch" id="introPatch"></div>
 </div>
 
 <div class="transition-layer" id="wipe"></div>
@@ -593,11 +923,6 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
     <li><a class="nav__link" href="studio.html"><span data-roll>Studio</span><span class="nav__link-dot"></span></a></li>
     <li><a class="nav__link" href="contacts.html"><span data-roll>Contact</span><span class="nav__link-dot"></span></a></li>
   </ul>
-  <div class="nav__lang">
-    <button class="nav__lang-btn" type="button">sq</button>
-    <span class="nav__lang-sep">/</span>
-    <button class="nav__lang-btn is-active" type="button">en</button>
-  </div>
   <button class="nav__menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="mobileMenu">Menu</button>
 </header>
 
@@ -628,13 +953,19 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
         </div>
       </div>
 
+      <!-- dims the ring behind a print that has been clicked; see .stage__scrim -->
+      <div class="stage__scrim" aria-hidden="true"></div>
+
+      <!-- Hint left, switch centred, copyright right. The switch is the
+           only control down here, so it takes the middle; the two labels
+           either side are equal-width flex, which is what centres it —
+           no absolute positioning, so the row keeps its natural height. -->
       <div class="stage__ui">
+        <p class="stage__hint label">Scroll</p>
         <div class="stage__modes" role="group" aria-label="Gallery layout">
           <button type="button" class="mode is-active" data-mode="rings">Rings</button>
           <button type="button" class="mode" data-mode="spiral">Spiral</button>
         </div>
-        <a class="stage__count label" href="works.html"><span class="stage__dot"></span>13 / 20 selected works</a>
-        <p class="stage__hint label">Scroll</p>
         <p class="stage__copy label">© 2026</p>
       </div>
 
@@ -666,24 +997,81 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
      both. Swap projectSrc() for your own files when the real
      photography lands — nothing else needs to know.
      ========================================================== */
+  /* The real client list. Mirrored — same order — by PROJECTS in
+     assets/js/site.js, because project.html?p=N addresses them by
+     index. Add a client in one place and it must go in the other.
+
+     Names and services are both real now. Services run in one fixed
+     order everywhere — Branding, Web Design, Video, Content Creation,
+     Social Media — so a card never lists them in a different sequence
+     to the project page it opens. */
   var PROJECTS = [
-    { title:'Northline',          cat:'Branding, Packaging' },
-    { title:'Vela Card',          cat:'Branding' },
-    { title:'Tap Two',            cat:'Branding, Web Design' },
-    { title:'Passage Weekly',     cat:'Editorial' },
-    { title:'Cosmo Lab',          cat:'Branding' },
-    { title:'Public Health Review',cat:'Editorial' },
-    { title:'Meridian Grotesk',   cat:'Type Design' },
-    { title:'Atlas Invest',       cat:'Branding' },
-    { title:'Cantans Festival',   cat:'Branding' },
-    { title:'Harbour Studio',     cat:'Web Design' },
-    { title:'Ortiga Design Week', cat:'Branding, Editorial' },
-    { title:'Twelve Archive',     cat:'Editorial' },
-    { title:'Salt Road',          cat:'Editorial, Photography' }
+    { title:'Hotel Centrum',        cat:'Branding, Content Creation, Social Media' },
+    { title:'Restaurant Centrum',   cat:'Branding, Content Creation, Social Media' },
+    { title:'Utopia Rooftop',       cat:'Branding, Content Creation, Social Media' },
+    { title:'Nook95',               cat:'Content Creation, Social Media' },
+    { title:'Casper Go',            cat:'Branding, Content Creation, Social Media' },
+    { title:'Sunna Collection',     cat:'Content Creation, Social Media' },
+    { title:'Selita',               cat:'Content Creation, Social Media' },
+    { title:'TwinRims',             cat:'Web Design' },
+    { title:'BauVision Sanierung',  cat:'Web Design' },
+    { title:'VAS Office',           cat:'Web Design' },
+    { title:'INKfection Tatto',     cat:'Branding, Video, Content Creation, Social Media' }
   ];
 
+  /* Folder name from client name — lowercased, runs of anything that
+     isn't a letter or digit collapsed to one hyphen. Duplicated in
+     site.js, like the other content helpers; rename a client and its
+     folder under assets/img/work/ has to follow. */
+  function slug(s){
+    return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  }
+  /* Thirty-six cards over eleven clients means each one comes round
+     three or four times, and until now every one of those passes showed
+     the identical photograph. So each client has three card crops and
+     the ring cycles them by which time round it is: 33 distinct pictures
+     instead of 11 repeated, and pass two of a client is a different
+     frame rather than an echo.
+
+     FIXED, not random. Every one of these is a deliberate 3:4 crop of a
+     frame chosen for the job; shuffling would sooner or later put the
+     weakest one on the front of the ring, and a portfolio that deals
+     itself a different hand each visit cannot be art-directed. The other
+     files in a folder are cropped for their own slots — hero is 16:10 —
+     so picking at random across them would also mean showing a landscape
+     as a centre band in a portrait card.
+
+     Phones take two of the three. The variety is worth bytes, but not
+     3x the homepage: two still nearly doubles it at half the cost. */
+  var CARD_VARIANTS = COARSE ? 2 : 3;
+  function cardFile(p, v){
+    return 'assets/img/work/' + slug(p.title)
+         + '/thumb' + (v ? (v + 1) : '') + (COARSE ? '-sm' : '') + '.jpg';
+  }
+  /* A card is 56x76px on a phone against 114x155 on a desktop, and even
+     a near pass at 3x pixel density does not reach the full file — hence
+     the -sm cut, which also lightens the eleven images the intro waits
+     on before it will play. */
   function projectSrc(i){
-    return 'https://picsum.photos/seed/kern' + i + '/420/560';
+    var p = PROJECTS[i % PROJECTS.length];
+    return cardFile(p, Math.floor(i / PROJECTS.length) % CARD_VARIANTS);
+  }
+  /* Down the ladder on each failure: the client's FIRST card crop (a
+     client who only ever gets one photo should repeat their own work,
+     never show stock among real work), then picsum while a folder is
+     still empty, then a flat swatch. The handler stays bound and walks
+     the list, so no URL is ever retried. */
+  function fallbackSrc(img, i){
+    var p = PROJECTS[i % PROJECTS.length];
+    var chain = [];
+    if (Math.floor(i / PROJECTS.length) % CARD_VARIANTS !== 0) chain.push(cardFile(p, 0));
+    chain.push('https://picsum.photos/seed/kern' + i + '/420/560');
+    chain.push(placeholder(i));
+    var k = 0;
+    img.onerror = function(){
+      if (k >= chain.length) { img.onerror = null; return; }
+      img.src = chain[k++];
+    };
   }
 
   /* offline fallback if picsum is unreachable */
@@ -916,6 +1304,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
      SCROLL TRIGGERS
      ========================================================== */
   var nav = document.getElementById('nav');
+
   function onScroll(){
     /* virtual, not scrollY: the raw position jumps back to 0 every loop
        and the nav would flicker out of its stuck state each time */
@@ -983,9 +1372,10 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
      The frames are timed, not tied to loading: a preloader that
      waits on the network shows a different intro on every
      connection, and this one is choreography, not a progress
-     bar. The images are warmed in the background so each frame
-     is decoded before its turn, and the scene behind is already
-     running by the time the sheet lifts.
+     bar. The photographs are warmed first — with a ceiling, so
+     a slow line delays the open but never owns it — and the
+     scene behind is already running by the time the hole opens
+     onto it.
      ========================================================== */
   /* ==========================================================
      PAGE WIPE
@@ -994,6 +1384,16 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
      which is a cold open, not a page transition. Departing, any
      internal link covers the page on the same curve first.
      ========================================================== */
+  /* When the work is allowed to arrive. The gallery counts its entrance
+     from here, so the prints come up THROUGH the hole the intro opens
+     rather than being already on show behind it. Set the moment the
+     patch starts expanding; set immediately when there is no intro to
+     wait for (a sub-page arrival, or reduced motion). */
+  var REVEAL_AT = 0;
+
+  /* set by pageWipe(), called by the gallery's card flight */
+  var coverAndGo = function(href){ location.href = href; };
+
   var ARRIVED = false;
   try {
     ARRIVED = sessionStorage.getItem('k-wipe') === '1';
@@ -1027,6 +1427,13 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
       var href = a.getAttribute('href');
       if (!href || href.charAt(0) === '#' || /^(https?:|mailto:|tel:)/.test(href)) return;
       e.preventDefault();
+      coverAndGo(href);
+    });
+
+    /* Pulled out so the gallery can run the same departure after its
+       card has finished flying — one wipe, one set of timings, rather
+       than a second copy that drifts out of step with this one. */
+    coverAndGo = function(href){
       if (reduce || !w) { location.href = href; return; }
       try { sessionStorage.setItem('k-wipe', '1'); } catch(err) {}
       document.body.classList.remove('menu-open');
@@ -1037,51 +1444,196 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
       w.style.transition = '';
       w.classList.add('is-cover');
       window.setTimeout(function(){ location.href = href; }, 700);
-    });
+    };
   })();
 
   (function intro(){
     var el = document.getElementById('intro');
     if (!el) return;
-    if (reduce || ARRIVED) { el.remove(); return; }
+    if (reduce || ARRIVED) { REVEAL_AT = performance.now(); el.remove(); return; }
 
-    var img   = document.getElementById('introImg');
+    var stack = document.getElementById('introStack');
+    var patch = document.getElementById('introPatch');
     var count = document.getElementById('introCount');
-    var FRAME = 118, HOLD = 420;          /* ms per frame, then a beat */
-    var n = PROJECTS.length;
-    var i = 0, timer = 0, done = false;
+
+    /* K95's own numbers. Each layer's share of the stack — the last
+       one fills it, so it is the only edge you end up looking at. */
+    var WIDTH   = [84,86,88,90,92,94,96,98,100];
+    var N       = WIDTH.length;
+    var SPREAD  = .28;                      /* stagger, as a share of one layer's run */
+    var TOTAL   = 2800 - 420;               /* 2380: growth timeline */
+    var LAND    = TOTAL - 220;              /* 2160: last layer settles, then a beat */
+    var RUN     = LAND / (1 + (N - 1) * SPREAD);   /* ~667ms each */
+    var STEP    = RUN * SPREAD;                    /* ~187ms apart */
+    var WARM    = 1400;                     /* don't wait past this for photos */
+    var HOLE    = 1000;                     /* the patch's own run */
+
+    var layers = [], raf = 0, safety = 0, opened = false;
 
     document.body.classList.add('intro-open');
-    for (var p = 0; p < n; p++) { var warm = new Image(); warm.src = projectSrc(p); }
 
-    function pad(v){ return (v < 10 ? '0' : '') + v; }
-
-    function step(){
-      if (done) return;
-      i++;
-      if (i > n) { finish(); return; }
-      var k = i - 1;
-      img.onerror = function(){ img.onerror = null; img.src = placeholder(k); };
-      img.src = projectSrc(k);
-      count.textContent = '[' + pad(i) + ']';
-      timer = window.setTimeout(step, i === n ? HOLD : FRAME);
+    /* --- the sheet's easing: cubic-bezier(.16,1,.3,1), solved ------
+       Same curve as the page wipe. Newton on x, then read y. */
+    function bez(t, a, b){ return (((1 - 3*b + 3*a)*t + (3*b - 6*a))*t + 3*a)*t; }
+    function slope(t, a, b){ return 3*(1 - 3*b + 3*a)*t*t + 2*(3*b - 6*a)*t + 3*a; }
+    function ease(x){
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      var t = x;
+      for (var i = 0; i < 5; i++) {
+        var d = bez(t, .16, .3) - x, s = slope(t, .16, .3);
+        if (Math.abs(s) < 1e-6) break;
+        t -= d / s;
+        if (t <= 0) return 0;
+        if (t >= 1) return 1;
+      }
+      return bez(t, 1, 1);
     }
 
-    function finish(){
-      if (done) return;
-      done = true;
-      window.clearTimeout(timer);
-      el.classList.add('is-out');
-      document.body.classList.remove('intro-open');
-      window.setTimeout(function(){ el.remove(); }, 1200);
+    /* --- build ---------------------------------------------------- */
+    for (var i = 0; i < N; i++) {
+      var layer = document.createElement('div');
+      layer.className = 'intro__layer' + (i === N - 1 ? ' intro__layer--final' : '');
+      layer.style.zIndex = i + 1;
+      /* the final layer is brand colour only — it is what the hole
+         inherits, and a photograph there would fight the reveal */
+      if (i < N - 1) {
+        var img = document.createElement('img');
+        img.className = 'intro__img';
+        img.alt = '';
+        img.decoding = 'async';
+        fallbackSrc(img, i);
+        img.src = projectSrc(i);
+        layer.appendChild(img);
+      }
+      stack.appendChild(layer);
+      layers.push(layer);
     }
 
-    /* nobody should be held hostage by an intro they have seen */
+    /* --- grow ----------------------------------------------------- */
+    function play(){
+      if (opened) return;   /* skipped or timed out while the photos loaded */
+      var t0 = performance.now();
+      (function frame(now){
+        var e = now - t0, at = Math.min(e, LAND);
+        for (var i = 0; i < N; i++) {
+          var local = at - i * STEP;
+          if (local <= 0) continue;
+          var p = local >= RUN ? 1 : ease(local / RUN);
+          layers[i].style.width = (WIDTH[i] * p) + '%';
+        }
+        /* the counter tracks the whole timeline, not the frame index —
+           on K95 it is a progress read-out, [0] to [100] */
+        count.textContent = '[' + Math.round(Math.min(1, at / LAND) * 100) + ']';
+        if (e < TOTAL && !opened) { raf = requestAnimationFrame(frame); return; }
+        count.textContent = '[100]';
+        open();
+      })(t0);
+    }
+
+    /* --- open: the last frame becomes a hole ---------------------- */
+    function place(){
+      var r = stack.getBoundingClientRect();
+      if (!r.width || !r.height) return null;
+      var box = {
+        x: Math.max(0, r.left), y: Math.max(0, r.top),
+        w: Math.max(1, Math.round(r.width)), h: Math.max(1, Math.round(r.height))
+      };
+      box.cx = box.x + box.w / 2;
+      box.cy = box.y + box.h / 2;
+      patch.style.transition = 'none';
+      patch.style.left   = box.x + 'px';
+      patch.style.top    = box.y + 'px';
+      patch.style.width  = box.w + 'px';
+      patch.style.height = box.h + 'px';
+      patch.style.transform = 'translate3d(0,0,0) scale(1,1)';
+      return box;
+    }
+
+    function open(){
+      if (opened) return;
+      opened = true;
+      cancelAnimationFrame(raf);
+      clearTimeout(safety);
+
+      window.setTimeout(function(){
+        var box = place();
+        el.classList.add('is-patch-preview');   /* stack blurs off, hole lines up */
+
+        window.setTimeout(function(){
+          requestAnimationFrame(function(){
+            void patch.offsetWidth;             /* commit the parked geometry */
+            requestAnimationFrame(function(){
+              el.classList.remove('is-patch-preview');
+              el.classList.add('is-patch-expanding');
+              REVEAL_AT = performance.now();   /* the work starts arriving now */
+              /* the page is on screen from here — holding the scroll
+                 through the reveal reads as a dead site */
+              document.body.classList.remove('intro-open');
+              if (!box) return;
+              /* reach the furthest corner from the hole's centre, +4% */
+              var sx = Math.max(1, Math.max(box.cx, innerWidth  - box.cx) * 2 / box.w * 1.04);
+              var sy = Math.max(1, Math.max(box.cy, innerHeight - box.cy) * 2 / box.h * 1.04);
+              patch.style.transition = 'transform ' + HOLE + 'ms cubic-bezier(.87,0,.13,1)';
+              patch.style.transform = 'translate3d(0,0,0) scale(' + sx + ',' + sy + ')';
+            });
+          });
+        }, 60);
+
+        window.setTimeout(function(){
+          el.classList.add('is-fading');
+          window.setTimeout(function(){
+            document.body.classList.remove('intro-open');
+            el.remove();
+          }, 420);   /* the sheet is empty by now; this is just cleanup */
+        }, 60 + HOLE);
+      }, 140);
+    }
+
+    /* nobody should be held hostage by an intro they have seen: snap
+       the stack shut and go straight to the reveal */
+    function skip(){
+      if (opened) return;
+      cancelAnimationFrame(raf);
+      for (var i = 0; i < N; i++) layers[i].style.width = WIDTH[i] + '%';
+      count.textContent = '[100]';
+      open();
+    }
     ['click','wheel','touchstart','keydown'].forEach(function(ev){
-      window.addEventListener(ev, finish, { passive:true });
+      window.addEventListener(ev, skip, { passive:true });
     });
 
-    step();
+    /* Warm the photographs first so a layer never opens onto an empty
+       box — but never hold the cold open hostage to the network
+       either: past WARM we start anyway and the stragglers land in
+       their own time. A hard timer backstops the whole sequence. */
+    (function warm(){
+      var left = N - 1, fired = false;
+      var go = function(){ if (!fired) { fired = true; play(); } };
+      if (left <= 0) { go(); return; }
+      /* The probe has to walk the same fallback chain the layers do.
+         Counting a missing local file as "warm" would clear the whole
+         gate in one tick and open the intro onto the picsum images it
+         has not started fetching yet — brand-purple boxes, exactly
+         what warming exists to prevent. */
+      for (var i = 0; i < N - 1; i++) {
+        (function(k){
+          var probe = new Image();
+          probe.decoding = 'async';
+          var done = function(){ if (--left <= 0) go(); };
+          probe.onload = done;
+          probe.onerror = function(){
+            probe.onerror = done;
+            probe.src = 'https://picsum.photos/seed/kern' + k + '/420/560';
+          };
+          /* the same URL the layers will ask for, so the warm-up puts
+             the phone's small cut in cache rather than the desktop one */
+          probe.src = projectSrc(k);
+        })(i);
+      }
+      window.setTimeout(go, WARM);
+    })();
+    safety = window.setTimeout(open, WARM + TOTAL + 400);
   })();
 
   /* ==========================================================
@@ -1116,6 +1668,13 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
     /* ROWS is fixed; PER, COUNT and LIFT are viewport-dependent and get
        set by measure(), which runs before anything reads them. */
     var ROWS = 4, PER, COUNT, LIFT;
+    /* Supersampling factor for the prints — see CARD_W in measure().
+       Costs texture memory as the SQUARE of itself, and again by pixel
+       ratio: 3x on a 2x desktop panel is ~2.4MB a card, ~88MB for the
+       ring, which a desktop GPU will not notice. A 3x phone panel pays
+       the same square on a denser screen, so it takes 2 — that still
+       turns a 12x upscale into 2x, and halves the bill against 3. */
+    var CARD_K = COARSE ? 2 : 3;
 
     function measure(){
       var wv = window.innerWidth, hv = window.innerHeight;
@@ -1165,7 +1724,22 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
       PERSP = (Math.min(wv, hv) / 2) / Math.tan(FOV * Math.PI / 360);
       U = PERSP / CAMZ;                                    /* px per scene unit     */
       RC = cfg.r * U; ROWSP = cfg.row * U;
-      CARD_W = cfg.w * U; CARD_H = cfg.h * U;
+      /* Cards are BUILT at CARD_K times their finished size and scaled
+         back down in render(). Nothing about the picture changes — the
+         resolution the browser paints it at does.
+
+         A card's box is 114px on a desktop, but the ring carries it to
+         within 579px of a 965px lens, so at closest pass CSS perspective
+         magnifies it to 360px — 720 device pixels on a 2x panel. The
+         browser rasterises a continuously 3D-transformed layer once, at
+         its LAYOUT size, and stretches that bitmap: 114px of raster
+         blown up 6.3x, which is exactly the softness you see as a card
+         swings past. A phone is worse at 12.3x.
+
+         Building at 3x and scaling by 1/3 costs nine times the texture
+         area and takes the upscale to ~2x. The 840px source has the
+         detail for it either way; only the box was starving it. */
+      CARD_W = cfg.w * U * CARD_K; CARD_H = cfg.h * U * CARD_K;
       /* The wall has to swallow the whole viewport, corners included. A
          ray from the camera through a screen corner travels `reach` to
          the screen plane; it must leave the cylinder well past that or
@@ -1186,25 +1760,48 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
     function rnd(n){ var x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); }
 
     /* ---- wireframe wall: vertical lines + horizontal rings -- */
-    var SEGS = 36;
+    var SEGS = 36;      /* derived per layout — see buildWall() */
     var segEls = [];
     function buildWall(){
       tunnel.innerHTML = '';
       segEls = [];
       var wallH = WALL_H;
-      var segW = 2 * RW * Math.sin(Math.PI / SEGS) + 2;
       /* Wires live in world units but are pitched from how far the wall
          ends up sitting, so the grid keeps the same density ON SCREEN at
-         any viewport. vSpace divides the panel a whole number of times —
-         otherwise the wires drift out of step at every seam. */
+         any viewport. */
       var far = (PERSP + RW) / PERSP;
-      /* A flat 46px pitch puts 34 cells across a desktop but only 8 across
-         a phone, which reads as a coarse, zoomed-in grid. Tie it to the
-         short axis so the count stays in the teens on small screens; the
-         clamp leaves anything laptop-sized and up untouched. */
-      var pitch = Math.max(24, Math.min(46, Math.min(VW, VH) / 12));
-      var vSpace = segW / Math.max(2, Math.round(segW / (pitch * far)));
-      var hSpace = wallH / Math.max(6, Math.round(wallH / (pitch * 2.6 * far)));
+
+      /* The cell size is set by the FACETING, so the faceting is what
+         gets solved for.
+
+         A wire pattern has to tile a panel a whole number of times or it
+         drifts out of step at every seam, so with the facet count fixed
+         the only pitches available are one wire per panel, two, three —
+         nothing in between. At 36 facets that meant a choice between
+         109px cells and 54px, with no way to ask for anything between
+         them. Deriving the panel from the cell instead makes the whole
+         range reachable, and one wire per panel then lands every wire on
+         a facet centre, which retires seam alignment as a problem:
+
+           panel on screen = 2·RW·sin(π/SEGS) / far  =  CELL
+           => SEGS = π / asin(CELL·far / 2·RW)
+
+         Clamped, because SEGS is also how round the cylinder looks: too
+         few and the wall reads as a polygon, too many and it is DOM for
+         nothing. */
+      var CELL = Math.max(38, Math.min(85, Math.min(VW, VH) / 9));
+      SEGS = Math.max(24, Math.min(72, Math.round(
+        Math.PI / Math.asin(Math.min(.9, (CELL * far - 2) / (2 * RW)))
+      )));
+      var segW = 2 * RW * Math.sin(Math.PI / SEGS) + 2;
+      var vSpace = segW;                      /* one wire per facet */
+      /* Square BY CONSTRUCTION: derive the rings from the panel that was
+         actually built, never from the nominal CELL. This ran at
+         pitch * 2.6 and put 54 x 122px cells on a desktop — letterboxes,
+         which is why nothing here ever looked square however the numbers
+         were nudged. The wall divides almost continuously, so it is the
+         axis that can afford to follow. */
+      var hSpace = wallH / Math.max(4, Math.round(wallH / vSpace));
       /* one screen pixel of wire, measured back out to where the wall is */
       var lw = far.toFixed(2);
       var wire =
@@ -1226,13 +1823,88 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
         seg.style.transform =
           'rotateY(' + (s / SEGS * 360) + 'deg) translateZ(' + (-RW) + 'px)';
         tunnel.appendChild(seg);
-        segEls.push({ el: seg, ang: s / SEGS * TAU });
+        segEls.push({ el: seg, ang: s / SEGS * TAU, op: '' });
       }
     }
     buildWall();
 
     /* ---- cards: uniform panels on the cylinder -------------- */
+    /* Enough to read as a curve at card size, few enough to stay cheap:
+       4x4 on a ~114x155 sheet is 28x39px a tile and the facets vanish.
+
+       A PHONE GETS 1x1, which is to say no bend at all. Measure it
+       before restoring the grid: a card there is 56x76px, so the full
+       bow is nine pixels spread over three strips nineteen wide —
+       nothing anyone can see, bought with a style recalc across 324
+       tiles on every frame of every scroll. One tile per card keeps
+       the same code path and still moves: with a single strip the
+       parabola samples at its centre, arch = 1 and tangent = 0, so the
+       whole sheet slides in Z instead of curling. A depth pulse rather
+       than a bend, for a thirty-sixth of the work. */
+    var STRIPS = COARSE ? 1 : 4, BANDS = COARSE ? 1 : 4;
     var cards = [];
+
+    /* Lay a card's strips out for the current card size and the photo's
+       own proportions. Runs when the image lands AND on resize: cards are
+       only rebuilt when the ring COUNT changes, so a plain resize would
+       otherwise leave every strip at its old width with the photo cut
+       across the seams. */
+    function sizeStrips(el){
+      var im = el.getElementsByTagName('img')[0];
+      if (!im) return;
+      var nw = im.naturalWidth || 3, nh = im.naturalHeight || 4;
+      /* object-fit:cover by hand. The background box is the COVER box —
+         the photo scaled to overflow the card on its tight axis and
+         centred — NOT the card box, which would stretch it. */
+      var sc = Math.max(CARD_W / nw, CARD_H / nh);
+      var cw = nw * sc, ch = nh * sc;
+      var ox = (CARD_W - cw) / 2, oy = (CARD_H - ch) / 2;
+      var sw = CARD_W / STRIPS, bh = CARD_H / BANDS;
+      /* Overlap, and a generous one on both axes. Each piece turns about
+         its own centre, so at the tangent angle its projected size
+         shrinks by cos(theta) and the sheet opens a crack at every joint
+         — at the full bend that is 30 degrees, or 13%, which reads as
+         the background showing through a torn photograph. Widening costs
+         nothing but fill: every piece is registered to the SAME image
+         origin, so overlapping regions paint identical pixels. */
+      var padX = sw * 0.11 + 0.5, padY = bh * 0.11 + 0.5;
+      var url = im.currentSrc || im.src;
+      var bands = el.getElementsByClassName('card__band');
+      for (var b = 0; b < bands.length; b++) {
+        var bd = bands[b];
+        /* Clamp the OUTER edges to the sheet. The overlap is there to
+           close the cracks BETWEEN tiles; hanging it off the outside as
+           well pushed the first and last rows past where the photo ends,
+           and the placeholder colour underneath came out as a paper
+           border around every card. Inner joints keep their overlap. */
+        var y0 = (b === 0)         ? 0      : b * bh - padY;
+        var y1 = (b === BANDS - 1) ? CARD_H : (b + 1) * bh + padY;
+        bd.style.top       = y0.toFixed(2) + 'px';
+        bd.style.height    = (y1 - y0).toFixed(2) + 'px';
+        /* Clipping one side makes the box lopsided, so name the pivot
+           instead of letting it default to the middle — it has to stay
+           where the parabola was sampled or the band rotates about the
+           wrong point and lifts off the curve. */
+        bd.style.transformOrigin = '50% ' + (b * bh + bh / 2 - y0).toFixed(2) + 'px';
+
+        var strips = bd.getElementsByClassName('card__strip');
+        for (var s = 0; s < strips.length; s++) {
+          var st = strips[s];
+          var x0 = (s === 0)          ? 0      : s * sw - padX;
+          var x1 = (s === STRIPS - 1) ? CARD_W : (s + 1) * sw + padX;
+          st.style.left  = x0.toFixed(2) + 'px';
+          st.style.width = (x1 - x0).toFixed(2) + 'px';
+          st.style.transformOrigin = (s * sw + sw / 2 - x0).toFixed(2) + 'px 50%';
+          if (url) st.style.backgroundImage = 'url("' + url + '")';
+          st.style.backgroundSize = cw.toFixed(2) + 'px ' + ch.toFixed(2) + 'px';
+          /* Every tile is offset back to the ONE image origin: its own
+             left, and its band's top. Miss either and the photo steps
+             at that seam. */
+          st.style.backgroundPosition =
+            (ox - x0).toFixed(2) + 'px ' + (oy - y0).toFixed(2) + 'px';
+        }
+      }
+    }
     function buildCards(){
       gal.innerHTML = '';
       cards = [];
@@ -1253,20 +1925,59 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
         a.style.marginLeft = (-CARD_W / 2) + 'px';
         a.style.marginTop  = (-CARD_H / 2) + 'px';
 
+        /* One <img> to own the loading and the fallback, then the decoded
+           result is handed to the strips as a background. It stays in the
+           DOM (hidden) rather than being probed and thrown away, so a
+           late-arriving placeholder still reaches every strip. */
         var img = document.createElement('img');
-        /* random photos for now — real work goes in PROJECTS later */
-        img.src = projectSrc(i);
         img.alt = '';
         /* NOT lazy: these sit inside 0x0 3D anchors, so the lazy loader
            never considers them in-viewport and they'd stay blank */
         img.decoding = 'async';
-        (function(im, k){
-          im.onerror = function(){ im.onerror = null; im.src = placeholder(k); };
-        })(img, i);
+        img.style.display = 'none';
+        /* onload fires again on each fallback, so the strips re-cover
+           themselves against whatever finally arrived */
+        (function(im, k, host){
+          fallbackSrc(im, k);
+          im.onload = function(){ sizeStrips(host); };
+        })(img, i, a);
+        img.src = projectSrc(i);
         a.appendChild(img);
+
+        for (var b = 0; b < BANDS; b++) {
+          var band = document.createElement('span');
+          band.className = 'card__band';
+          /* y down the sheet, -1 at the top edge to +1 at the bottom,
+             sampled at the band's CENTRE */
+          var yn = ((b + 0.5) / BANDS - 0.5) * 2;
+          band.style.setProperty('--archY', (1 - yn * yn).toFixed(4));
+          band.style.setProperty('--tanY',  (-2 * yn).toFixed(4));
+          for (var s = 0; s < STRIPS; s++) {
+            var strip = document.createElement('span');
+            strip.className = 'card__strip';
+            /* x across the sheet, -1 at the left edge to +1 at the right,
+               sampled at the strip's CENTRE */
+            var xn = ((s + 0.5) / STRIPS - 0.5) * 2;
+            /* K95's archX = 1 - x². 0 at the edges, 1 down the middle. */
+            strip.style.setProperty('--archX', (1 - xn * xn).toFixed(4));
+            /* and turn each piece to sit tangent to that curve, or the
+               bow is a row of flat plates standing at different depths.
+               The slope of 1 - x² is -2x. */
+            strip.style.setProperty('--tanX', (-2 * xn).toFixed(4));
+            band.appendChild(strip);
+          }
+          a.appendChild(band);
+        }
+        sizeStrips(a);
         gal.appendChild(a);
 
-        cards.push({ el:a, ang:0, y:0, tAng:0, tY:0, hov:0, phase: rnd(i + 7) * TAU });
+        /* eDelay is seeded, not Math.random: the same card takes the
+           same moment to arrive on every visit, so the entrance is a
+           composition rather than a different shuffle each reload */
+        cards.push({ el:a, ang:0, y:0, hov:0, m:0, m0:0,
+                     ringAng:0, ringY:0, spiAng:0, spiY:0, mDelay:0,
+                     enter:0, eDelay: 380 + rnd(i + 31) * 820,
+                     phase: rnd(i + 7) * TAU });
       }
     }
     buildCards();
@@ -1300,6 +2011,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
       gal.addEventListener('mouseover', function(e){
         var card = e.target.closest && e.target.closest('.card');
         if (!card || card === hoverEl) return;
+        if (performance.now() < wheelBusy) return;  /* mid-scroll: no hover */
         hoverEl = card;
         infoTitle.textContent = card.dataset.title;
         infoCat.textContent   = card.dataset.cat;
@@ -1407,29 +2119,99 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
     buildLogo();
 
     /* ---- layouts -------------------------------------------- */
-    var mode = 'rings', morph = 0, morphTo = 0;   /* 0 rings, 1 spiral */
+    var mode = 'rings', morphTo = 0;      /* 0 rings, 1 spiral */
+    var morphClock = 99;                  /* seconds since the switch */
+    var MORPH_SPREAD = 0.62;              /* how long the wave takes to go round */
+    var MORPH_RUN    = 0.85;              /* and how long one card takes */
 
+    /* Both layouts, always — the switch is no longer a branch but a
+       blend, so a card can be caught halfway between them. */
     function layout(){
       STACK = ROWS * ROWSP;
       cards.forEach(function(c, i){
         var row = Math.floor(i / PER), j = i % PER;
-        if (mode === 'spiral') {
-          var t = i / COUNT;
-          c.tAng = t * TAU * 2;
-          c.tY   = (t - 0.5) * STACK;
-        } else {
-          /* half-step stagger per row, like theirs: (S + row*.5)/PER */
-          c.tAng = ((j + row * 0.5) / PER) * TAU;
-          c.tY   = (row - (ROWS - 1) / 2) * ROWSP;
-        }
+        /* half-step stagger per row, like theirs: (S + row*.5)/PER */
+        c.ringAng = ((j + row * 0.5) / PER) * TAU;
+        c.ringY   = (row - (ROWS - 1) / 2) * ROWSP;
+          /* K95's spiral is per ROW, not across the whole stack. Theirs:
+               thetaSpiral = S/ht * TAU
+               ySpiral     = (S/ht - .5) * rowSpacing
+             — one WHOLE turn inside a single row spacing, which is what
+             makes it read round. This ran as two turns spread over the
+             entire stack, a rise of two row spacings per turn: the same
+             cards on a helix stretched flat enough to look like scatter.
+
+             The turns still chain into one continuous helix, because a
+             row's last card sits one step short of the next row's first
+             at the same angle — so wrapY's period is untouched. Note the
+             angle takes NO row stagger here (theirs doesn't either); the
+             half-step offset belongs to rings, where it keeps the bands
+             from stacking into columns. */
+          c.spiAng = (j / PER) * TAU;
+          c.spiY   = (row - (ROWS - 1) / 2) * ROWSP + (j / PER - 0.5) * ROWSP;
+
+        /* When the switch is thrown the change TRAVELS around the
+           cylinder rather than happening to every card at once: a card's
+           delay is its own position on the ring. Reversed going back, so
+           the wave unwinds the way it came instead of restarting at the
+           same seat. */
+        c.mDelay = (j / PER) * MORPH_SPREAD;
       });
     }
     layout();
-    cards.forEach(function(c){ c.ang = c.tAng; c.y = c.tY; });
+    cards.forEach(function(c){ c.ang = c.ringAng; c.y = c.ringY; c.m = 0; });
 
-    /* ---- drive ---------------------------------------------- */
-    var travel = 0, drift = 0;
-    var lastTe = 0, vel = 0;                    /* scroll-drive response */
+    /* ---- drive ----------------------------------------------
+       K95's ring is a FLYWHEEL, not a scrollbar — read straight
+       out of their frame loop:
+
+         L  *= Math.pow(.92, n*60);        // friction
+         Te += (.08 + L) * n;              // idle drift + momentum
+         De += (Re - De) * .1;             // vertical: a POSITION
+         wheel: Re -= dY*.005;  L += dY*.004  (clamped to ±2)
+
+       Scroll never sets the angle; it KICKS it. The ring spins
+       up, coasts on its own momentum, and relaxes back to an
+       idle 0.08 rad/s that never quite stops — while the rows
+       glide to a position. This used to ease the angle toward
+       the scroll offset instead, so the ring arrived and died;
+       that arrival is exactly what their motion doesn't have.
+
+       The vertical stays positional (theirs is too), riding the
+       page's own eased scroll, so the work still tracks the
+       scrollbar deterministically — only the SPIN is momentum. */
+    var travel = 0;                             /* Te — the angle         */
+    var spinVel = 0;                            /* L — kicked, decaying   */
+    var IDLE_SPIN = 0.08;                       /* rad/s, theirs          */
+    var climbAngle = 0;                         /* vertical, positional   */
+    var timeScale = 1;                          /* re — hover slows to .3 */
+    var wheelBusy = 0;                          /* hover holdoff, ms      */
+    var lastTe = 0, vel = 0;                    /* mark lean response     */
+    var bendH = 0, bendV = 0, lastFlow = 0;     /* K95's uBendH / uBendV */
+    var lastBendH = NaN, lastBendV = NaN;       /* NaN so frame one writes */
+    function clamp(v, lo, hi){ return v < lo ? lo : v > hi ? hi : v; }
+
+    /* ---- easing, in seconds rather than in frames -------------------
+       Everything in here used to close a fixed fraction of its gap per
+       FRAME. That is not one motion, it is one motion per refresh rate:
+       2.4x faster on a 144Hz panel than on a 60Hz one, and it stalls
+       the instant a frame is dropped — precisely when the eye is
+       hunting for a stutter. K95 does it properly (1 - exp(-8t)), and
+       the scroll here already did via damp(); the scene did not.
+
+       RATE is the old per-frame factor converted, rate = -60*ln(1 - k),
+       so 60Hz feels exactly as it did and every other rate now matches
+       it instead of running its own speed. */
+    var DT = 1 / 60;
+    function ease(cur, tgt, rate){
+      return cur + (tgt - cur) * (1 - Math.exp(-rate * DT));
+    }
+    var R_LAYOUT = 3.71,   /* was .06  — cards easing to their slots   */
+        R_HOVER  = 9.05,   /* was .14                                  */
+        R_SLOW   = 6.32,   /* K95's .1 — the hover slow-down easing    */
+        R_BENDH  = 5.00,   /* was .08  — K95's own lag on this axis    */
+        R_BENDV  = 7.67,   /* was .12                                  */
+        R_VEL    = 7.67;   /* was .12                                  */
     var gold = document.getElementById('rrGold');
     var mx = 0, my = 0, mxTo = 0, myTo = 0;
     var visible = false, raf = 0;
@@ -1444,8 +2226,8 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
     }
 
     /* STACK is exactly one period of BOTH layouts — 4 row spacings in
-       rings, two whole turns of the helix in spiral — so a card leaving
-       the bottom drops into precisely the slot the pattern wants next.
+       rings, one whole turn of the helix per row in spiral — so a card
+       leaving the bottom drops into precisely the slot the pattern wants.
        Recycling is seamless in either mode, and always happens well off
        the top and bottom of the screen. */
     function wrapY(y){
@@ -1456,7 +2238,9 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
 
     function render(now){
       var Te = travel;                       /* orbit angle, radians  */
-      var lift = travel / TAU * ROWSP * LIFT; /* rows climb as it spins */
+      /* rows climb with the SCROLL, not the spin — separate quantities
+         now that the spin coasts on its own momentum */
+      var lift = climbAngle / TAU * ROWSP * LIFT;
 
       /* K95 drifts the wall at .09x the card rotation */
       var wallRot = Te * 0.09;
@@ -1467,15 +2251,23 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
          the sides have to stay lit or the wall stops short of the
          viewport edges. zc is a panel centre's depth; the camera is at
          +PERSP, and everything is dark long before it gets there. */
+      /* Written only when the rounded value actually moves. The wall
+         turns at .09x the ring, so most panels hold the same two
+         decimals for many frames — and most of them are pinned at 0 or
+         1 the whole time. Assigning an identical string is still a
+         style write the compositor has to take, and there are up to 46
+         of them per frame. */
       for (var w = 0; w < segEls.length; w++) {
-        var zc = -RW * Math.cos(segEls[w].ang + wallRot);
-        segEls[w].el.style.opacity =
-          Math.max(0, Math.min(1, (PERSP * 0.45 - zc) / (PERSP * 0.35))).toFixed(2);
+        var s = segEls[w];
+        var zc = -RW * Math.cos(s.ang + wallRot);
+        var o = Math.max(0, Math.min(1, (PERSP * 0.45 - zc) / (PERSP * 0.35))).toFixed(2);
+        if (o !== s.op) { s.op = o; s.el.style.opacity = o; }
       }
 
       if (mark) {
-        /* Scroll turns the mark right the way round — about 2.8 turns per
-           stage length — and the idle drift keeps it moving at rest.
+        /* The mark rides the flywheel at 1.4x — a flick sends it
+           spinning with the ring and the idle drift keeps it turning
+           at rest.
 
            rotateX first, so the spin runs about a tilted axis and you get
            a look at the top face rather than a flat silhouette. Twice a
@@ -1489,9 +2281,13 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
            mark leans into the direction of travel and swells slightly,
            so a fast flick feels like it has weight instead of just
            turning at a constant rate. */
-        var dTe = Te - lastTe; lastTe = Te;
-        vel += (dTe - vel) * 0.12;
-        var drive = Math.max(-1, Math.min(1, vel * 9));
+        var dTe = (Te - lastTe) * (1 / 60) / Math.max(DT, 1e-4); lastTe = Te;
+        vel = ease(vel, dTe, R_VEL);
+        /* 30, not the old 9: the flywheel's ±2 rad/s cap works out to
+           ~.035 rad per 60Hz frame, where the position-coupled drive
+           saw deltas three times that — same full lean at full tilt,
+           recalibrated speedometer */
+        var drive = Math.max(-1, Math.min(1, vel * 30));
         var roll  = drive * 11;
         var swell = 1 + Math.abs(drive) * 0.09;
 
@@ -1520,49 +2316,200 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
         }
       }
 
+      /* Winding the helix tighter is only half of why theirs reads round.
+         In spiral they also pull the cylinder IN to 72% and push the
+         cards UP to 1.26x — a narrower ring of larger prints, so the turn
+         fills the frame and you read a coil rather than a wide, sparse
+         band. Portrait phones invert the second one to .88: at 1.26 on a
+         narrow screen the near cards simply cover everything behind. */
+      /* The sideways arch goes to the strips. K95's bend is in world
+         units against a ~1.5-unit panel, so it is a FRACTION of the
+         sheet: .25 of 1.5 is a sixth of the width pushed back. Scale it
+         by the card, not by pixels, or it vanishes on a phone and tears
+         on a desktop. Negative because their shader does `pos.z -=`:
+         a positive bend pushes the middle of the sheet AWAY. */
+      /* Settle to rest, then stop writing. These properties are
+         inherited by every tile on every card, so one write costs a
+         style pass over ~576 elements — worth paying while the sheets
+         are bending, pure waste once they have stopped. An exponential
+         never actually reaches zero, so it is snapped there: at this
+         threshold the bow is four hundredths of a pixel deep. */
+      if (Math.abs(bendH) < 5e-4) bendH = 0;
+      if (Math.abs(bendV) < 5e-4) bendV = 0;
+      if (bendH !== lastBendH || bendV !== lastBendV) {
+        lastBendH = bendH; lastBendV = bendV;
+
+        var bowPx = -bendH * CARD_W * 0.66;
+        gal.style.setProperty('--bend', bowPx.toFixed(2) + 'px');
+        /* And the tangent, which has to be derived rather than guessed
+           or the strips stand as flat plates at stepped depths instead
+           of lying along the curve. Depth is z = D·(1-x²), so
+           dz/dx = D·(-2x) — exactly the --tanX already on each strip —
+           and x spans half a card, giving tanθ = -2D·(--tanX)/CARD_W.
+           Small angles, so the arctan folds into the 57.3 and the whole
+           thing collapses to one coefficient. */
+        gal.style.setProperty('--bendDeg',
+          (-114.59 * bowPx / CARD_W).toFixed(3) + 'deg');
+
+        /* The same again down the sheet — the billow you get scrolling.
+           A shallower arch than the sideways one: K95 clamp this axis at
+           .15 against .25, about 7% of the panel's height rather than
+           16% of its width, so it ripples rather than folds. */
+        var bowV = -bendV * CARD_H * 0.5;
+        gal.style.setProperty('--bendV', bowV.toFixed(2) + 'px');
+        /* Sign flips against the X case: rotateX sends +y (down, in CSS)
+           toward the viewer where rotateY sends +x away, so the tangent
+           that keeps the bands on the curve runs the other way. */
+        gal.style.setProperty('--bendVDeg',
+          (114.59 * bowV / CARD_H).toFixed(3) + 'deg');
+      }
+
+      var spiralScale = (COARSE && VW < 768 && VH > VW) ? 0.88 : 1.26;
+      /* how long ago the work was let in — the entrance runs off this */
+      var since = REVEAL_AT ? (now - REVEAL_AT) : -1;
+
       for (var i = 0; i < cards.length; i++) {
         var c = cards[i];
-        c.ang += (c.tAng - c.ang) * 0.06;
-        c.y   += (c.tY   - c.y)   * 0.06;
+
+        /* --- the morph, per card ---------------------------------
+           Each card runs its own copy of the switch, started at its
+           own moment, so the change travels round the ring. The
+           smoothstep IS the easing here — running this through the
+           frame ease as well would smear every card's arrival into
+           the next and there would be no wave left to see. */
+        var mp = (morphClock - c.mDelay) / MORPH_RUN;
+        mp = mp < 0 ? 0 : mp > 1 ? 1 : mp;
+        mp = mp * mp * (3 - 2 * mp);
+        /* From where the card ACTUALLY IS, not from the layout it was
+           last told to leave. Reading `morphTo ? mp : 1 - mp` instead
+           puts a card that was passing 0.46 at 1.00 on the first frame
+           after a reversal — a snap to the far layout before it turns
+           round. m0 is whatever it had reached when the switch landed. */
+        c.m = c.m0 + (morphTo - c.m0) * mp;
+
+        /* radius and print size are per-card now, or a half-morphed
+           ring would pull every card in at the speed of its slowest */
+        var RCm = RC * (1 + (0.72 - 1) * c.m);
+        var cardScale = 1 + (spiralScale - 1) * c.m;
+
+        c.ang = c.ringAng + (c.spiAng - c.ringAng) * c.m;
+        c.y   = c.ringY   + (c.spiY   - c.ringY)   * c.m;
 
         var ang = c.ang + Te;
         var y   = wrapY(c.y + lift) + Math.sin(now * 0.0006 + c.phase) * U * 0.06;
         var deg = ang * 57.2958;
         /* z of the card in world space decides how much it fades */
         var zw  = Math.cos(ang);
-        var op  = 0.28 + 0.72 * (zw + 1) / 2;
+        /* Smoothstep, not a straight ramp. A linear dimmer reads as a
+           dimmer — the far side of the ring visibly counts itself down.
+           Easing both ends lets a print hold its value while it is
+           worth looking at and give it up softly on the way round,
+           which is what aerial perspective actually does. */
+        var d   = (zw + 1) / 2;                      /* 0 back, 1 front */
+        var op  = 0.28 + 0.72 * (d * d * (3 - 2 * d));
         /* Cards recycle at ±STACK/2. On a wide screen that boundary is
            well off the top and bottom of the frame, but a tall phone can
            see it, and a card would blink from the foot of the ring to the
            head of it. Fade the last stretch out instead — off screen, and
            so invisible, on anything landscape. */
         var edge = (STACK * 0.5 - Math.abs(y)) / (STACK * 0.1);
-        if (edge < 1) op *= Math.max(0, edge);
+        if (edge < 1) {
+          edge = Math.max(0, edge);
+          op *= edge * edge * (3 - 2 * edge);   /* eased out, not clipped */
+        }
 
         /* the hovered print steps forward and clears the haze off itself */
-        c.hov += ((c.el === hoverEl ? 1 : 0) - c.hov) * 0.14;
+        c.hov = ease(c.hov, c.el === hoverEl ? 1 : 0, R_HOVER);
         if (c.hov > 0.001) op = Math.min(1, op + c.hov * 0.45);
+
+        /* --- the entrance ----------------------------------------
+           K95 bring each panel up on its own delay — 840ms plus up to
+           980 more, over 760 — so the work assembles instead of being
+           switched on. Ours counts from REVEAL_AT, the moment the
+           intro's hole starts opening, and is pulled in against theirs
+           because of it: their clock starts after their loader is
+           gone, ours while the hole is still widening. On their timings
+           the last print would land 2.6s after the reveal, long after
+           anyone has started looking. 380 + up to 820, over 620, puts
+           the first ones up as the hole spreads and the whole ring in
+           by 1.8s.
+
+           Opacity and a little scale only. Their version also lifts a
+           blur, but `filter` on a preserve-3d element flattens it, and
+           on these cards that would collapse the bend. */
+        if (c.enter < 1) {
+          if (since < 0) { c.enter = 0; }
+          else {
+            var er = (since - c.eDelay) / 620;
+            er = er < 0 ? 0 : er > 1 ? 1 : er;
+            c.enter = 1 - Math.pow(1 - er, 3);
+          }
+        }
+        if (c.enter <= 0.001) { c.el.style.opacity = '0'; continue; }
+        op *= c.enter;
 
         c.el.style.transform =
           'rotateY(' + deg.toFixed(2) + 'deg)' +
-          ' translate3d(0,' + y.toFixed(1) + 'px,' + RC.toFixed(0) + 'px)' +
-          ' scale(' + (1 + c.hov * 0.14).toFixed(4) + ')';
+          ' translate3d(0,' + y.toFixed(1) + 'px,' + RCm.toFixed(0) + 'px)' +
+          /* the 1/CARD_K that puts the supersampled sheet back to its
+             finished size; the entrance rides in on the same scale, the
+             print settling the last few percent as it fades up */
+          ' scale(' + (cardScale * (1 + c.hov * 0.08)
+                       * (0.86 + 0.14 * c.enter) / CARD_K).toFixed(4) + ')';
         c.el.style.opacity = op.toFixed(3);
       }
 
       if (hoverEl) placeInfo();
     }
 
+    var lastNow = 0;
     function frame(now){
-      drift += 0.0012;                        /* slow idle orbit */
-      var target = flow() * TAU * 2 + drift;
-      /* the second of the two filters between finger and scene — the
-         scroll is already eased, so easing hard again here is what made
-         a swipe feel like it was arriving late */
-      travel += (target - travel) * (COARSE ? 0.14 : 0.075);
-      morph  += (morphTo - morph) * 0.06;
-      mx += (mxTo - mx) * 0.06;
-      my += (myTo - my) * 0.06;
+      now = now || performance.now();
+      /* Clamped hard. A backgrounded tab hands back a dt measured in
+         seconds on the frame it returns, and every eased value in the
+         scene would arrive at its target in that single frame — the
+         whole gallery snapping into place as you switch back to it. */
+      DT = lastNow ? Math.min((now - lastNow) / 1000, 1 / 30) : 1 / 60;
+      lastNow = now;
+
+      /* Hovering a print eases the whole scene to 30% speed — K95's
+         W / re pair, desktop only. Scrolling waives it (wheelBusy), so
+         a card sweeping under a parked cursor can't pump the tempo up
+         and down mid-gesture. */
+      var slowTo = (!COARSE && hoverEl && now > wheelBusy) ? 0.3 : 1;
+      timeScale = ease(timeScale, slowTo, R_SLOW);
+      var n = DT * timeScale;
+
+      /* the flywheel: friction first, then idle drift plus whatever
+         momentum the wheel has fed in — K95's line for line */
+      spinVel *= Math.pow(0.92, n * 60);
+      travel  += (IDLE_SPIN + spinVel) * n;
+
+      /* vertical is positional — the page's eased scroll, two turns'
+         worth of climb per stage length, same magnitude as ever */
+      var flowNow = flow();
+      climbAngle = flowNow * TAU * 2;
+
+      /* real seconds, so the wave crosses the ring at the same rate on
+         any refresh rate; capped so it cannot grow without bound */
+      if (morphClock < 90) morphClock = Math.min(90, morphClock + DT);
+
+      /* ---- the bend, driven exactly as K95 drives it ----------------
+           Be += (clamp(L * .1,      -.25, .25) - Be) * .08
+           Ge += (clamp(scroll * 8,  -.15, .15) - Ge) * .12
+         The sideways arch reads the FLYWHEEL — their source and their
+         scale: at the ±2 velocity cap that is .2, just inside the
+         clamp, so the bow tops out a shade short of its limit and a
+         flick keeps curling after the flick is over. The vertical one
+         tracks the glide (.12), which is a per-frame quantity feeding
+         a clamp tuned at 60Hz — normalised first, or a 144Hz panel
+         reports a third of the speed and barely bends. */
+      var per60 = (1 / 60) / Math.max(DT, 1e-4);
+      var scrollV = (flowNow - lastFlow) * per60; lastFlow = flowNow;
+      bendH = ease(bendH, clamp(spinVel * 0.1, -0.25, 0.25), R_BENDH);
+      bendV = ease(bendV, clamp(scrollV * 8, -0.15, 0.15), R_BENDV);
+      mx = ease(mx, mxTo, R_LAYOUT);
+      my = ease(my, myTo, R_LAYOUT);
       render(now || performance.now());
       raf = visible ? requestAnimationFrame(frame) : 0;
     }
@@ -1574,6 +2521,37 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
         pointerX = e.clientX; pointerY = e.clientY;
       }, { passive:true });
     }
+
+    /* ---- the kicks ------------------------------------------------
+       K95 feed the RAW wheel into the flywheel — not the eased scroll,
+       which would smear the very impulse the friction is there to
+       shape. Their numbers: L += deltaY * .004, clamped ±2. A phone
+       has no wheel, so the swipe plays that part, scaled up because a
+       move event's delta is a dozen pixels where a wheel notch is a
+       hundred. Gated on `visible`: kicks banked while the gallery is
+       off screen would land as one lurch when it scrolls back in. */
+    window.addEventListener('wheel', function(e){
+      if (!visible) return;
+      spinVel = clamp(spinVel + e.deltaY * 0.004, -2, 2);
+      /* scrolling waives the hover — K95 park their raycast for 200ms
+         around wheel activity so the ring can't slow mid-gesture */
+      wheelBusy = performance.now() + 200;
+      if (hoverEl) {
+        hoverEl = null;
+        if (info) info.classList.remove('is-visible');
+      }
+    }, { passive:true });
+    var swipeY = null;
+    window.addEventListener('touchstart', function(e){
+      swipeY = e.touches[0].clientY;
+    }, { passive:true });
+    window.addEventListener('touchmove', function(e){
+      if (swipeY === null || !visible) return;
+      var d = swipeY - e.touches[0].clientY;
+      swipeY = e.touches[0].clientY;
+      spinVel = clamp(spinVel + d * 0.006, -2, 2);
+    }, { passive:true });
+    window.addEventListener('touchend', function(){ swipeY = null; }, { passive:true });
 
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function(es){
@@ -1594,16 +2572,86 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
       cards.forEach(function(c){
         c.el.style.width = CARD_W + 'px'; c.el.style.height = CARD_H + 'px';
         c.el.style.marginLeft = (-CARD_W/2) + 'px'; c.el.style.marginTop = (-CARD_H/2) + 'px';
+        sizeStrips(c.el);   /* the sheet changed size; so must its strips */
       });
     }, { passive:true });
+
+    /* ---- clicking a print: fly it forward, then leave -------------- */
+    var flying = false;
+    gal.addEventListener('click', function(e){
+      if (e.defaultPrevented || e.button !== 0) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var card = e.target.closest && e.target.closest('.card');
+      if (!card) return;
+      var href = card.getAttribute('href');
+      if (!href) return;
+      /* taking the click here means the document-level wipe handler
+         sees defaultPrevented and stands down; we run it ourselves
+         once the print has landed */
+      e.preventDefault();
+      if (flying) return;
+      if (reduce) { coverAndGo(href); return; }
+      flying = true;
+
+      var r = card.getBoundingClientRect();
+      var im = card.getElementsByTagName('img')[0];
+
+      /* the target: a 3:4 panel, as big as the shorter axis allows */
+      var th = Math.min(VH * 0.84, VW * 0.88 * 4 / 3);
+      var tw = th * 3 / 4;
+
+      var fly = document.createElement('div');
+      fly.className = 'card-fly';
+      fly.style.width  = tw.toFixed(1) + 'px';
+      fly.style.height = th.toFixed(1) + 'px';
+      fly.style.marginLeft = (-tw / 2).toFixed(1) + 'px';
+      fly.style.marginTop  = (-th / 2).toFixed(1) + 'px';
+      if (im && (im.currentSrc || im.src)) {
+        fly.style.backgroundImage = 'url("' + (im.currentSrc || im.src) + '")';
+      }
+
+      /* Start where the card is. Scale off HEIGHT alone: a card part-way
+         round the cylinder is foreshortened, so its rect is narrower
+         than the print really is — take the width from it and the copy
+         appears squeezed at the very first frame, which is the one frame
+         the eye is checking the two against each other. */
+      var s = r.height / th;
+      var dx = (r.left + r.width / 2) - VW / 2;
+      var dy = (r.top + r.height / 2) - VH / 2;
+      fly.style.transform =
+        'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0) scale(' + s.toFixed(4) + ')';
+      document.body.appendChild(fly);
+
+      /* commit that start state, then release it in the next frame */
+      void fly.offsetWidth;
+      document.body.classList.add('is-focusing');
+      hoverEl = null;
+      if (info) info.classList.remove('is-visible');
+      requestAnimationFrame(function(){
+        fly.style.transform = 'translate3d(0,0,0) scale(1)';
+      });
+
+      /* The wipe starts before the flight ends, on purpose — the print
+         is still settling as the sheet comes up behind it, and the two
+         read as one move rather than a pause between two. */
+      window.setTimeout(function(){ coverAndGo(href); }, 430);
+    });
 
     var modeBtns = stage.querySelectorAll('.mode');
     modeBtns.forEach(function(b){
       b.addEventListener('click', function(){
         modeBtns.forEach(function(o){ o.classList.remove('is-active'); });
         b.classList.add('is-active');
-        mode = b.getAttribute('data-mode');
+        var next = b.getAttribute('data-mode');
+        if (next === mode) return;
+        mode = next;
         morphTo = mode === 'spiral' ? 1 : 0;
+        /* Restart the wave, and pin every card's start to where it has
+           actually got to. Do this and a switch thrown mid-morph turns
+           the cards around from wherever they are; skip it and they
+           jump to the layout they were heading for first. */
+        for (var q = 0; q < cards.length; q++) cards[q].m0 = cards[q].m;
+        morphClock = 0;
         layout();
       });
     });
@@ -1617,25 +2665,43 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
   /* mobile menu */
   var btn = document.getElementById('menuBtn');
   var menu = document.getElementById('mobileMenu');
+
+  /* K95's shape: a dot and MENU sitting in the pill, CLOSE waiting a
+     line below, the two swapping letter by letter with a beat between
+     each. Built here rather than written into the markup — the spacer
+     carries the longer word invisibly so the pill is sized for CLOSE
+     from the start and never resizes when pressed. */
+  (function buildMenuBtn(){
+    if (!btn) return;
+    var label = (btn.textContent || 'Menu').trim() || 'Menu';
+    function phrase(word, kind, dot){
+      var html = '<span class="nav__btn-phrase nav__btn-phrase--' + kind + '" aria-hidden="true">';
+      var n = 0;
+      if (dot) { html += '<span class="nav__btn-char" style="--i:0"><span class="nav__menu-dot"></span></span>'; n = 1; }
+      word.split('').forEach(function(ch, i){
+        html += '<span class="nav__btn-char" style="--i:' + (i + n) + '"><span>' + ch + '</span></span>';
+      });
+      return html + '</span>';
+    }
+    btn.innerHTML =
+        '<span class="nav__btn-spacer" aria-hidden="true">• Close</span>'
+      + phrase('Menu', 'menu', true)
+      + phrase('Close', 'close', false)
+      + '<span class="sr-only">' + label + '</span>';
+  })();
+
   function setMenu(open){
     menu.classList.toggle('is-open', open);
     menu.setAttribute('aria-hidden', String(!open));
     btn.setAttribute('aria-expanded', String(open));
-    btn.textContent = open ? 'Close' : 'Menu';
+    /* a class, NOT textContent — writing text here would throw away
+       the two phrases the roll animates between */
+    btn.classList.toggle('is-open', open);
     document.body.classList.toggle('menu-open', open);
   }
   btn.addEventListener('click', function(){ setMenu(!menu.classList.contains('is-open')); });
   menu.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ setMenu(false); }); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setMenu(false); });
-
-  /* language toggle (visual state only) */
-  var langBtns = document.querySelectorAll('.nav__lang-btn');
-  langBtns.forEach(function(b){
-    b.addEventListener('click', function(){
-      langBtns.forEach(function(o){ o.classList.remove('is-active'); });
-      b.classList.add('is-active');
-    });
-  });
 
   /* custom cursor */
   var cursor = document.getElementById('cursor');

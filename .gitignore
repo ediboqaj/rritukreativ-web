@@ -40,3 +40,11 @@ build/
 # Local preview server artefacts
 .venv/
 __pycache__/
+
+# Original client photography. 600MB of full-resolution PNG/JPEG that the
+# site never serves — assets/img/work/<slug>/*.jpg are the web copies made
+# from it, and those ARE committed. Git keeps every version of a binary
+# forever, so committing these once would bloat the repo permanently and
+# no later delete would shrink it. Keep the originals backed up somewhere
+# that is built for them.
+assets/img/work/*/_source/
