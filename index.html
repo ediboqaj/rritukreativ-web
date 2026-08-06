@@ -360,26 +360,88 @@ body.menu-open{ overflow:hidden; }
   .nav__menu-btn{ backdrop-filter:none; -webkit-backdrop-filter:none; background:rgba(255,255,255,.12); }
 }
 
-/* mobile menu ---------------------------------------------------------- */
+/* mobile menu — K95's .nav__mobile-overlay, their numbers ---------------
+   Translucent over a heavy backdrop blur rather than an opaque panel,
+   links centred on the middle line of the VIEWPORT rather than stacked
+   at the top, and every character rising into place 40ms apart on open.
+   Full reasoning in assets/css/site.css; this is the same block, kept
+   in step because this page carries its own stylesheet. */
 .mobile-menu{
   position:fixed; inset:0; z-index:990;
-  background:var(--color-bg);
-  padding:120px var(--margin) var(--margin);
-  display:flex; flex-direction:column; justify-content:space-between;
+  display:flex; flex-direction:column;
+  align-items:center; text-align:center;
+  padding:15vh var(--margin) 20px;
+  background:hsl(var(--bg-hsl) / .40);
+  backdrop-filter:blur(50px) saturate(140%);
+  -webkit-backdrop-filter:blur(50px) saturate(140%);
   opacity:0; pointer-events:none;
-  transition:opacity .35s var(--ease);
+  transition:opacity .4s ease;
 }
 .mobile-menu.is-open{ opacity:1; pointer-events:auto; }
-.mobile-menu__nav{ display:flex; flex-direction:column; gap:.1em; }
+.mobile-menu__links{
+  position:absolute; left:0; right:0; top:50%;
+  transform:translateY(-50%);
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  list-style:none; margin:0; padding:0;
+}
 .mobile-menu__link{
+  display:block; position:relative;
   color:var(--color-white); text-decoration:none;
-  font-size:10.4vw; line-height:1.15;
+  font-size:10.4vw; line-height:1.2;
   /* -.02em was Helvetica's setting; geometric uppercase this large
      still reads gappy there. Specimens put it at -.03. */
   text-transform:uppercase; letter-spacing:-.03em;
-  transition:opacity .25s ease;
+  transition:opacity .25s ease, transform .45s var(--ease-k95);
+}
+/* Both lit selectors go through .mobile-menu__links deliberately. The
+   dim rule is a descendant selector at (0,3,0); a bare
+   `.mobile-menu__link:hover` is only (0,2,0) and loses to it, which
+   dimmed the link under the cursor too and turned the whole menu grey.
+   Matching the parent puts them level, and source order decides. */
+@media (hover:hover) and (pointer:fine){
+  .mobile-menu__links:hover .mobile-menu__link{ opacity:.32; }
+  /* the page you are already on never dims */
+  .mobile-menu__links .mobile-menu__link:hover,
+  .mobile-menu__links .mobile-menu__link.is-current{ opacity:1; }
+  .mobile-menu__links .mobile-menu__link:hover{ transform:scale(1.06); }
 }
 .mobile-menu__link:active{ opacity:.5; }
+.mobile-menu__char{
+  display:inline-block; overflow:hidden;
+  height:1.1em; line-height:1; vertical-align:bottom;
+}
+.mobile-menu__char > span{ display:block; transform:translateY(1em); }
+/* scoped to .is-open so it re-runs on every open, not just the first */
+.mobile-menu.is-open .mobile-menu__char > span{
+  animation:menuCharIn .6s cubic-bezier(.4,0,.2,1) both;
+  animation-delay:calc(.15s + var(--j,0) * 40ms);
+}
+@keyframes menuCharIn{ from{ transform:translateY(1em); } to{ transform:translateY(0); } }
+.mobile-menu__social{
+  position:absolute; left:var(--margin); right:var(--margin); bottom:40px;
+  display:flex; flex-direction:row; gap:16px; justify-content:space-between;
+  list-style:none; margin:0; padding:0;
+}
+.mobile-menu__social-link{
+  color:rgba(255,255,255,.7); text-decoration:none;
+  font-size:1rem; line-height:1.4;
+  transition:color .2s ease;
+}
+.mobile-menu__social-link:hover{ color:var(--color-white); }
+/* A full-screen 50px blur over a tunnel that repaints every frame is
+   the most expensive thing on this page. Phones buy the separation
+   with opacity instead. */
+@media (max-width:768px){
+  .mobile-menu{
+    background:hsl(var(--bg-hsl) / .74);
+    backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  .mobile-menu__char > span{ transform:none; }
+  .mobile-menu.is-open .mobile-menu__char > span{ animation:none; }
+}
 
 /* ============================================================
    PAGE
@@ -436,6 +498,10 @@ main{ position:relative; z-index:10; }
   width:0; height:0;
   transform-style:preserve-3d;
 }
+/* the mark is the one of those four whose transform is rewritten every
+   frame, so it is the one worth hinting — a 0x0 box, so the hint costs
+   nothing, unlike the 40 slices that used to carry it */
+.mark3d{ will-change:transform; }
 
 /* --- wireframe wall: one vertical + one horizontal rule per tile;
        tile size (background-size) is set from geometry in JS so the
@@ -559,27 +625,26 @@ body.is-focusing .card-info{ opacity:0; }
 .logo3d__layer{
   position:absolute; left:0; top:0;
   transform-origin:50% 50%;
-  will-change:transform;
+  /* NO will-change HERE. A slice's transform is written once by
+     buildLogo() and never touched again — only the parent .mark3d
+     turns. Hinting 40 static elements asked the compositor to promote
+     40 layers the size of the mark itself (on a wide screen that is
+     ~890x460 each, so hundreds of megabytes at 2x) for something that
+     never animates. The hint belongs on the element that actually
+     moves; see .mark3d. */
 }
 .logo3d__layer svg{ display:block; width:100%; height:100%; }
 
-/* --- the glow ---------------------------------------------------------
-   A separate plane behind the mark, NOT a filter on it: drop-shadow on a
-   preserve-3d element forces the browser to flatten the whole stack, and
-   the extrusion collapses into a single flat glyph. This is just a soft
-   radial wash sitting at the mark's depth, so cards nearer the lens still
-   pass in front of it. */
-.mark-glow{
-  position:absolute; left:0; top:0;
-  border-radius:50%;
-  pointer-events:none;
-  background:radial-gradient(closest-side,
-    rgba(246,236,74,.40) 0%,
-    rgba(246,236,74,.16) 42%,
-    rgba(246,236,74,0) 72%);
-  will-change:transform,opacity;
-}
-@media (prefers-reduced-motion:reduce){ .mark-glow{ display:none; } }
+/* The halo that used to sit behind the mark is gone. It was doing the
+   job a highlight should do — a soft yellow wash reads as a lamp behind
+   a sticker, and it flattened the object it was meant to lift. The
+   depth now comes from the geometry: a bevelled silhouette, and a face
+   that mirrors the work turning around it. See buildLogo(). */
+
+/* One stop of the gold gradient is left open for the scene to write
+   into — the dark horizon across the middle of the face, which on real
+   metal is where you see the room rather than the light. */
+#rrGold .rr-refl{ stop-color:var(--rr-refl, #6a5e07); }
 
 /* --- hover read-out on the cards -------------------------------------
    Screen space, not in the card: a caption pinned to a panel that is
@@ -889,7 +954,8 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
       <stop offset="0%"   stop-color="#fffdf0"/>
       <stop offset="26%"  stop-color="#ffe96e"/>
       <stop offset="46%"  stop-color="#d9c41c"/>
-      <stop offset="50%"  stop-color="#6a5e07"/>
+      <!-- driven from the scene, see MARK_REFLECT -->
+      <stop offset="50%"  class="rr-refl"/>
       <stop offset="54%"  stop-color="#f6e751"/>
       <stop offset="72%"  stop-color="#fffef7"/>
       <stop offset="100%" stop-color="#c9b52a"/>
@@ -926,14 +992,8 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
   <button class="nav__menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="mobileMenu">Menu</button>
 </header>
 
-<nav class="mobile-menu" id="mobileMenu" aria-hidden="true">
-  <div class="mobile-menu__nav">
-    <a class="mobile-menu__link" href="works.html">All works</a>
-    <a class="mobile-menu__link" href="studio.html">Studio</a>
-    <a class="mobile-menu__link" href="contacts.html">Contact</a>
-  </div>
-  <p class="label" style="margin:0;opacity:.6">Brand &amp; digital design studio</p>
-</nav>
+<!-- contents built in JS: see buildMobileMenu() -->
+<nav class="mobile-menu" id="mobileMenu" aria-hidden="true"></nav>
 
 <main id="top">
 
@@ -947,8 +1007,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
       <div class="scene">
         <div class="world" id="world">
           <div class="tunnel" id="tunnel" aria-hidden="true"></div>
-          <div class="mark-glow" id="markGlow" aria-hidden="true"></div>
-          <div class="mark3d" id="mark3d" aria-hidden="true"></div>
+                  <div class="mark3d" id="mark3d" aria-hidden="true"></div>
           <div class="gallery" id="gallery"></div>
         </div>
       </div>
@@ -1017,6 +1076,37 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
     { title:'BauVision Sanierung',  cat:'Web Design' },
     { title:'VAS Office',           cat:'Web Design' },
     { title:'INKfection Tatto',     cat:'Branding, Video, Content Creation, Social Media' }
+  ];
+
+  /* ---- what the mark reflects -------------------------------------
+     One colour per client, in PROJECTS order, sampled from that
+     client's thumb.jpg — weighted by saturation and brightness rather
+     than averaged, because a flat mean of every pixel is always the
+     same brown regardless of the photograph.
+
+     The mark at the centre of the tunnel is polished gold, and the
+     dark horizon across its face is where real metal shows you the
+     room rather than the light. So the room gets to write there: as
+     each card swings past the lens, its colour bleeds into that stop
+     and the studio's mark carries a trace of the work orbiting it.
+     Nobody else's logo does this, because nobody else's logo is
+     sitting inside their portfolio.
+
+     Re-sample after replacing a thumb — the script is in the project
+     README. A wrong colour here is not an error, only a mark that
+     reflects a photograph it no longer has. */
+  var MARK_REFLECT = [
+    '#891b10',   /* Hotel Centrum      — lamplight on dark wood */
+    '#985d29',   /* Restaurant Centrum — gold table linen */
+    '#733026',   /* Utopia Rooftop     — low red bar light */
+    '#a0423f',   /* Nook95             — their red */
+    '#df189c',   /* Casper Go          — the magenta swirl */
+    '#bc845c',   /* Sunna Collection   — gilt frames */
+    '#7d331c',   /* Selita             — backlit bottles */
+    '#c9544f',   /* TwinRims           — red bodywork */
+    '#785cbc',   /* BauVision          — screen blue */
+    '#8e5c3a',   /* VAS Office         — plaster and timber */
+    '#97331d'    /* INKfection         — studio red */
   ];
 
   /* Folder name from client name — lowercased, runs of anything that
@@ -1490,6 +1580,49 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
       return bez(t, 1, 1);
     }
 
+    /* --- the hand -------------------------------------------------
+       The intro deals a fresh set every load, and it is the ONE place
+       on the site that does. The ring below stays fixed and ordered on
+       purpose (see cardFile) — it is a portfolio, and a portfolio that
+       deals itself a different hand each visit cannot be art-directed.
+       This is eight frames in two seconds behind a growing sheet, with
+       nothing to compose and nothing to read: there is no arrangement
+       to protect, only a returning visitor to give something new to.
+
+       Shuffled by client first, then a random crop per client, so no
+       client can appear twice in one run — a repeat inside eight frames
+       reads as a bug rather than as a shuffle. Eight of eleven clients
+       in any order, each in one of three crops: the same intro twice is
+       not something anyone will see.
+
+       Costs nothing extra: the ring loads all 33 crops regardless, so
+       this only changes which eight arrive first. */
+    var PICK = (function(){
+      var order = PROJECTS.map(function(_, k){ return k; });
+      for (var a = order.length - 1; a > 0; a--) {          /* Fisher-Yates */
+        var b = Math.floor(Math.random() * (a + 1));
+        var t = order[a]; order[a] = order[b]; order[b] = t;
+      }
+      return order.slice(0, N - 1).map(function(p){
+        return { p: p, v: Math.floor(Math.random() * CARD_VARIANTS) };
+      });
+    })();
+    function introSrc(i){ return cardFile(PROJECTS[PICK[i].p], PICK[i].v); }
+    /* Same ladder as the ring's, but walked against the client this
+       layer actually drew rather than against its position, which no
+       longer says anything about which folder is being asked for. */
+    function introFallback(img, i){
+      var pick = PICK[i], chain = [];
+      if (pick.v !== 0) chain.push(cardFile(PROJECTS[pick.p], 0));
+      chain.push('https://picsum.photos/seed/kern' + pick.p + '/420/560');
+      chain.push(placeholder(pick.p));
+      var k = 0;
+      img.onerror = function(){
+        if (k >= chain.length) { img.onerror = null; return; }
+        img.src = chain[k++];
+      };
+    }
+
     /* --- build ---------------------------------------------------- */
     for (var i = 0; i < N; i++) {
       var layer = document.createElement('div');
@@ -1502,8 +1635,8 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
         img.className = 'intro__img';
         img.alt = '';
         img.decoding = 'async';
-        fallbackSrc(img, i);
-        img.src = projectSrc(i);
+        introFallback(img, i);
+        img.src = introSrc(i);
         layer.appendChild(img);
       }
       stack.appendChild(layer);
@@ -1624,11 +1757,15 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
           probe.onload = done;
           probe.onerror = function(){
             probe.onerror = done;
-            probe.src = 'https://picsum.photos/seed/kern' + k + '/420/560';
+            probe.src = 'https://picsum.photos/seed/kern' + PICK[k].p + '/420/560';
           };
-          /* the same URL the layers will ask for, so the warm-up puts
-             the phone's small cut in cache rather than the desktop one */
-          probe.src = projectSrc(k);
+          /* introSrc, not projectSrc: the hand is drawn once above and
+             both the warm-up and the layers read the same draw. Probing
+             anything else would warm eight files the intro never shows
+             and then stall on eight it does. It is also why the phone's
+             small cut is what lands in cache rather than the desktop
+             one — cardFile picks that per device. */
+          probe.src = introSrc(k);
         })(i);
       }
       window.setTimeout(go, WARM);
@@ -1651,7 +1788,6 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
     var mark    = document.getElementById('mark3d');
     /* looked up here, not down in the drive section: buildLogo() sizes the
        halo and runs long before that point */
-    var glow    = document.getElementById('markGlow');
     var idxList = document.getElementById('stageIndex');
     if (!stage || !world || !gal) return;
 
@@ -1977,7 +2113,10 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
         cards.push({ el:a, ang:0, y:0, hov:0, m:0, m0:0,
                      ringAng:0, ringY:0, spiAng:0, spiY:0, mDelay:0,
                      enter:0, eDelay: 380 + rnd(i + 31) * 820,
-                     phase: rnd(i + 7) * TAU });
+                     phase: rnd(i + 7) * TAU,
+                     /* which client this card is, so the mark can read
+                        the colour of whichever one is nearest the lens */
+                     pi: i % PROJECTS.length });
       }
     }
     buildCards();
@@ -2074,11 +2213,23 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
       mark.innerHTML = '';
       /* 5.4 units reads as a third of a desktop screen but half of a
          phone, where it then dwarfs the work; phones get a smaller mark.
-         The cap on top is a guard — no viewport shape may push it past
+         2.7 units puts it at ~26% of a phone's width and about 1.8x the
+         width of a card — the balance k95 strikes on mobile.
+
+         BLENDED ACROSS THE SHAPE OF THE VIEWPORT, not switched at it.
+         This used to read `(VH > VW) ? 2.7 : 5.4`, which put a hard
+         step exactly at square: turning a tablet, or dragging a desktop
+         window past 1:1, doubled the mark between one frame and the
+         next. Smoothstepped from 0.75 (a tablet stood up) to 1.35 (any
+         normal landscape window), so every shape in between gets a size
+         that belongs to it and nothing jumps.
+
+         The cap is a guard — no viewport shape may push the mark past
          the edges of the screen, whatever the projection does. */
-      /* 2.7 units puts the mark at ~26% of a phone's width and about 1.8x
-         the width of a card — the balance k95 strikes on mobile. */
-      var MARK_UNITS = (VH > VW) ? 2.7 : 5.4;   /* portrait = the tight axis */
+      var aspect = VW / Math.max(VH, 1);
+      var ak = Math.max(0, Math.min(1, (aspect - 0.75) / 0.60));
+      ak = ak * ak * (3 - 2 * ak);
+      var MARK_UNITS = 2.7 + (5.4 - 2.7) * ak;
       var w = Math.min(U * MARK_UNITS, VW * 0.62), h = w * LOGO_ASPECT;
       var depth = w * 0.15;
       /* Slice count is set by the edge-on view, which is the hard case:
@@ -2088,7 +2239,12 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
          needs. A phone gets fewer — its mark is a third the size, so the
          same step needs fewer of them, and this is the most expensive
          thing in the scene. */
-      var layers = VW < 500 ? 22 : 40;
+      /* Off the mark's own width, not the viewport's. A phone held
+         sideways is 844px wide and used to get the full 40 slices for a
+         mark that is still small — paying desktop cost for a phone-sized
+         object. What decides banding is how deep the extrusion is, and
+         that comes from w. */
+      var layers = w < 380 ? 22 : 40;
       var step = depth / (layers - 1);
       for (var i = 0; i < layers; i++) {
         var t = i / (layers - 1);              /* 0 = front face, 1 = back */
@@ -2097,7 +2253,26 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
         el.style.width = w + 'px'; el.style.height = h + 'px';
         el.style.marginLeft = (-w / 2) + 'px';
         el.style.marginTop  = (-h / 2) + 'px';
-        el.style.transform = 'translateZ(' + (depth / 2 - i * step).toFixed(2) + 'px)';
+        /* --- the bevel -------------------------------------------
+           A stack of identical copies is a PRISM: dead straight sides
+           and a hard 90-degree lip at both faces, which is what makes
+           faux-3D type read as stacked paper. Real cut metal is
+           chamfered, and the chamfer is most of what you recognise —
+           it is the part that catches a light and draws a bright line
+           around the silhouette as it turns.
+
+           So the slices narrow toward both faces on a curve rather
+           than sitting flush. The exponent matters more than the
+           depth: at 1.0 the profile is a cone, and at 3+ the taper
+           collapses into the last few slices and the lip comes back.
+           2.4 keeps it tight to the faces while still rounding. It is
+           not a true bevel — a uniform scale moves the outer contour
+           further than the counters — but at this size that reads as
+           a chamfer, and it costs one multiply per slice. */
+        var edge = Math.abs(2 * t - 1);              /* 0 mid-depth, 1 at a face */
+        var bev  = 1 - 0.055 * Math.pow(edge, 2.4);
+        el.style.transform = 'translateZ(' + (depth / 2 - i * step).toFixed(2) + 'px)'
+                           + ' scale(' + bev.toFixed(4) + ')';
         /* both outer faces are mirrors (the gold gradient); everything
            between them is wall, shaded toward the middle of the depth */
         var isFace = (i === 0 || i === layers - 1);
@@ -2107,14 +2282,6 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
         mark.appendChild(el);
       }
 
-      /* the halo is sized off the mark it belongs to */
-      if (glow) {
-        var gw = w * 2.3, gh = gw;
-        glow.style.width = gw + 'px';
-        glow.style.height = gh + 'px';
-        glow.style.marginLeft = (-gw / 2) + 'px';
-        glow.style.marginTop  = (-gh / 2) + 'px';
-      }
     }
     buildLogo();
 
@@ -2186,7 +2353,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
     var climbAngle = 0;                         /* vertical, positional   */
     var timeScale = 1;                          /* re — hover slows to .3 */
     var wheelBusy = 0;                          /* hover holdoff, ms      */
-    var lastTe = 0, vel = 0;                    /* mark lean response     */
+    var lastTe = null, vel = 0;                 /* mark lean response     */
     var bendH = 0, bendV = 0, lastFlow = 0;     /* K95's uBendH / uBendV */
     var lastBendH = NaN, lastBendV = NaN;       /* NaN so frame one writes */
     function clamp(v, lo, hi){ return v < lo ? lo : v > hi ? hi : v; }
@@ -2211,7 +2378,15 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
         R_SLOW   = 6.32,   /* K95's .1 — the hover slow-down easing    */
         R_BENDH  = 5.00,   /* was .08  — K95's own lag on this axis    */
         R_BENDV  = 7.67,   /* was .12                                  */
-        R_VEL    = 7.67;   /* was .12                                  */
+        R_VEL    = 7.67,   /* was .12                                  */
+      /* Slow on purpose — about a second to travel. Fast enough and
+         the handovers between cards read as flicker instead of as a
+         reflection sliding across the face. */
+      R_REFL   = 1.10;
+
+  /* Live reflected colour, started at the base dark gold so the first
+     frame is the mark's own value rather than a lurch out of black. */
+  var reflR = 106, reflG = 94, reflB = 7;
     var gold = document.getElementById('rrGold');
     var mx = 0, my = 0, mxTo = 0, myTo = 0;
     var visible = false, raf = 0;
@@ -2274,13 +2449,33 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
            turn the mark passes edge-on, where an extruded flat shape is
            only as wide as its own depth; that is what the slice count in
            buildLogo() is sized for. */
-        var spin = Te * 1.4 * 57.2958;
-        var tilt = -6 + Math.sin(Te * 0.24) * 4;
+        /* Wrapped to one turn. Te only ever grows, so this used to be
+           an angle that climbed without limit — after a long session it
+           reaches six figures of degrees, and a transform written at
+           that magnitude quantises: the float carries fewer bits below
+           the decimal point the bigger it gets, so the rotation starts
+           stepping instead of turning. Modulo costs nothing and the
+           rendered result is identical. */
+        var spinRaw = Te * 1.4 * 57.2958;
+        var spin = spinRaw % 360;
+
+        /* Tilt runs on the CLOCK, not on Te. Coupled to travel it sped
+           up and slowed down with the scroll, so a hard flick made the
+           mark wobble on two axes at once and read as unstable rather
+           than as heavy. On time it is a slow steady breath underneath
+           whatever the scroll is doing — the spin reacts, the tilt
+           does not, and the difference between them is what makes the
+           object feel like it has its own weight. */
+        var tilt = -6 + Math.sin(now * 0.00022) * 4;
 
         /* How hard the scroll is being driven, smoothed and signed. The
            mark leans into the direction of travel and swells slightly,
            so a fast flick feels like it has weight instead of just
            turning at a constant rate. */
+        /* First frame seeds lastTe rather than measuring against zero —
+           otherwise the whole of Te counts as one frame's movement and
+           the mark opens with a full lean and swell it then unwinds. */
+        if (lastTe === null) lastTe = Te;
         var dTe = (Te - lastTe) * (1 / 60) / Math.max(DT, 1e-4); lastTe = Te;
         vel = ease(vel, dTe, R_VEL);
         /* 30, not the old 9: the flywheel's ±2 rad/s cap works out to
@@ -2301,19 +2496,16 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
            face rather than riding around with it — one attribute write
            per frame on a single <linearGradient>, not per slice. */
         if (gold) {
+          /* From spinRaw, wrapped at its OWN 360 — not from the already
+             wrapped `spin`. The highlight turns at 0.35 of the mark's
+             rate, so a full 360 of mark is only 126 of gradient: taking
+             `spin`'s wrap would jump the highlight 126 degrees once per
+             revolution. Rotation is 360-periodic, so wrapping each
+             angle separately is invisible; sharing one wrap is not. */
           gold.setAttribute('gradientTransform',
-            'rotate(' + (-spin * 0.35).toFixed(1) + ' 0.5 0.5)');
+            'rotate(' + ((-spinRaw * 0.35) % 360).toFixed(1) + ' 0.5 0.5)');
         }
 
-        /* The halo breathes with the turn — brightest when a face is
-           square to the lens, dimmest edge-on, where there is barely any
-           gold showing to be glowing. Driving it harder lifts it too. */
-        if (glow) {
-          var faceOn = Math.abs(Math.cos(Te * 1.4));      /* 1 face-on, 0 edge-on */
-          glow.style.opacity = (0.34 + faceOn * 0.5 + Math.abs(drive) * 0.16).toFixed(3);
-          glow.style.transform =
-            'scale(' + (swell * (0.9 + faceOn * 0.16)).toFixed(3) + ')';
-        }
       }
 
       /* Winding the helix tighter is only half of why theirs reads round.
@@ -2368,6 +2560,10 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
       /* how long ago the work was let in — the entrance runs off this */
       var since = REVEAL_AT ? (now - REVEAL_AT) : -1;
 
+      /* winner of "nearest the lens", decided inside the card loop
+         below and read by the mark afterwards */
+      var reflBest = -Infinity, reflPi = -1;
+
       for (var i = 0; i < cards.length; i++) {
         var c = cards[i];
 
@@ -2400,6 +2596,13 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
         var deg = ang * 57.2958;
         /* z of the card in world space decides how much it fades */
         var zw  = Math.cos(ang);
+        /* Whoever is squarest to the lens is what the mark reflects.
+           Free: zw is already computed for the fade, and the vertical
+           term keeps a card that is dead ahead but far up or down the
+           tunnel from claiming the reflection from one in the middle
+           of the frame. */
+        var refl = zw - Math.abs(y) / (U * 9);
+        if (refl > reflBest) { reflBest = refl; reflPi = c.pi; }
         /* Smoothstep, not a straight ramp. A linear dimmer reads as a
            dimmer — the far side of the ring visibly counts itself down.
            Easing both ends lets a print hold its value while it is
@@ -2457,6 +2660,39 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
           ' scale(' + (cardScale * (1 + c.hov * 0.08)
                        * (0.86 + 0.14 * c.enter) / CARD_K).toFixed(4) + ')';
         c.el.style.opacity = op.toFixed(3);
+      }
+
+      /* --- what the mark is reflecting -----------------------------
+         AFTER the card loop, deliberately: reflPi is decided in there,
+         and running this with the rest of the mark's drive further up
+         would read the winner a frame late every frame.
+
+         The dark stop across the face takes the colour of whichever
+         card is nearest the lens, mixed back toward the base gold so
+         the mark stays gold and only carries a cast of the work.
+
+         Eased, not switched. Cards cross the front of the ring
+         constantly, and snapping the colour at each handover would
+         strobe; at R_REFL the change takes about a second, so it reads
+         as a reflection sliding across metal rather than as a value
+         being assigned.
+
+         It fades out edge-on too — there is barely any face left to
+         see a reflection in — which is the cue the old halo was
+         reaching for, except now it is on the object instead of
+         behind it. One custom-property write per frame, and the
+         browser re-renders the gradient off it. */
+      if (reflPi >= 0) {
+        var want = MARK_REFLECT[reflPi] || '#6a5e07';
+        reflR = ease(reflR, parseInt(want.substr(1, 2), 16), R_REFL);
+        reflG = ease(reflG, parseInt(want.substr(3, 2), 16), R_REFL);
+        reflB = ease(reflB, parseInt(want.substr(5, 2), 16), R_REFL);
+        var faceOn = Math.abs(Math.cos(Te * 1.4));      /* 1 face-on, 0 edge-on */
+        var mixK = 0.62 * faceOn;                       /* how much room, how much metal */
+        document.documentElement.style.setProperty('--rr-refl',
+          'rgb(' + Math.round(106 + (reflR - 106) * mixK) + ','
+                 + Math.round(94  + (reflG - 94)  * mixK) + ','
+                 + Math.round(7   + (reflB - 7)   * mixK) + ')');
       }
 
       if (hoverEl) placeInfo();
@@ -2562,18 +2798,35 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
       visible = true; raf = requestAnimationFrame(frame);
     }
 
+    /* DEBOUNCED. This handler is the most expensive thing on the page:
+       it re-measures, rebuilds the wall, tears down and re-creates all
+       40 mark slices through innerHTML, re-lays the ring and re-sizes
+       36 cards and their strips. Running it raw meant running all of
+       that on every resize event —
+
+         - dragging a desktop window fires it continuously, so the whole
+           scene was rebuilt dozens of times a second while dragging;
+         - on a phone the URL bar collapsing IS a resize, so it fired
+           mid-scroll, which is exactly when there is no frame to spare.
+
+       160ms after the last event instead. works.html has debounced this
+       at 200ms all along; this page never did. */
+    var rsz = 0;
     window.addEventListener('resize', function(){
-      var was = COUNT;
-      measure(); buildWall(); buildLogo();
-      /* turning a phone on its side crosses the breakpoint and changes how
-         many cards a ring carries — that needs a rebuild, not a resize */
-      if (COUNT !== was) buildCards();
-      layout();
-      cards.forEach(function(c){
-        c.el.style.width = CARD_W + 'px'; c.el.style.height = CARD_H + 'px';
-        c.el.style.marginLeft = (-CARD_W/2) + 'px'; c.el.style.marginTop = (-CARD_H/2) + 'px';
-        sizeStrips(c.el);   /* the sheet changed size; so must its strips */
-      });
+      window.clearTimeout(rsz);
+      rsz = window.setTimeout(function(){
+        var was = COUNT;
+        measure(); buildWall(); buildLogo();
+        /* turning a phone on its side crosses the breakpoint and changes how
+           many cards a ring carries — that needs a rebuild, not a resize */
+        if (COUNT !== was) buildCards();
+        layout();
+        cards.forEach(function(c){
+          c.el.style.width = CARD_W + 'px'; c.el.style.height = CARD_H + 'px';
+          c.el.style.marginLeft = (-CARD_W/2) + 'px'; c.el.style.marginTop = (-CARD_H/2) + 'px';
+          sizeStrips(c.el);   /* the sheet changed size; so must its strips */
+        });
+      }, 160);
     }, { passive:true });
 
     /* ---- clicking a print: fly it forward, then leave -------------- */
@@ -2690,6 +2943,53 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
       + '<span class="sr-only">' + label + '</span>';
   })();
 
+  /* The overlay's contents, built rather than written into markup —
+     the per-character rig cannot be hand-authored. Mirrors
+     buildMobileMenu() in site.js, which serves the other four pages;
+     the two lists have to be changed together.
+
+     No "Home": K95 carry none either, because the logo in the bar IS
+     the way home, and the bar sits at z-index 1000 above this overlay
+     at 990 — it stays visible and clickable with the menu open. */
+  (function buildMobileMenu(){
+    if (!menu) return;
+    var LINKS = [
+      { href:'works.html',    label:'All works' },
+      { href:'studio.html',   label:'Studio' },
+      { href:'contacts.html', label:'Contact' }
+    ];
+    /* same three as the footer, and the same placeholder hrefs — both
+       want the real accounts, neither should get invented ones */
+    var SOCIAL = ['Instagram', 'LinkedIn', 'Behance'];
+    /* One clipped box per character carrying its place in the cascade
+       as --j, plus the whole label as .sr-only: the boxes are an
+       animation rig, and a reader spelling out "A l l  w o r k s" is
+       not a link anyone can use. */
+    function chars(text, start){
+      var html = '', j = start;
+      for (var i = 0; i < text.length; i++){
+        var ch = text.charAt(i);
+        html += '<span class="mobile-menu__char" aria-hidden="true" style="--j:' + (j++) + '">'
+              + '<span>' + (ch === ' ' ? '&nbsp;' : ch) + '</span></span>';
+      }
+      return html + '<span class="sr-only">' + text + '</span>';
+    }
+    var here = (location.pathname.split('/').pop() || 'index.html');
+    var html = '<ul class="mobile-menu__links">';
+    LINKS.forEach(function(l, row){
+      /* each line restarts the stagger three steps on, so the lines
+         follow one another without the last letter waiting a full
+         second — continuous numbering would put it at 22 x 40ms */
+      html += '<li><a class="mobile-menu__link' + (l.href === here ? ' is-current' : '')
+            + '" href="' + l.href + '">' + chars(l.label, row * 3) + '</a></li>';
+    });
+    html += '</ul><ul class="mobile-menu__social">';
+    SOCIAL.forEach(function(s){
+      html += '<li><a class="mobile-menu__social-link" href="#">' + s + '</a></li>';
+    });
+    menu.innerHTML = html + '</ul>';
+  })();
+
   function setMenu(open){
     menu.classList.toggle('is-open', open);
     menu.setAttribute('aria-hidden', String(!open));
@@ -2700,7 +3000,11 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
     document.body.classList.toggle('menu-open', open);
   }
   btn.addEventListener('click', function(){ setMenu(!menu.classList.contains('is-open')); });
-  menu.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ setMenu(false); }); });
+  /* delegated: the links are generated above, so binding each one
+     would depend on this running after the build */
+  menu.addEventListener('click', function(e){
+    if (e.target.closest && e.target.closest('a')) setMenu(false);
+  });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setMenu(false); });
 
   /* custom cursor */

@@ -287,24 +287,122 @@ img{ max-width:100%; }
   .nav__menu-btn{ backdrop-filter:none; -webkit-backdrop-filter:none; background:rgba(255,255,255,.12); }
 }
 
-/* mobile menu */
+/* ---- mobile menu, to K95's own numbers ----------------------------
+   Theirs is .nav__mobile-overlay, and the three things that make it
+   read the way it does are all things ours was not doing:
+
+   1. It is TRANSLUCENT, not a solid panel. #1500e166 is their blue at
+      40% over backdrop-filter:blur(50px) — the page stays visible
+      underneath as a wash of its own colour, so the menu feels like a
+      layer over the site rather than a different screen. Ours was an
+      opaque fill of --color-bg, which is why it read as a page.
+   2. The links are CENTRED, and centred in the VIEWPORT rather than in
+      the flow — absolutely placed at top:50% and pulled back half
+      their height, so the block sits on the middle line of the screen
+      whatever it contains. Ours was a left-aligned column at the top.
+   3. Every character rises into place on open, 40ms apart. That is the
+      whole signature, and it is the one part that cannot be done in
+      markup alone — see buildMobileMenu() in site.js.
+
+   Their padding, blur, dim value, char height and stagger are copied
+   exactly; only the colour is ours. */
 .mobile-menu{
   position:fixed; inset:0; z-index:990;
-  background:var(--color-bg);
-  padding:120px var(--margin) var(--margin);
-  display:flex; flex-direction:column; justify-content:space-between;
+  display:flex; flex-direction:column;
+  align-items:center; text-align:center;
+  padding:15vh var(--margin) 20px;
+  background:hsl(var(--bg-hsl) / .40);
+  backdrop-filter:blur(50px) saturate(140%);
+  -webkit-backdrop-filter:blur(50px) saturate(140%);
   opacity:0; pointer-events:none;
-  transition:opacity .35s var(--ease);
+  transition:opacity .4s ease;
 }
 .mobile-menu.is-open{ opacity:1; pointer-events:auto; }
-.mobile-menu__nav{ display:flex; flex-direction:column; gap:.1em; }
+
+.mobile-menu__links{
+  position:absolute; left:0; right:0; top:50%;
+  transform:translateY(-50%);
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  list-style:none; margin:0; padding:0;
+}
 .mobile-menu__link{
+  display:block; position:relative;
   color:var(--color-white); text-decoration:none;
-  font-size:10.4vw; line-height:1.15;
-  text-transform:uppercase; letter-spacing:-.02em;
-  transition:opacity .25s ease;
+  font-size:10.4vw; line-height:1.2;
+  text-transform:uppercase; letter-spacing:-.03em;
+  transition:opacity .25s ease, transform .45s var(--ease-k95);
+}
+/* Hovering one dims the others and lifts the one under the cursor —
+   the same move as the works list. Pointer-only: on a touch screen
+   there is nothing hovering, so nothing should ever be dimmed.
+
+   BOTH SELECTORS BELOW ARE WRITTEN THROUGH .mobile-menu__links ON
+   PURPOSE. The dim rule is a descendant selector and therefore scores
+   (0,3,0); a bare `.mobile-menu__link:hover` only scores (0,2,0) and
+   LOSES to it, so the link under the cursor dimmed along with the
+   other two and the whole menu just went grey. Matching the parent in
+   the lit rules puts them on (0,3,0) as well, where source order
+   decides and the later rule wins. Do not shorten them. */
+@media (hover:hover) and (pointer:fine){
+  .mobile-menu__links:hover .mobile-menu__link{ opacity:.32; }
+  /* the page you are already on never dims — theirs is .is-active
+     sitting alongside .is-dimmed for exactly this */
+  .mobile-menu__links .mobile-menu__link:hover,
+  .mobile-menu__links .mobile-menu__link.is-current{ opacity:1; }
+  /* K95 nudge the hovered row sideways in the works list; a centred
+     menu has nowhere sideways to go, so it comes forward instead */
+  .mobile-menu__links .mobile-menu__link:hover{ transform:scale(1.06); }
 }
 .mobile-menu__link:active{ opacity:.5; }
+
+/* One clipped box per character; the glyph inside starts a line below
+   and is driven up. height:1.1em is theirs and it is enough because
+   the labels are uppercase — set these in a face with descenders and
+   the clip will cut them. */
+.mobile-menu__char{
+  display:inline-block; overflow:hidden;
+  height:1.1em; line-height:1; vertical-align:bottom;
+}
+.mobile-menu__char > span{ display:block; transform:translateY(1em); }
+/* Scoped to .is-open so the animation is re-applied — and therefore
+   re-runs — on every open. K95 get this free by remounting the overlay;
+   ours stays in the DOM, so without this the letters would rise once
+   on the first open and never again. animation-fill-mode:both holds
+   the `from` during the delay, which is the same translateY(1em) the
+   base rule sets, so nothing jumps before its turn. */
+.mobile-menu.is-open .mobile-menu__char > span{
+  animation:menuCharIn .6s cubic-bezier(.4,0,.2,1) both;
+  animation-delay:calc(.15s + var(--j,0) * 40ms);
+}
+@keyframes menuCharIn{ from{ transform:translateY(1em); } to{ transform:translateY(0); } }
+
+.mobile-menu__social{
+  position:absolute; left:var(--margin); right:var(--margin); bottom:40px;
+  display:flex; flex-direction:row; gap:16px; justify-content:space-between;
+  list-style:none; margin:0; padding:0;
+}
+.mobile-menu__social-link{
+  color:rgba(255,255,255,.7); text-decoration:none;
+  font-size:1rem; line-height:1.4;
+  transition:color .2s ease;
+}
+.mobile-menu__social-link:hover{ color:var(--color-white); }
+
+/* A 50px backdrop blur across the whole screen is the most expensive
+   thing on the site, and on the home page it is re-blurring a tunnel
+   that repaints every frame. Phones trade it for opacity instead: at
+   74% there is little left to see through, so little is lost. */
+@media (max-width:768px){
+  .mobile-menu{
+    background:hsl(var(--bg-hsl) / .74);
+    backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  .mobile-menu__char > span{ transform:none; }
+  .mobile-menu.is-open .mobile-menu__char > span{ animation:none; }
+}
 
 main{ position:relative; z-index:10; }
 

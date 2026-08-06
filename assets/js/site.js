@@ -392,6 +392,69 @@ function buildMenuBtn(btn){
 }
 
 /* ==========================================================
+   MOBILE MENU — built here rather than written into markup.
+
+   It used to be hand-written in all five pages, which is how
+   index.html ended up with three links and the other four with
+   four. One list, one place, and that class of drift is gone.
+
+   No "Home": K95 do not carry one either, because the logo in
+   the bar IS the way home and the bar sits at z-index 1000,
+   above the overlay at 990 — it stays visible and clickable
+   with the menu open. Add { href:'index.html', label:'Home' }
+   to the head of MENU_LINKS if that is not wanted.
+   ========================================================== */
+var MENU_LINKS = [
+  { href:'works.html',    label:'All works' },
+  { href:'studio.html',   label:'Studio' },
+  { href:'contacts.html', label:'Contact' }
+];
+/* Same three as the footer, and the same placeholder hrefs. Both want
+   the real accounts; neither should get invented ones. */
+var MENU_SOCIAL = [
+  { href:'#', label:'Instagram' },
+  { href:'#', label:'LinkedIn' },
+  { href:'#', label:'Behance' }
+];
+
+/* One clipped box per character, carrying its position in the cascade
+   as --j. The whole label also goes in as .sr-only text: the boxes are
+   an animation rig, and a screen reader reading "A l l  w o r k s" one
+   letter at a time is not a link anyone can use. */
+function menuChars(text, start){
+  var html = '', j = start;
+  for (var i = 0; i < text.length; i++){
+    var ch = text.charAt(i);
+    html += '<span class="mobile-menu__char" aria-hidden="true" style="--j:' + (j++) + '">'
+          + '<span>' + (ch === ' ' ? '&nbsp;' : ch) + '</span></span>';
+  }
+  return html + '<span class="sr-only">' + text + '</span>';
+}
+
+function buildMobileMenu(menu){
+  if (!menu || menu.dataset.built) return;
+  menu.dataset.built = '1';
+  /* Last path segment, so it works from a sub-folder and from a bare
+     directory URL (which serves index.html and matches nothing here —
+     correct, since Home is not in the list). */
+  var here = (location.pathname.split('/').pop() || 'index.html');
+  var html = '<ul class="mobile-menu__links">';
+  MENU_LINKS.forEach(function(l, row){
+    /* Each line restarts the stagger three steps further along, so the
+       lines follow one another without the last letter of the last
+       line waiting a full second. Continuous numbering across all
+       three would put it at 22 x 40ms. */
+    html += '<li><a class="mobile-menu__link' + (l.href === here ? ' is-current' : '')
+          + '" href="' + l.href + '">' + menuChars(l.label, row * 3) + '</a></li>';
+  });
+  html += '</ul><ul class="mobile-menu__social">';
+  MENU_SOCIAL.forEach(function(s){
+    html += '<li><a class="mobile-menu__social-link" href="' + s.href + '">' + s.label + '</a></li>';
+  });
+  menu.innerHTML = html + '</ul>';
+}
+
+/* ==========================================================
    FOOTER — one definition, injected on every page.
    The mark is the same traced RR path the homepage extrudes.
    ========================================================== */
@@ -1324,6 +1387,7 @@ function initMotion(){
   var btn = document.getElementById('menuBtn');
   var menu = document.getElementById('mobileMenu');
   buildMenuBtn(btn);
+  buildMobileMenu(menu);
   function setMenu(open){
     if (!btn || !menu) return;
     menu.classList.toggle('is-open', open);
@@ -1336,6 +1400,12 @@ function initMotion(){
   }
   if (btn && menu){
     btn.addEventListener('click', function(){ setMenu(!menu.classList.contains('is-open')); });
+    /* The wipe holds the old page on screen for most of a second, so a
+       menu left open is a menu you watch sit there through the whole
+       transition. index.html already did this; parity. */
+    menu.addEventListener('click', function(e){
+      if (e.target.closest && e.target.closest('a')) setMenu(false);
+    });
     document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setMenu(false); });
   }
 
