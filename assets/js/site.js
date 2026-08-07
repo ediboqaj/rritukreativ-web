@@ -97,7 +97,8 @@ function wrapLoop(sm){
    textContent and takes anything.
    ========================================================== */
 var PROJECTS = [
-  { title:'Hotel Centrum', cat:['Branding','Web Design','Content Creation','Social Media'], year:'—',
+  { title:'Hotel Centrum', group:'centrum', cat:['Branding','Web Design','Content Creation','Social Media'], year:'—',
+    url:'https://hotelcentrumprizren.com/',
     intro:'The first hotel in Prizren built to international standards in the years after the '
     + 'war, still run by the family who founded it. The history was the strongest thing it had; '
     + 'our job was an identity equal to it, and the photography and feed that keep it in view.',
@@ -118,7 +119,7 @@ var PROJECTS = [
         + 'that same library, planned ahead and kept to a rhythm the hotel can hold all season.' }
     ] },
 
-  { title:'Restaurant Centrum', cat:['Branding','Content Creation','Social Media'], year:'—',
+  { title:'Restaurant Centrum', group:'centrum', cat:['Branding','Content Creation','Social Media'], year:'—',
     intro:'The hotel’s dining room, cooking Kosovar food with a modern hand. The kitchen was '
     + 'already good; the pictures had to agree with the plate.',
     sections:[
@@ -135,7 +136,8 @@ var PROJECTS = [
         + 'voice rather than a run of separate photographs.' }
     ] },
 
-  { title:'Utopia Rooftop', cat:['Branding','Web Design','Content Creation','Social Media'], year:'—',
+  { title:'Utopia Rooftop', group:'centrum', cat:['Branding','Web Design','Content Creation','Social Media'], year:'—',
+    url:'https://utopia-rooftop.com/',
     intro:'Third floor of Hotel Centrum, with the old town spread out underneath it. A rooftop '
     + 'is read at night, in low light, from a table — so Utopia got a monogram, a menu worth '
     + 'holding, a site that takes the booking, and the photography and feed that carry all of it.',
@@ -223,6 +225,7 @@ var PROJECTS = [
     ] },
 
   { title:'TwinRims', cat:['Web Design'], year:'—',
+    url:'https://twinrims.com/',
     intro:'Premium-Veredelung für dein Fahrzeug. Wheels, wraps and exhaust systems out of a '
     + 'workshop in Beringen — work nobody wants until they have seen it finished, which is the '
     + 'whole brief for the site.',
@@ -241,6 +244,7 @@ var PROJECTS = [
     ] },
 
   { title:'BauVision Sanierung', cat:['Web Design'], year:'—',
+    url:'https://bauvision-sanierung.de/',
     intro:'A renovation and interior fit-out firm in Schorndorf, selling work that is only '
     + 'visible once it is finished. The site had to make the finished thing the argument.',
     sections:[
@@ -259,6 +263,7 @@ var PROJECTS = [
     ] },
 
   { title:'VAS Office', cat:['Web Design'], year:'—',
+    url:'https://vasoffice.com/',
     intro:'An architecture office in Prizren working across buildings, urban design and spatial '
     + 'research. In their own words: spaces that belong to their place without simply '
     + 'reproducing it. The site had to be built on the same principle.',
@@ -279,6 +284,7 @@ var PROJECTS = [
 
   { title:'INKfection Tatto',
     cat:['Branding','Web Design','Video','Content Creation','Social Media'], year:'—',
+    url:'https://inkfectiontatto.com/',
     intro:'A studio at Shadervan in Prizren, working custom, rework and coverup. A tattoo shop '
     + 'sells two things at once — the work on the skin, and the hand that makes it — so we built '
     + 'the identity, then shot both, stills and video, and run the feed they live on.',
@@ -984,8 +990,10 @@ function initProject(){
 
   document.title = p.title + ' — Rritu Kreativ Studio';
   title.textContent = p.title;
-  $('#projYear').textContent = '[' + p.year + ']';
-  $('#projCats').textContent = p.cat.join(', ');
+  /* No year element any more — it was always "[—]". If real years turn
+     up, p.year is still carried on every entry and this is where it
+     would go back. */
+  $('#projCats').textContent = p.cat.join(' · ');
   onMissing($('#projHero'), photo('kern' + q + '-hero', 1800, 1100));
   $('#projHero').src = work(q, 'hero.jpg');
   $('#projHero').alt = p.title;
@@ -1049,7 +1057,13 @@ function initProject(){
     sec.className = 'proj-sec';
     var html =
       '<div class="proj-sec__text wrap">'
-      + '<p class="label section__kick" data-reveal="up">' + s.h + '</p>'
+      /* Numbered. Three untitled text-then-photo blocks read as one
+         long undifferentiated scroll; numbering them makes the page a
+         set of chapters you can feel your way through. Same device the
+         services list on studio.html already uses. */
+      + '<p class="label section__kick" data-reveal="up">'
+      +   '<span class="proj-sec__num">' + ('0' + (k + 1)) + '</span>' + s.h
+      + '</p>'
       + '<p class="proj-sec__p" data-reveal="words">' + s.t + '</p>'
       + '</div>';
     var variant = ['full','two','offset'][(q + k) % 3];
@@ -1071,10 +1085,390 @@ function initProject(){
     body.appendChild(sec);
   });
 
+  /* ---- the live site ------------------------------------------------
+     Only where there is one. A case study for a site you cannot open is
+     a dead end, and the visitor most likely to click it is the one most
+     likely to hire you. rel=noopener because target=_blank without it
+     hands the new tab a handle on this one. */
+  if (p.url){
+    var visit = document.createElement('a');
+    visit.className = 'proj-visit';
+    visit.href = p.url;
+    visit.target = '_blank';
+    visit.rel = 'noopener noreferrer';
+    visit.setAttribute('data-cursor', 'Open');
+    visit.innerHTML = 'Visit site <span class="proj-visit__host">'
+      + p.url.replace(/^https?:\/\//, '').replace(/\/$/, '') + '</span>'
+      + '<span class="proj-visit__arrow" aria-hidden="true">&#8599;</span>';
+    var slot = document.getElementById('projVisit');
+    if (slot) slot.appendChild(visit);
+  }
+
+  /* ---- the same building --------------------------------------------
+     Hotel Centrum, Restaurant Centrum and Utopia Rooftop are not three
+     hospitality clients who happen to look alike — they are one address
+     in Prizren. The hotel's own site lists the restaurant as its dining
+     room and Utopia as the bar on its roof.
+
+     Read as three separate case studies they look like repetition. Said
+     out loud they are the opposite: one building the studio has done
+     the identity, the photography, the feed and two of the sites for.
+     Nobody else's portfolio can show this, because nobody else's
+     portfolio has three clients at one address — which is exactly why
+     it is worth a band of its own rather than a line in the copy.
+
+     Driven off PROJECTS[].group, so a second cluster costs one word. */
+  if (p.group){
+    var kin = [];
+    PROJECTS.forEach(function(o, oi){ if (o.group === p.group && oi !== q) kin.push([o, oi]); });
+    if (kin.length){
+      var band = document.createElement('section');
+      band.className = 'kin wrap';
+      band.innerHTML = '<p class="label kin__kick" data-reveal="up">In the same building</p>'
+        + '<ul class="kin__list">' + kin.map(function(pair){
+            return '<li><a class="kin__item" href="project.html?p=' + pair[1] + '" data-cursor="Open">'
+              + '<img src="' + thumb(pair[1]) + '" alt="" loading="lazy" decoding="async">'
+              + '<span class="kin__name">' + pair[0].title + '</span>'
+              + '<span class="kin__cat label">' + pair[0].cat.join(' · ') + '</span>'
+              + '</a></li>';
+          }).join('') + '</ul>';
+      wireMissing(band);
+      body.appendChild(band);
+    }
+  }
+
   var n = (q + 1) % PROJECTS.length;
   var next = document.getElementById('nextLink');
   next.href = 'project.html?p=' + n;
   document.getElementById('nextTitle').textContent = PROJECTS[n].title;
+
+  initLightbox();
+  fitHeadlines();
+}
+
+/* ==========================================================
+   3D POEM ANIMATION — the component's behaviour
+
+   All the React did was scale the fixed 1000x562 box to fit
+   narrow viewports; that is the useEffect, reproduced here.
+
+   The text is filled in from here rather than written into the
+   markup for one reason: the supplied keyframes end at
+   -54000 / -54870 / -55740px, and those numbers are tuned to the
+   length of the demo poem. Any copy shorter than ~56,000px of
+   nowrap text runs out mid-animation and the faces go blank for
+   the rest of the cycle. So the copy is measured and repeated
+   until it is longer than the furthest offset. Change the words
+   freely — the repeat count follows.
+
+   The component takes poemHTML as a prop, so passing the
+   studio's own words is using it as designed, not altering it.
+   ========================================================== */
+/* The studio's headline, not a paragraph. This started as the whole
+   philosophy text, which streamed past as body copy — a wall of prose
+   with no beginning. The hero should say one thing, so it says the one
+   thing the page used to say in its <h1>, set as a header and repeated
+   round the room with a rule between passes so each reading starts
+   somewhere.
+
+   The two <span>s are the accent words; the component colours them. */
+var POEM_HTML =
+    'We don’t <span>decorate</span>. '
+  + 'We build brands that take a <span>stance</span>. '
+  + '&nbsp;—&nbsp; ';
+
+function initPoemAnimation(){
+  var root = document.getElementById('poemAnim');
+  if (!root) return;
+  var content = document.getElementById('poemContent');
+
+  /* ---- fill the faces ---------------------------------------------- */
+  var faces = $$('.pa-text', root);
+  if (faces.length) {
+    var reps = 24;                       /* fallback if canvas is absent */
+    var cv = document.createElement('canvas');
+    var ctx = cv.getContext && cv.getContext('2d');
+    if (ctx) {
+      /* 500 and uppercase, because that is what the wall renders —
+         text-transform does not change textContent, so measuring the
+         raw string would under-read every pass and ask for more
+         repeats than the travel needs. */
+      ctx.font = '500 64px Poppins, "Helvetica Neue", Helvetica, Arial, sans-serif';
+      var plain = POEM_HTML.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').toUpperCase();
+      var one = ctx.measureText(plain).width;
+      /* Furthest offset plus one face width (870px, the wall), so the
+         line is still running when the animation reaches its end. */
+      if (one > 0) reps = Math.ceil((55740 + 870) / one) + 1;
+    }
+    var run = '';
+    for (var r = 0; r < reps; r++) run += POEM_HTML;
+    for (var i = 0; i < faces.length; i++) faces[i].innerHTML = '<p>' + run + '</p>';
+  }
+
+  /* ---- sizing -------------------------------------------------------
+     The component's useEffect scaled a fixed 1000x562 box down to fit
+     narrow screens. That is gone: the window is full-bleed and fluid
+     in CSS, and the room's geometry lives in the 3D transforms and the
+     870px walls, not in the size of the box you look through. Scaling
+     it was what produced a 197px letterbox on a phone.
+
+     One job left — clear any inline transform a previous version of
+     this left on the element, so a stale style cannot shrink the
+     fluid layout. */
+  if (content) { content.style.transform = ''; }
+  root.style.height = '';
+
+  /* ---- perspective, in px ---------------------------------------------
+     The stylesheet wants 0.9 of the frame width, but written as 90vw
+     Safari drops it and the whole room flattens to orthographic — no
+     rake, no corners, one band of oversized text. So it is written as a
+     concrete px value here and kept in step with the viewport. */
+  var full = root.querySelector('.pa-container-full');
+  function setPerspective(){
+    if (!full) return;
+    /* SHORT LENS. The rake is (P + depth) / P, so the closer the camera
+       the harder the walls run away — this number is the whole strength
+       of the effect and it was set far too long.
+
+         desktop  0.90 -> back wall 36% of frame, rake 1.67x  (weak)
+                  0.55 -> back wall 29%,          rake 2.10x
+         phone    0.70 -> back wall 40%,          rake 2.36x
+                  0.42 -> back wall 28%,          rake 3.06x
+
+       Phones get the shorter of the two because the room is scaled to
+       .40 there, and a long lens on a small room flattens it back out. */
+    var k = window.innerWidth <= 768 ? 0.42 : 0.55;
+    full.style.perspective = Math.round(window.innerWidth * k) + 'px';
+  }
+  setPerspective();
+  var pt = 0;
+  window.addEventListener('resize', function(){
+    window.clearTimeout(pt);
+    pt = window.setTimeout(setPerspective, 120);
+  }, { passive:true });
+}
+
+/* ==========================================================
+   FIT-TO-MEASURE HEADLINES
+
+   Every project title was set at one size — clamp(44px,7.6vw,
+   124px) — regardless of how long it is. Measured in Poppins on
+   a 1440 screen, SELITA filled 24% of the line and RESTAURANT
+   CENTRUM filled 89%: a 3.7x spread in the same slot on the
+   same page. So the headline was a different size every time
+   you opened a project, and the short names read as timid
+   rather than as deliberate.
+
+   Fitted instead: the type is sized so the name spans the
+   measure, whatever it is. Short names get big, long names get
+   smaller, and the page opens on the same confident block of
+   type every time — which is the point of a wordmark-sized
+   title in the first place.
+
+   Measured on a CANVAS, not in the DOM. The title carries
+   data-reveal="words", so by the time this runs its text is cut
+   into per-word spans with their own transforms; reading
+   scrollWidth off that measures the animation rig, not the
+   words. measureText also costs no layout at all, so this can
+   run on resize without touching the frame budget.
+   ========================================================== */
+var fitCtx = null;
+function fitHeadlines(){
+  var title = document.getElementById('projTitle');
+  if (!title) return;
+  if (!fitCtx) {
+    var cv = document.createElement('canvas');
+    fitCtx = cv.getContext && cv.getContext('2d');
+    if (!fitCtx) return;                       /* no canvas: keep the clamp */
+  }
+
+  function fit(el, fill, cap, hardMax){
+    if (!el) return 0;
+    var box = el.parentNode;
+    var cs = getComputedStyle(box);
+    /* The padding is var(--margin). A browser resolves that to px here,
+       but anything that hands back the unresolved value gives NaN, and
+       NaN silently poisons the whole width — avail becomes NaN, the
+       `> 0` test fails, and the headline quietly keeps the old clamp
+       with no error to show for it. Treat an unreadable padding as
+       zero and still fit. */
+    var padL = parseFloat(cs.paddingLeft), padR = parseFloat(cs.paddingRight);
+    if (!isFinite(padL)) padL = 0;
+    if (!isFinite(padR)) padR = 0;
+    var avail = box.clientWidth - padL - padR;
+    if (!(avail > 0)) return;
+    /* uppercase, because that is what text-transform will render */
+    var text = (el.textContent || '').trim().toUpperCase();
+    if (!text) return;
+    fitCtx.font = '400 100px Poppins, "Helvetica Neue", Helvetica, Arial, sans-serif';
+    /* canvas does not apply CSS letter-spacing, and the headline runs at
+       -.03em — 3px a character at this measuring size. Left out, every
+       title comes back a few percent too small. */
+    function widthAt100(str){ return fitCtx.measureText(str).width - str.length * 3; }
+
+    var w = widthAt100(text);
+    if (!(w > 0)) return;
+    var size = (avail * fill) * 100 / w;
+
+    /* ONE LINE IS NOT ALWAYS THE RIGHT ANSWER. On a phone the measure is
+       342px, and holding RESTAURANT CENTRUM to a single line puts it at
+       32px — smaller than the body lede beneath it, which is absurd for
+       an h1. Below the point where one-lining stops being worth it, size
+       to the LONGEST WORD instead and let the name wrap: each line then
+       fills the measure properly, and RESTAURANT CENTRUM goes to 57px
+       over two lines rather than 32px over one.
+
+       Desktop never reaches this branch — there the whole name fits at a
+       size well above the threshold. */
+    if (size < 44) {
+      var longest = 0, parts = text.split(/\s+/);
+      for (var pi = 0; pi < parts.length; pi++) {
+        var pw = widthAt100(parts[pi]);
+        if (pw > longest) longest = pw;
+      }
+      if (longest > 0) size = (avail * fill) * 100 / longest;
+    }
+    /* The cap is what stops a four-letter client turning into a poster:
+       tied to viewport width so it scales, floored so a phone still
+       gets a headline rather than a caption. */
+    size = Math.min(size, Math.max(52, window.innerWidth * 0.17 * (cap || 1)));
+    if (hardMax) size = Math.min(size, hardMax);
+    /* The floor is applied LAST, so it outranks hardMax. On a phone
+       INKFECTION TATTO fits at 46px and 70% of that is 32 — below what
+       a heading should ever be. It lands at 34 and reads at 74% of the
+       title rather than 70%, which is still plainly subordinate.
+       Readability wins over the ratio; that is the intended order. */
+    size = Math.max(size, 34);
+    el.style.fontSize = size.toFixed(1) + 'px';
+    return size;
+  }
+
+  var titleSize = fit(title, 1, 1);
+  /* The next-project title rhymes with it but must stay subordinate, and
+     a share of the measure is NOT enough to guarantee that: fitted on
+     its own, a short next name reaches its cap while a long current
+     title fits small, and the page you are leaving ends up shouting
+     quieter than the one you might go to. BAUVISION SANIERUNG fitted to
+     138px with SELITA next to it at 152px. So the next title is bound
+     to a share of whatever the title above it actually came out at,
+     not to a share of the column. */
+  fit(document.getElementById('nextTitle'), 0.62, 0.62, titleSize * 0.7);
+
+  if (!fitHeadlines.wired) {
+    fitHeadlines.wired = 1;
+    /* The first pass can land before Poppins does, and it would then be
+       measuring Arial — which is wider, so the title would come out too
+       small and stay there. Re-fit once the real face is in. */
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHeadlines);
+    var rt = 0;
+    window.addEventListener('resize', function(){
+      window.clearTimeout(rt);
+      rt = window.setTimeout(fitHeadlines, 140);
+    }, { passive:true });
+  }
+}
+
+/* ==========================================================
+   LIGHTBOX — the photographs at full size.
+
+   The case-study images were capped at whatever the layout
+   gave them, and the offset slot is 7 of 12 columns: a print
+   was being shown at just over half the screen on the page
+   that exists to show the work. Clicking one now fills the
+   viewport.
+
+   One overlay and ONE <img>, reused — not one node per photo.
+   A project page carries five images; a gallery of five hidden
+   full-size copies is five downloads nobody asked for.
+   ========================================================== */
+function initLightbox(){
+  var shots = $$('#projHero, #projBody img');
+  if (!shots.length) return;
+
+  var box = document.createElement('div');
+  box.className = 'lightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Image viewer');
+  box.setAttribute('aria-hidden', 'true');
+  box.innerHTML =
+      '<div class="lightbox__scrim"></div>'
+    + '<figure class="lightbox__stage"><img alt=""></figure>'
+    + '<button class="lightbox__close" type="button">Close</button>'
+    + '<button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="Previous image">&#8592;</button>'
+    + '<button class="lightbox__nav lightbox__nav--next" type="button" aria-label="Next image">&#8594;</button>'
+    + '<p class="lightbox__count label" aria-live="polite"></p>';
+  document.body.appendChild(box);
+
+  var img   = box.querySelector('.lightbox__stage img');
+  var count = box.querySelector('.lightbox__count');
+  var at = -1, opener = null;
+
+  /* currentSrc, not src: an image that fell down the fallback ladder to
+     picsum is showing something other than what its src says, and the
+     lightbox has to open what is actually on the page. */
+  function srcOf(el){ return el.currentSrc || el.src; }
+
+  function show(i){
+    at = (i % shots.length + shots.length) % shots.length;
+    img.src = srcOf(shots[at]);
+    img.alt = shots[at].alt || '';
+    count.textContent = (at + 1) + ' / ' + shots.length;
+    /* Warm the neighbours. Paging is the whole point of the control, so
+       the next one should already be decoded when it is asked for. */
+    [at + 1, at - 1].forEach(function(k){
+      var s = shots[(k % shots.length + shots.length) % shots.length];
+      if (s !== shots[at]) { var pre = new Image(); pre.src = srcOf(s); }
+    });
+  }
+  function open(i){
+    opener = document.activeElement;
+    show(i);
+    box.classList.add('is-open');
+    box.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('lightbox-open');
+    box.querySelector('.lightbox__close').focus();
+  }
+  function close(){
+    box.classList.remove('is-open');
+    box.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('lightbox-open');
+    /* Send focus back where it came from, or a keyboard user lands at
+       the top of the document every time they close an image. */
+    if (opener && opener.focus) opener.focus();
+    opener = null;
+  }
+
+  shots.forEach(function(el, i){
+    el.setAttribute('data-cursor', 'Expand');
+    el.addEventListener('click', function(){ open(i); });
+  });
+  box.querySelector('.lightbox__scrim').addEventListener('click', close);
+  box.querySelector('.lightbox__close').addEventListener('click', close);
+  box.querySelector('.lightbox__nav--prev').addEventListener('click', function(){ show(at - 1); });
+  box.querySelector('.lightbox__nav--next').addEventListener('click', function(){ show(at + 1); });
+
+  document.addEventListener('keydown', function(e){
+    if (!box.classList.contains('is-open')) return;
+    if (e.key === 'Escape')     { close(); }
+    else if (e.key === 'ArrowRight') { show(at + 1); }
+    else if (e.key === 'ArrowLeft')  { show(at - 1); }
+    else return;
+    e.preventDefault();
+  });
+
+  /* Swipe, because the side buttons are hidden on a phone — there is no
+     room for them beside a full-width image. Horizontal intent only, so
+     a scroll that starts on the picture is not read as a page. */
+  var tx = 0, ty = 0;
+  box.addEventListener('touchstart', function(e){
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }, { passive:true });
+  box.addEventListener('touchend', function(e){
+    var dx = e.changedTouches[0].clientX - tx;
+    var dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.6) show(at - (dx > 0 ? 1 : -1));
+  }, { passive:true });
 }
 
 /* ==========================================================
@@ -1539,6 +1933,7 @@ buildFooter();
 var page = document.body.getAttribute('data-page');
 if (page === 'works') initWorks();
 if (page === 'project') initProject();
+if (page === 'studio') initPoemAnimation();
 /* Every sub-page, not just studio — K95 carries the mark on every page.
    The homepage is left out on purpose: its tunnel already holds the same
    mark at the centre of the scene for the whole scroll. */

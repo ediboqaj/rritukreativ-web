@@ -857,7 +857,14 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
    watermark.
    ============================================================ */
 .mark-layer{
-  position:fixed; inset:0; z-index:40;
+  /* 5, not 40. main{position:relative;z-index:10} creates a stacking
+     context, and this layer is appended to <body> — a SIBLING of main.
+     At 40 it painted over everything inside main no matter what z-index
+     the content carried, which is why .about__text, .proj-meta and the
+     rest all carry z-index:50 and it changed nothing. Below main the
+     mark does what those rules always intended: travels behind the
+     content and shows through the gaps. */
+  position:fixed; inset:0; z-index:5;
   pointer-events:none;
   perspective:1100px;
   overflow:hidden;
@@ -1062,4 +1069,435 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
      transition-duration:.01ms !important; }
   .reveal-word,.reveal-up{ opacity:1; transform:none; }
   .wipe{ display:none; }
+}
+
+/* ============================================================
+   PROJECT PAGE — the two things it was missing
+   ============================================================ */
+
+/* ---- live site link -------------------------------------------------
+   A web-design case study with no way to reach the site is a dead end:
+   the visitor most likely to want it is the one most likely to hire
+   you. Only rendered where PROJECTS[].url exists, so the six real
+   builds get it and the other five simply do not. */
+.proj-visit{
+  display:inline-flex; align-items:center; gap:10px;
+  margin-top:18px; padding:11px 20px;
+  border-radius:999px;
+  background:var(--color-glass);
+  border:1px solid var(--color-glass-border);
+  color:var(--color-white); text-decoration:none;
+  font-size:.875rem; text-transform:uppercase; letter-spacing:.06em;
+  transition:background .3s var(--ease), transform .45s var(--ease-k95);
+}
+.proj-visit:hover{ background:rgba(255,255,255,.14); transform:translateY(-2px); }
+.proj-visit__arrow{ transition:transform .45s var(--ease-k95); }
+.proj-visit:hover .proj-visit__arrow{ transform:translate(3px,-3px); }
+.proj-visit__host{ opacity:.55; text-transform:none; letter-spacing:0; }
+
+/* ---- lightbox -------------------------------------------------------
+   The photographs ARE the case study, and until now they were capped
+   at whatever width the layout gave them — the offset slot is 7 of 12
+   columns, so a print was being shown at just over half the screen.
+   Click one and it fills the viewport instead.
+
+   z-index 1040 is deliberate: over the nav at 1000 so nothing floats
+   on top of an open image, under the cursor at 1100 so the custom
+   cursor still reads, and under the wipe at 1150 so a page transition
+   still covers everything. */
+.lightbox{
+  position:fixed; inset:0; z-index:1040;
+  display:flex; align-items:center; justify-content:center;
+  padding:clamp(16px,5vh,64px);
+  opacity:0; pointer-events:none;
+  transition:opacity .35s var(--ease);
+}
+.lightbox.is-open{ opacity:1; pointer-events:auto; }
+.lightbox__scrim{
+  position:absolute; inset:0;
+  background:hsl(var(--bg-hsl) / .82);
+  backdrop-filter:blur(26px); -webkit-backdrop-filter:blur(26px);
+  cursor:zoom-out;
+}
+.lightbox__stage{
+  position:relative; margin:0;
+  max-width:100%; max-height:100%;
+  display:flex; align-items:center; justify-content:center;
+  transform:scale(.97);
+  transition:transform .5s var(--ease-k95);
+}
+.lightbox.is-open .lightbox__stage{ transform:scale(1); }
+.lightbox__stage img{
+  display:block;
+  max-width:100%; max-height:calc(100vh - clamp(32px,10vh,128px));
+  width:auto; height:auto;
+  background:var(--color-paper);
+}
+.lightbox__close,
+.lightbox__nav{
+  position:absolute; z-index:2;
+  appearance:none; border:1px solid var(--color-glass-border);
+  background:var(--color-glass);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  color:var(--color-white); font:inherit;
+  font-size:.8rem; text-transform:uppercase; letter-spacing:.06em;
+  border-radius:999px; cursor:pointer;
+  transition:background .25s ease, transform .35s var(--ease-k95);
+}
+.lightbox__close:hover,
+.lightbox__nav:hover{ background:rgba(255,255,255,.16); }
+.lightbox__close{ top:clamp(14px,3vh,28px); right:clamp(14px,3vw,28px); padding:10px 18px; }
+.lightbox__nav{
+  top:50%; margin-top:-22px;
+  width:44px; height:44px; padding:0;
+  display:grid; place-items:center; font-size:1rem;
+}
+.lightbox__nav--prev{ left:clamp(10px,2vw,26px); }
+.lightbox__nav--next{ right:clamp(10px,2vw,26px); }
+.lightbox__nav--prev:hover{ transform:translateX(-3px); }
+.lightbox__nav--next:hover{ transform:translateX(3px); }
+.lightbox__count{
+  position:absolute; left:50%; transform:translateX(-50%);
+  bottom:clamp(12px,2.5vh,26px);
+  margin:0; opacity:.6;
+}
+/* the source images advertise themselves */
+.proj-sec img, .proj-hero img{ cursor:zoom-in; }
+body.lightbox-open{ overflow:hidden; }
+
+@media (max-width:640px){
+  /* No room for side buttons beside a full-width image on a phone —
+     swipe and the counter carry it instead. */
+  .lightbox__nav{ display:none; }
+  .lightbox{ padding:10px; }
+}
+@media (prefers-reduced-motion:reduce){
+  .lightbox__stage,
+  .lightbox.is-open .lightbox__stage{ transform:none; transition:none; }
+}
+
+/* ---- project page: the lede band ------------------------------------
+   Replaces the three columns of small grey text that used to sit right
+   under the hero. That band was the weakest part of the page: it put
+   the best writing on it at the same weight as two bullet lists, in a
+   5-of-12 column, immediately after the biggest image on the site. */
+.proj-lede{ margin-top:var(--space-medium); position:relative; z-index:50; }
+.proj-lede__p{
+  margin:0; max-width:19em;
+  font-size:clamp(21px,2.5vw,38px); line-height:1.26;
+  letter-spacing:-.015em;
+}
+.proj-lede__foot{
+  display:flex; flex-wrap:wrap; align-items:flex-start;
+  justify-content:space-between; gap:32px;
+  margin-top:var(--space-medium);
+  padding-top:26px; border-top:1px solid var(--color-line);
+}
+.proj-lede__roles .label{ opacity:.5; margin:0 0 14px; }
+/* Pills, not a stacked list — the same shape as the menu button, the
+   view switch, the works filter and the visit link. A vertical column
+   of eight roles was taller than the paragraph it supports. */
+.proj-lede__roles ul{
+  list-style:none; margin:0; padding:0;
+  display:flex; flex-wrap:wrap; gap:8px;
+  max-width:52em;
+}
+.proj-lede__roles li{
+  padding:7px 14px; border-radius:999px;
+  border:1px solid var(--color-line);
+  font-size:.78rem; text-transform:uppercase; letter-spacing:.06em;
+  opacity:.72;
+}
+.proj-lede__cta{ flex:0 0 auto; }
+.proj-lede__cta .proj-visit{ margin-top:0; }
+@media (max-width:768px){
+  .proj-lede__foot{ gap:26px; }
+  .proj-lede__p{ max-width:none; }
+}
+
+/* ---- numbered chapters ---------------------------------------------- */
+.section__kick .proj-sec__num{
+  display:inline-block; margin-right:14px;
+  opacity:.38; font-variant-numeric:tabular-nums;
+}
+
+/* The next-project title was clamped to 140px against the project's own
+   title at 124 — the page you are leaving shouted quieter than the one
+   you might go to. Now it sits a step below. */
+.next__title{ font-size:clamp(34px,5.4vw,86px); }
+
+/* ---- "in the same building" ------------------------------------------
+   Only appears where PROJECTS[].group has siblings, which today means
+   the three at the Centrum address in Prizren. */
+.kin{ margin-top:var(--space-high); position:relative; z-index:50; }
+.kin__kick{ opacity:.5; margin:0 0 26px; }
+.kin__list{
+  list-style:none; margin:0; padding:0;
+  display:grid; grid-template-columns:repeat(2,1fr);
+  column-gap:var(--gap); row-gap:32px;
+}
+.kin__item{
+  display:block; color:var(--color-white); text-decoration:none;
+}
+.kin__item img{
+  display:block; width:100%; aspect-ratio:16/10; object-fit:cover;
+  background:var(--color-paper);
+  transition:transform .7s var(--ease-k95);
+}
+/* the crop, not the box — a card that changes size would push the row */
+.kin__item{ overflow:hidden; }
+.kin__item:hover img{ transform:scale(1.04); }
+.kin__name{
+  display:block; margin-top:16px;
+  font-size:clamp(20px,2.2vw,32px); line-height:1.15;
+  text-transform:uppercase; letter-spacing:-.02em;
+}
+.kin__cat{ display:block; margin-top:6px; opacity:.5; }
+@media (max-width:640px){
+  .kin__list{ grid-template-columns:1fr; row-gap:26px; }
+}
+
+
+/* ============================================================
+   3D POEM ANIMATION — the supplied component, ported
+
+   No React here: no package.json, no bundler, no /components/ui.
+   Same DOM, same class names, same keyframes; the one thing the
+   React did (scale the 1000x562 box) is in site.js.
+
+   ALL CLASSES PREFIXED pa- — content, face, text, hue, top,
+   bottom, left, right and back all already exist in this
+   stylesheet and would have restyled other pages unprefixed.
+
+   THE CAMERA IS INSIDE THE CUBE. This is the thing to understand
+   before touching any of it. The cube is not an object in a room
+   — it IS the room, seen from within, and its faces are the
+   walls. That is why the component puts text on left / right /
+   back and leaves front, top and bottom blank: front is behind
+   your head, top is the ceiling, bottom is the floor.
+
+   THE FACES ARE 870px. Not a guess — it falls out of the
+   supplied keyframes. left ends at -54000, back at -54870,
+   right at -55740: each is exactly 870 further than the last.
+   The offsets are one face width apart so a line of text leaves
+   the left wall and arrives on the back wall already in
+   progress, and the sentence reads continuously around the
+   corner. Change the face size and the three walls stop
+   agreeing.
+
+   NOTHING ROTATES. The supplied keyframes contain no spin, and
+   that is correct — a room does not turn. Only the text travels.
+   ============================================================ */
+
+/* --- their keyframes, verbatim --------------------------------------- */
+@keyframes left      { 100% { margin-left:-54000px; } }
+@keyframes back      { 100% { margin-left:-54870px; } }
+@keyframes right     { 100% { margin-left:-55740px; } }
+@keyframes filter-animation { 0%,100% { filter:hue-rotate(0deg); } 50% { filter:hue-rotate(100deg); } }
+@keyframes zoom-in   { 0% { transform:scale(1); } 100% { transform:scale(2.5); } }
+@keyframes blur      { 0% { filter:blur(0px); } 100% { filter:blur(3px); } }
+@keyframes brightness{ 0% { filter:brightness(1) contrast(1); } 100% { filter:brightness(.8) contrast(1.3); } }
+@keyframes text-glow { 0%,100% { text-shadow:0 0 5px rgba(255,255,255,.2); } 50% { text-shadow:0 0 20px rgba(255,255,255,.5); } }
+
+/* --- layout ---------------------------------------------------------- */
+.pa-hero-section{
+  display:flex; justify-content:center; align-items:center;
+  margin:var(--space-medium) 0 0;
+  overflow:hidden;
+  /* .mark-layer is position:fixed z-index:40 and travels the viewport on
+     every sub-page; every content block here sits at 50 so it passes
+     behind rather than over. */
+  position:relative; z-index:50;
+}
+/* direct child only: the room's own .pa-container is a descendant too,
+   and both rules scored (0,2,0), so which won came down to source order */
+.pa-hero-section > .pa-container{ display:block; width:100%; }
+
+/* FLUID, not a fixed box that gets scaled. The component ships a
+   1000x562 content div and a resize handler that shrinks it to fit,
+   which is what produced a 197px letterbox on a phone. Nothing about
+   the room needs that: its geometry lives in the 3D transforms and the
+   870px walls, not in the size of the window you view it through. So
+   the window is simply the width of the screen, and the walls are
+   untouched. */
+.pa-content{
+  display:block; width:100%;
+  height:clamp(360px,62vh,760px);
+  transform-origin:center center;
+}
+.pa-container-full{
+  position:relative; width:100%; height:100%;
+  overflow:hidden; background:#0d0710;
+  /* Tied to the width of the frame rather than fixed: a short
+     perspective on a wide screen crushes the walls into the corners, a
+     long one on a narrow screen pushes the back wall past both edges.
+     At 0.9 of the frame the corners land in the same place at any
+     width.
+
+     WRITTEN IN px FROM JS, not as 90vw. Safari does not reliably apply
+     viewport units to `perspective`, and when it drops the declaration
+     the projection collapses to orthographic — every wall renders at
+     its true 870px with no rake at all, side walls edge-on and
+     invisible. That is exactly what an iPhone was showing: one flat
+     band of oversized text and no corners. This px value is the
+     fallback; initPoemAnimation() overwrites it per resize. */
+  perspective:900px; perspective-origin:50% 50%;
+}
+
+/* --- the photograph -------------------------------------------------- */
+.pa-backgroundImage{
+  position:absolute; inset:0; width:100%; height:100%;
+  object-fit:cover; z-index:1;
+  /* transform and filter are separate properties, so these two stack
+     without fighting each other */
+  animation:zoom-in 44s ease-in-out infinite alternate,
+            filter-animation 16s ease-in-out infinite;
+}
+/* The figures stand IN the room, in front of the writing on the walls —
+   above the cube, not behind it. */
+.pa-boyImage{
+  position:absolute; left:50%; bottom:0;
+  height:74%; width:auto; transform:translateX(-50%);
+  object-fit:contain; z-index:8;
+  animation:blur 26s ease-in-out infinite alternate;
+}
+.pa-animated.pa-hue{
+  position:absolute; inset:0; z-index:9; pointer-events:none;
+  mix-blend-mode:overlay; opacity:.42;
+  background:linear-gradient(160deg,
+    hsl(316 70% 46% / .5), transparent 45%, hsl(288 60% 26% / .55));
+}
+
+/* --- the room -------------------------------------------------------- */
+.pa-container-full > .pa-container{
+  position:absolute; inset:0; z-index:5;
+  pointer-events:none;
+  transform-style:preserve-3d;
+}
+.pa-cube{
+  position:absolute; left:50%; top:50%;
+  width:870px; height:870px; margin:-435px 0 0 -435px;
+  transform-style:preserve-3d;
+  /* Pushed back a full face so the whole room sits IN FRONT of the
+     camera. Without it, the near half of each side wall is at positive
+     z — behind your head once the perspective is short — and those
+     halves invert instead of receding. */
+  transform:translateZ(-435px);
+}
+.pa-face{
+  position:absolute; left:0; top:0;
+  width:870px; height:870px;
+  overflow:hidden;
+  /* invisible. Only what is written on them should read — a wall with a
+     border round it is a box again. */
+  background:none; border:0;
+}
+/* Each plane turned to face INWARD, so its writing faces the camera
+   standing in the middle. */
+.pa-back  { transform:translateZ(-435px); }
+.pa-left  { transform:translateX(-435px) rotateY(90deg); }
+.pa-right { transform:translateX(435px)  rotateY(-90deg); }
+.pa-front { transform:translateZ(435px)  rotateY(180deg); }
+.pa-top   { transform:translateY(-435px) rotateX(90deg); }
+.pa-bottom{ transform:translateY(435px)  rotateX(-90deg); }
+
+/* --- the writing ----------------------------------------------------- */
+.pa-text p{
+  margin:0; padding:0;
+  white-space:nowrap;
+  font-size:64px; line-height:870px;      /* centres the band on the wall */
+  /* Set like the headline it replaced — the page's own .hero-title is
+     uppercase at weight 500 with tight tracking, and in sentence case
+     at 400 this read as body copy running past rather than as the one
+     thing the hero says. */
+  font-weight:500; text-transform:uppercase; letter-spacing:-.02em;
+  color:rgba(255,255,255,.94);
+  animation:text-glow 7s ease-in-out infinite;
+}
+.pa-text span{ color:#f4364c; }
+/* SAME DISTANCE, SAME DURATION, OFFSET IN TIME.
+
+   The three supplied keyframes end at -54000 / -54870 / -55740 — one
+   face apart, which is the condition for the sentence to read round a
+   corner. But run as three durations over one length they become three
+   SPEEDS: 180.0, 182.9 and 185.8 px/s. The walls then only line up at
+   the single instant the cycle ends; a minute in they are 174px out of
+   step, two minutes 348px, and the corners stop agreeing.
+
+   A constant gap needs one speed and a fixed phase difference instead.
+   All three walls run the same 54000px at 180px/s, and one face width
+   of separation is 870/180 = 4.8333s of negative delay per wall. Now
+   they are exactly one face apart at every moment, not just the last.
+
+   Order is right -> back -> left, which is the direction the text
+   actually travels: decreasing margin-left runs toward local -x, and
+   the two side walls are turned to face each other, so that reads as
+   away from the camera on the right and toward it on the left. */
+.pa-left.pa-text  p{ animation:left 300s linear infinite, text-glow 7s ease-in-out infinite; animation-delay:0s, 0s; }
+.pa-back.pa-text  p{ animation:left 300s linear infinite, text-glow 7s ease-in-out infinite; animation-delay:-4.8333s, 0s; }
+.pa-right.pa-text p{ animation:left 300s linear infinite, text-glow 7s ease-in-out infinite; animation-delay:-9.6667s, 0s; }
+
+/* --- the floor ------------------------------------------------------- */
+.pa-container-reflect{
+  position:absolute; inset:0; z-index:4;
+  pointer-events:none; transform-style:preserve-3d;
+  transform:scaleY(-1); transform-origin:50% 100%;
+  opacity:.22;
+  -webkit-mask-image:linear-gradient(to top, transparent 4%, #000 46%);
+  mask-image:linear-gradient(to top, transparent 4%, #000 46%);
+  animation:brightness 20s ease-in-out infinite alternate;
+}
+
+/* --- cost control ---------------------------------------------------- */
+/* ---- phones -----------------------------------------------------------
+   The component's own answer to a narrow screen is to scale the whole
+   1000x562 box down, and on a 390px phone that is scale(0.35): a 197px
+   letterbox with 22px type in it. Worse, it does not fix the real
+   problem. The 870px back wall PROJECTS 587px wide at perspective 900,
+   which is wider than the screen — so a phone was seeing nothing but
+   the back wall, the corners were off-frame entirely, and the text ran
+   dead straight with no room around it. That is what you were looking
+   at.
+
+   So a phone gets a different window into the same room rather than a
+   shrunken picture of it: full width, tall, and a much closer camera.
+   At perspective 340 the back wall projects 244px and leaves 146px for
+   the side walls, so the corners come back and the writing turns.
+
+   The cube is pushed back a full face so the whole room sits in FRONT
+   of the camera — at this short a perspective, anything left at
+   positive z would be behind your head and would invert. */
+@media (max-width:768px){
+  /* Two rooms, twelve walls and six marquees is a lot to composite on a
+     phone; the reflection is the half nobody reads. The sizing that
+     used to live here is gone — the JS-set perspective and a fluid
+     window already give a phone the right framing. */
+  .pa-container-reflect{ display:none; }
+  .pa-hero-section{ margin-top:var(--space-min); }
+  .pa-content{ height:clamp(320px,54vh,460px); }
+  .pa-boyImage{ height:64%; }
+  /* ZOOM OUT until the room is narrower than the screen.
+
+     The room is 870 wide. A phone frame is ~400, so the near ends of
+     both side walls — the part that actually rakes — sat at x=+-435,
+     off screen. All that was left in frame was the one wall facing you
+     square on, which is why the text read dead straight no matter what
+     the perspective was set to. Perspective was never the problem
+     here; framing was.
+
+     At .40 the room is 348px across, so both near edges land inside a
+     402px frame with room to spare and the corridor is visible end to
+     end. Everything scales together — walls, text, travel — so the
+     corner continuity is untouched. Scale first, then push back half
+     the NEW depth (870*.40/2 = 174) to keep the room in front of the
+     camera. */
+  .pa-cube{ transform:translateZ(-174px) scale(.40); }
+  /* NO font-size override here. The wall is 870px on every device — only
+     the projection changes — so a fixed px size is already identical in
+     proportion everywhere. Shrinking it on mobile made the type smaller
+     RELATIVE TO THE WALL and was the actual mismatch between the two. */
+}
+@media (prefers-reduced-motion:reduce){
+  .pa-text p, .pa-animated.pa-hue,
+  .pa-backgroundImage, .pa-boyImage, .pa-container-reflect{ animation:none; }
 }

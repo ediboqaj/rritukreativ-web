@@ -30,8 +30,12 @@
 
 <main class="page">
 
+  <!-- The eyebrow used to read "[—]" — the year, which is not known for
+       any of these, rendered as a dash in brackets. It was the first
+       thing on the page and it looked like a bug. The services go there
+       instead: real, short, and true of every project. -->
   <section class="proj-head wrap">
-    <p class="eyebrow label" data-reveal="up"><span class="dot"></span><span id="projYear">[2025]</span></p>
+    <p class="eyebrow label" data-reveal="up"><span class="dot"></span><span id="projCats"></span></p>
     <h1 class="hero-title" id="projTitle" data-reveal="words">Project</h1>
   </section>
 
@@ -39,18 +43,19 @@
     <img id="projHero" alt="" decoding="async">
   </figure>
 
-  <section class="proj-meta grid">
-    <div class="meta-block" data-reveal="up">
-      <p class="label">Categories</p>
-      <p id="projCats"></p>
-    </div>
-    <div class="meta-block" data-reveal="up">
-      <p class="label">Roles</p>
-      <ul id="projRoles"></ul>
-    </div>
-    <div class="meta-block meta-block--intro" data-reveal="up">
-      <p class="label">About</p>
-      <p id="projIntro"></p>
+  <!-- Was three equal columns of small grey text straight after the
+       hero — a dead band exactly where the page should be making its
+       case. The intro is the best writing on the page, so it is now a
+       lede at lede size, and the supporting detail sits under a rule
+       beneath it rather than competing with it. -->
+  <section class="proj-lede wrap">
+    <p class="proj-lede__p" id="projIntro" data-reveal="words"></p>
+    <div class="proj-lede__foot" data-reveal="up">
+      <div class="proj-lede__roles">
+        <p class="label">Roles</p>
+        <ul id="projRoles"></ul>
+      </div>
+      <div class="proj-lede__cta" id="projVisit"></div>
     </div>
   </section>
 

@@ -32,11 +32,64 @@
 
   <section class="page-hero wrap">
     <p class="eyebrow label" data-reveal="up"><span class="dot"></span>Studio — est. 2017</p>
-    <h1 class="hero-title">
-      <span class="hero-title__line" data-reveal="words">We don't decorate.</span>
-      <span class="hero-title__line" data-reveal="words">We build brands</span>
-      <span class="hero-title__line" data-reveal="words">that take a stance.</span>
-    </h1>
+    <!-- The 3D animation component, ported to this codebase's stack.
+
+         There is no React here — no package.json, no bundler, no
+         /components/ui to copy a .tsx into. The component's markup is
+         reproduced exactly as it is structured in the original: the
+         scaled 1000x562 content box, the hue layer, the two images,
+         the six-faced cube with the text on left/right/back, and the
+         reflected copy underneath.
+
+         EVERY CLASS IS PREFIXED pa-. Nine of the component's names —
+         content, face, text, hue, top, bottom, left, right, back —
+         already exist in this stylesheet, and dropping them in raw
+         would have restyled parts of the rest of the site.
+
+         The heading stays in the document for screen readers and
+         search: the words are on the cube, but a turning solid is not
+         a heading. -->
+    <h1 class="sr-only">We don't decorate. We build brands that take a stance.</h1>
+  </section>
+
+  <!-- Full-bleed, so it sits OUTSIDE .wrap. The page margin is 58px a
+       side; inside it the room could never reach the edge of the
+       screen, which is most of what makes a corridor feel like one. -->
+  <div class="pa-hero-section" id="poemAnim" aria-hidden="true">
+      <div class="pa-container">
+        <div class="pa-content" id="poemContent">
+          <div class="pa-container-full">
+            <div class="pa-animated pa-hue"></div>
+            <img class="pa-backgroundImage" src="https://i.ibb.co/q3XSxR9W/20250831-120144.jpg" alt="" decoding="async">
+            <img class="pa-boyImage" src="https://i.ibb.co/Y4FKvK38/20250831-113022.png" alt="" decoding="async">
+
+            <div class="pa-container">
+              <div class="pa-cube">
+                <div class="pa-face pa-top"></div>
+                <div class="pa-face pa-bottom"></div>
+                <div class="pa-face pa-left pa-text"></div>
+                <div class="pa-face pa-right pa-text"></div>
+                <div class="pa-face pa-front"></div>
+                <div class="pa-face pa-back pa-text"></div>
+              </div>
+            </div>
+
+            <div class="pa-container-reflect">
+              <div class="pa-cube">
+                <div class="pa-face pa-top"></div>
+                <div class="pa-face pa-bottom"></div>
+                <div class="pa-face pa-left pa-text"></div>
+                <div class="pa-face pa-right pa-text"></div>
+                <div class="pa-face pa-front"></div>
+                <div class="pa-face pa-back pa-text"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+  </div>
+
+  <section class="wrap">
     <p class="lede" data-reveal="words">Rritu Kreativ Studio is an independent brand and digital design practice. This is placeholder copy — swap it for the real studio introduction; the type, the spacing and the motion are already in place. Branding / Web / Video / Content / Social.</p>
   </section>
 
