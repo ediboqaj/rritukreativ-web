@@ -97,7 +97,7 @@ function wrapLoop(sm){
    textContent and takes anything.
    ========================================================== */
 var PROJECTS = [
-  { title:'Hotel Centrum', group:'centrum', cat:['Branding','Web Design','Content Creation','Social Media'], year:'—',
+  { title:'Hotel Centrum', group:'centrum', cat:['Branding','Web Design','Content Creation','Social Media'], year:'',
     url:'https://hotelcentrumprizren.com/',
     intro:'The first hotel in Prizren built to international standards in the years after the '
     + 'war, still run by the family who founded it. The history was the strongest thing it had; '
@@ -109,22 +109,22 @@ var PROJECTS = [
         + 'so it became an illustrated motif that can hold a surface on its own.' },
       { h:'The site',
         t:'A hotel site earns its keep at one moment, the decision to book, so everything is a '
-        + 'short route to it — the rooms, the dining room, Utopia on the roof, events and the '
+        + 'short route to it: the rooms, the dining room, Utopia on the roof, events and the '
         + 'shuttle from the airport. Prizren gets its own guide alongside them, because a '
         + 'visitor chooses the street before they choose the room.' },
       { h:'Photography and social',
         t:'Shot inside the building rather than staged around it: the reception desk, the '
         + 'telephone in the corridor, a coffee before service. Available light and no gloss, '
-        + 'because the point is what a guest actually walks into — and the feed then runs on '
+        + 'because the point is what a guest actually walks into. The feed then runs on '
         + 'that same library, planned ahead and kept to a rhythm the hotel can hold all season.' }
     ] },
 
-  { title:'Restaurant Centrum', group:'centrum', cat:['Branding','Content Creation','Social Media'], year:'—',
+  { title:'Restaurant Centrum', group:'centrum', cat:['Branding','Content Creation','Social Media'], year:'',
     intro:'The hotel’s dining room, cooking Kosovar food with a modern hand. The kitchen was '
     + 'already good; the pictures had to agree with the plate.',
     sections:[
       { h:'Identity',
-        t:'A quiet mark and a palette lifted straight out of the room — timber, stone and the '
+        t:'A quiet mark and a palette lifted straight out of the room: timber, stone and the '
         + 'gold of the table linen. Restrained on purpose, so that it never competes with what '
         + 'is on the plate, and so it sits under the hotel without vanishing into it.' },
       { h:'The food',
@@ -136,32 +136,32 @@ var PROJECTS = [
         + 'voice rather than a run of separate photographs.' }
     ] },
 
-  { title:'Utopia Rooftop', group:'centrum', cat:['Branding','Web Design','Content Creation','Social Media'], year:'—',
+  { title:'Utopia Rooftop', group:'centrum', cat:['Branding','Web Design','Content Creation','Social Media'], year:'',
     url:'https://utopia-rooftop.com/',
     intro:'Third floor of Hotel Centrum, with the old town spread out underneath it. A rooftop '
-    + 'is read at night, in low light, from a table — so Utopia got a monogram, a menu worth '
+    + 'is read at night, in low light, from a table, so Utopia got a monogram, a menu worth '
     + 'holding, a site that takes the booking, and the photography and feed that carry all of it.',
     sections:[
       { h:'Identity',
-        t:'One monogram, drawn to work small and in the dark — gold on navy, pressed into the '
+        t:'One monogram, drawn to work small and in the dark: gold on navy, pressed into the '
         + 'coasters and foiled on the menu. It had to read as its own address rather than as a '
         + 'hotel amenity, at a size where a logo is a shape before it is a name.' },
       { h:'The site',
         t:'The old town falls quiet and a hidden universe opens over the rooftops of Prizren. '
-        + 'The navigation is written the way that is spoken — The Rooftop, The Experience, The '
-        + 'Invitation — so a visitor is being invited rather than handed a menu bar. Booking '
+        + 'The navigation is written the way that is spoken: The Rooftop, The Experience, The '
+        + 'Invitation. A visitor is being invited rather than handed a menu bar. Booking '
         + 'then runs on a plan of the roof itself: the date, the hour and the actual table, '
         + 'because up here which table you get is most of what you are choosing.' },
       { h:'Menu, photography and social',
-        t:'The list is a bound book rather than a card — heavy, navy, foil-blocked — and the '
+        t:'The list is a bound book rather than a card, heavy, navy and foil-blocked, and the '
         + 'golden hour is sold as an event rather than a drink. Cocktails shot on the bar in the '
         + 'light the bar actually has, grain and shadow left in, because a rooftop lit like a '
         + 'studio looks like anywhere else.' }
     ] },
 
-  { title:'Nook95', cat:['Content Creation','Social Media'], year:'—',
+  { title:'Nook95', cat:['Content Creation','Social Media'], year:'',
     intro:'Nook 95 stands where the old Corner Bar stood, and that history was the strongest '
-    + 'thing it had. We built the content around it — archive beside new photography, and a feed '
+    + 'thing it had. We built the content around it: archive beside new photography, and a feed '
     + 'that keeps telling the story.',
     sections:[
       { h:'The story',
@@ -177,7 +177,7 @@ var PROJECTS = [
         + 'bar this local, community management is most of the work.' }
     ] },
 
-  { title:'Casper Go', cat:['Branding','Content Creation','Social Media'], year:'—',
+  { title:'Casper Go', cat:['Branding','Content Creation','Social Media'], year:'',
     intro:'Food delivery lives on a phone and arrives in a paper bag. Casper Go needed an '
     + 'identity that survives both, so we drew one, photographed it and ran the feed it lives on.',
     sections:[
@@ -187,52 +187,52 @@ var PROJECTS = [
         + 'which is the point.' },
       { h:'Packaging and the world around it',
         t:'The bag is the only part of the brand a customer actually holds, so it carries the '
-        + 'logo at full size. Around it an illustrated cast — Casper World — gives the feed '
+        + 'logo at full size. Around it an illustrated cast, Casper World, gives the feed '
         + 'something to run on when there is no new photograph.' },
       { h:'Content and social',
         t:'Shot where the food is really collected: a hand through a car window, a bag on an '
         + 'orange stool, the van mark on the side of the box. Porosia. K’tu.' }
     ] },
 
-  { title:'Sunna Collection', cat:['Content Creation','Social Media'], year:'—',
+  { title:'Sunna Collection', cat:['Content Creation','Social Media'], year:'',
     intro:'Evening and bridal wear sells on drape, light and a single silhouette. We photograph '
-    + 'Sunna Collection and run its feed — the clothes treated as objects worth framing.',
+    + 'Sunna Collection and run its feed, with the clothes treated as objects worth framing.',
     sections:[
       { h:'Look book',
         t:'Each piece lit on its own against warm ground and shot for the fall of the fabric '
         + 'rather than the styling around it. Gowns photographed the way jewellery is.' },
       { h:'The frame',
-        t:'A gilded frame turns a product shot into a portrait and gives a seasonal drop — '
-        + 'Vjeshtë 2025 — an edge that is recognisable in a feed otherwise full of clothes.' },
+        t:'A gilded frame turns a product shot into a portrait and gives a seasonal drop, '
+        + 'Vjeshtë 2025, an edge that is recognisable in a feed otherwise full of clothes.' },
       { h:'Social',
         t:'Studio work and worn shots alternate, so every piece is shown both as it hangs and '
         + 'as it moves.' }
     ] },
 
-  { title:'Selita', cat:['Content Creation','Social Media'], year:'—',
+  { title:'Selita', cat:['Content Creation','Social Media'], year:'',
     intro:'A dark room, a gold monogram and a wall of wine. Selita is photographed and published '
-    + 'the way it is experienced — after sunset.',
+    + 'the way it is experienced, after sunset.',
     sections:[
       { h:'Photography',
         t:'Low light, kept low. The bottles behind the bar, a coupe on the pass, the wine wall '
-        + 'lit from inside — exposed for the room rather than corrected back to daylight.' },
+        + 'lit from inside, exposed for the room rather than corrected back to daylight.' },
       { h:'Type and captions',
-        t:'A gold script set over the photograph carries the short lines — But first, cocktail — '
+        t:'A gold script set over the photograph carries the short lines, “But first, cocktail”, '
         + 'so a post lands at a glance, which is all a post gets.' },
       { h:'Social',
         t:'A planned calendar of drinks, dishes and the room itself, published to a schedule the '
         + 'bar can hold through a whole season rather than a good month.' }
     ] },
 
-  { title:'TwinRims', cat:['Web Design'], year:'—',
+  { title:'TwinRims', cat:['Web Design'], year:'',
     url:'https://twinrims.com/',
     intro:'Premium-Veredelung für dein Fahrzeug. Wheels, wraps and exhaust systems out of a '
-    + 'workshop in Beringen — work nobody wants until they have seen it finished, which is the '
+    + 'workshop in Beringen. It is work nobody wants until they have seen it finished, which is the '
     + 'whole brief for the site.',
     sections:[
       { h:'Approach',
         t:'Nothing here is bought off a page: a customer picks a look, then books the car in. So '
-        + 'the site is a portfolio and not a shop — no prices, no cart, just the work at full '
+        + 'the site is a portfolio and not a shop: no prices, no cart, just the work at full '
         + 'width and a short route to getting in touch.' },
       { h:'Interface',
         t:'The photography is the product, so the design gets out of its way. Dark ground, '
@@ -243,14 +243,14 @@ var PROJECTS = [
         + 'looked at while standing next to the car.' }
     ] },
 
-  { title:'BauVision Sanierung', cat:['Web Design'], year:'—',
+  { title:'BauVision Sanierung', cat:['Web Design'], year:'',
     url:'https://bauvision-sanierung.de/',
     intro:'A renovation and interior fit-out firm in Schorndorf, selling work that is only '
     + 'visible once it is finished. The site had to make the finished thing the argument.',
     sections:[
       { h:'Structure',
         t:'Ihre Vision. Unser Handwerk. The headline does the selling; under it the site answers '
-        + 'what a client actually arrives wanting to know, in that order — who you are, what you '
+        + 'what a client actually arrives wanting to know, in that order: who you are, what you '
         + 'do, how to reach you. The four Leistungen sit together on one page: Sanierungen, '
         + 'Trockenbau, schlüsselfertige Bäder, Bodenbeläge.' },
       { h:'Interface',
@@ -259,10 +259,10 @@ var PROJECTS = [
         + 'their way.' },
       { h:'Build',
         t:'Laid out for the phone first and checked on one at every step, since that is where a '
-        + 'trade site is usually opened — often standing in the room being quoted.' }
+        + 'trade site is usually opened, often standing in the room being quoted.' }
     ] },
 
-  { title:'VAS Office', cat:['Web Design'], year:'—',
+  { title:'VAS Office', cat:['Web Design'], year:'',
     url:'https://vasoffice.com/',
     intro:'An architecture office in Prizren working across buildings, urban design and spatial '
     + 'research. In their own words: spaces that belong to their place without simply '
@@ -278,15 +278,15 @@ var PROJECTS = [
         + 'no motion that outlives its usefulness.' },
       { h:'Structure',
         t:'Projects, Media and Publications each behave differently, because a built work, a '
-        + 'photograph and a written piece are not the same object. Beside them sits Random — a '
+        + 'photograph and a written piece are not the same object. Beside them sits Random, a '
         + 'way into the archive for someone who does not yet know what they are looking for.' }
     ] },
 
   { title:'INKfection Tatto',
-    cat:['Branding','Web Design','Video','Content Creation','Social Media'], year:'—',
+    cat:['Branding','Web Design','Video','Content Creation','Social Media'], year:'',
     url:'https://inkfectiontatto.com/',
     intro:'A studio at Shadervan in Prizren, working custom, rework and coverup. A tattoo shop '
-    + 'sells two things at once — the work on the skin, and the hand that makes it — so we built '
+    + 'sells two things at once: the work on the skin, and the hand that makes it. So we built '
     + 'the identity, then shot both, stills and video, and run the feed they live on.',
     sections:[
       { h:'Identity',
@@ -299,7 +299,7 @@ var PROJECTS = [
         + 'before anyone turns up. Four sections, and nothing standing between a visitor and the '
         + 'booking.' },
       { h:'Video, photography and social',
-        t:'The machine, the stencil, the first pass — cut short and cut close, because the part '
+        t:'The machine, the stencil, the first pass, cut short and cut close, because the part '
         + 'people want to watch is the part that takes the longest. Around it, finished work '
         + 'photographed in the studio’s own red light and portraits in black and white, with '
         + 'every artist credited by name.' }
@@ -417,10 +417,16 @@ var MENU_LINKS = [
 ];
 /* Same three as the footer, and the same placeholder hrefs. Both want
    the real accounts; neither should get invented ones. */
+/* The real accounts. Behance is gone — there isn't one; TikTok took its
+   place. This is the only list of them in site.js: the mobile menu and
+   the footer both read it, so a handle that changes changes once.
+   (index.html carries its own copy for its self-contained menu, and
+   contacts.html states them in markup so they survive with JS off —
+   both are commented to point back here.) */
 var MENU_SOCIAL = [
-  { href:'#', label:'Instagram' },
-  { href:'#', label:'LinkedIn' },
-  { href:'#', label:'Behance' }
+  { href:'https://www.instagram.com/rritukreativstudio/',        label:'Instagram' },
+  { href:'https://www.linkedin.com/company/grow-creativestudio', label:'LinkedIn' },
+  { href:'https://www.tiktok.com/@rritukreativ',                 label:'TikTok' }
 ];
 
 /* One clipped box per character, carrying its position in the cascade
@@ -455,9 +461,73 @@ function buildMobileMenu(menu){
   });
   html += '</ul><ul class="mobile-menu__social">';
   MENU_SOCIAL.forEach(function(s){
-    html += '<li><a class="mobile-menu__social-link" href="' + s.href + '">' + s.label + '</a></li>';
+    html += '<li><a class="mobile-menu__social-link" href="' + s.href
+          + '" target="_blank" rel="noopener noreferrer">' + s.label + '</a></li>';
   });
   menu.innerHTML = html + '</ul>';
+}
+
+/* One pass of the client roster for the footer ticker, read straight off
+   PROJECTS so a new client joins the line without anyone editing markup.
+   Only this first pass is reachable: initFooterTicker() marks its clones
+   aria-hidden and takes them out of the tab order, otherwise the footer
+   would hand a screen reader eleven names four times over. */
+function tickerSet(){
+  var html = '';
+  for (var i = 0; i < PROJECTS.length; i++){
+    html += '<a class="ticker__item" href="project.html?p=' + i + '">' + PROJECTS[i].title + '</a>'
+          + '<span class="ticker__sep" aria-hidden="true"></span>';
+  }
+  return '<div class="ticker__set">' + html + '</div>';
+}
+
+/* The ticker loops by translating exactly one pass-width, which is only
+   seamless if the track is wider than the frame. One pass is about
+   1800px; a laptop is fine, a 2560px monitor is not, so the number of
+   copies is measured rather than guessed. */
+function initFooterTicker(){
+  var host = document.getElementById('footerTicker');
+  var track = host && host.querySelector('.ticker__track');
+  var one = track && track.firstElementChild;
+  if (!one) return;
+
+  function fit(){
+    while (track.children.length > 1) track.removeChild(track.lastElementChild);
+    var w = one.getBoundingClientRect().width;
+    if (!w) return;
+    host.style.setProperty('--shift', w + 'px');
+    /* a speed, not a duration: a long roster should not crawl and a short
+       one should not race, so the time follows the distance */
+    host.style.setProperty('--dur', Math.min(120, Math.max(18, w / 55)) + 's');
+    if (reduce) return;                     /* one static pass, wrapped */
+    var need = Math.ceil(host.getBoundingClientRect().width / w) + 1;
+    for (var i = 0; i < need; i++){
+      var c = one.cloneNode(true);
+      c.setAttribute('aria-hidden', 'true');
+      var links = c.querySelectorAll('a');
+      for (var k = 0; k < links.length; k++) links[k].setAttribute('tabindex', '-1');
+      track.appendChild(c);
+    }
+  }
+
+  fit();
+  /* Poppins arrives after first paint and the names get wider with it, so
+     a pass measured against the fallback loops with a visible jump. */
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  var t = 0;
+  window.addEventListener('resize', function(){
+    window.clearTimeout(t); t = window.setTimeout(fit, 160);
+  }, { passive:true });
+}
+
+/* The footer's Social column, off the same MENU_SOCIAL the mobile menu
+   uses. data-roll on the inner span so these get the same character
+   roll-over as every other footer link. */
+function socialLinks(){
+  return MENU_SOCIAL.map(function(s){
+    return '<li><a href="' + s.href + '" target="_blank" rel="noopener noreferrer">'
+         + '<span data-roll>' + s.label + '</span></a></li>';
+  }).join('');
 }
 
 /* ==========================================================
@@ -472,8 +542,13 @@ function buildFooter(){
   host.innerHTML =
     '<footer class="footer">'
     + '<div class="footer__cta wrap">'
-    +   '<p class="footer__kick label" data-reveal="up">Have a project in mind?</p>'
-    +   '<a class="footer__mail" href="mailto:hello@rritukreativ.com" data-reveal="up">hello@rritukreativ.com</a>'
+    +   '<p class="footer__kick label" data-reveal="up"><span class="dot"></span>Have a project in mind?</p>'
+    +   '<a class="footer__mail" href="mailto:hello@rritukreativ.com" data-reveal="up">'
+    +     '<span class="footer__mail-text">hello@rritukreativ.com</span>'
+    +     '<svg class="footer__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+    +       '<path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" '
+    +             'stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    +   '</a>'
     + '</div>'
     + '<div class="footer__cols grid">'
     +   '<div class="fcol" data-reveal="up"><p class="label">Menu</p><ul>'
@@ -485,21 +560,18 @@ function buildFooter(){
     +   '<div class="fcol" data-reveal="up"><p class="label">Studio</p>'
     +     '<p>Rruga Shembull 12<br>1001 Tiranë, AL<br>+355 69 000 0000</p></div>'
     +   '<div class="fcol" data-reveal="up"><p class="label">Social</p><ul>'
-    +     '<li><a href="#"><span data-roll>Instagram</span></a></li>'
-    +     '<li><a href="#"><span data-roll>LinkedIn</span></a></li>'
-    +     '<li><a href="#"><span data-roll>Behance</span></a></li>'
-    +   '</ul></div>'
-    +   '<div class="fcol" data-reveal="up"><p class="label">Elsewhere</p><ul>'
-    +     '<li><a href="#"><span data-roll>Shop</span></a></li>'
-    +     '<li><a href="#"><span data-roll>Type foundry</span></a></li>'
+    +     socialLinks()
     +   '</ul></div>'
     + '</div>'
+    + '<div class="footer__ticker" id="footerTicker"><div class="ticker__track">'
+    +   tickerSet()
+    + '</div></div>'
     + '<div class="footer__legal">'
     +   '<p class="label">© 2026 Rritu Kreativ Studio</p>'
     +   '<p class="label">Brand &amp; digital design</p>'
     +   '<p class="label">NIPT 00000000000</p>'
     + '</div>'
-    + '<div class="footer__mark" aria-hidden="true">'
+    + '<div class="footer__mark" aria-hidden="true" data-reveal="up">'
     +   '<svg viewBox="0 0 1000 517"><path fill-rule="evenodd" fill="#e6e415" d="' + MARK_D + '"/></svg>'
     + '</div>'
     + '</footer>';
@@ -570,7 +642,9 @@ function initWorks(){
   function buildCopy(copy){
     ORDER.forEach(function(i, slot){
       var p = PROJECTS[i];
-      var label = p.title + ' — ' + p.cat.join(', ');
+      /* spoken aloud by a screen reader, so a full stop rather than a
+         separator glyph */
+      var label = p.title + '. ' + p.cat.join(', ');
       var a = document.createElement('a');
       /* first card of a copy back to column 1, so a copy always starts a
          fresh row even if the padding above is ever wrong */
@@ -642,7 +716,9 @@ function initWorks(){
   function measureLoop(){
     var onList = list && list.classList.contains('is-on');
     var box = onList ? list : grid;
-    var items = $$((onList ? '.work-row' : '.work-card') + ':not(.is-hidden)', box);
+    /* every item, always: the filter dims rather than removes, so one
+       period is the whole list whatever category is on */
+    var items = $$(onList ? '.work-row' : '.work-card', box);
     var first = null, second = null;
     for (var i = 0; i < items.length; i++){
       var k = +items[i].dataset.copy;
@@ -771,7 +847,9 @@ function initWorks(){
   function markNear(){
     nearRaf = 0;
     var onList = list && list.classList.contains('is-on');
-    var items = $$((onList ? '.work-row' : '.work-card') + ':not(.is-hidden)');
+    /* skip the dimmed ones: the plate names the nearest card, and a
+       ghost from another category is not what the reader is looking at */
+    var items = $$((onList ? '.work-row' : '.work-card') + ':not(.is-dimmed)');
     var mid = window.innerHeight / 2, best = null, bestD = Infinity;
     for (var i = 0; i < items.length; i++){
       var r = items[i].getBoundingClientRect();
@@ -942,12 +1020,18 @@ function initWorks(){
      put back on them — which would call apply() again and never stop.
      applyFilter() is the DOM half with no measuring in it, and that is
      what the rebuild hook uses. */
+  /* Filtering does not take anything away. K95 leave the whole body of
+     work on the page and sink whatever is out of the category into the
+     background instead, which keeps the grid's shape and lets you see
+     at a glance how much of the studio a category accounts for.
+     Removing items also meant the loop period changed under the reader
+     on every click; it no longer does. */
   function applyFilter(name){
     activeFilter = name;
     var shown = 0;
     $$('.work-card', grid).forEach(function(card){
       var ok = name === 'All' || card.dataset.cats.split('|').indexOf(name) > -1;
-      card.classList.toggle('is-hidden', !ok);
+      card.classList.toggle('is-dimmed', !ok);
       if (ok){
         card.classList.remove('is-revealed');
         card.style.setProperty('--d', (shown % 9 * 50) + 'ms');
@@ -956,20 +1040,23 @@ function initWorks(){
     });
     /* reflow so removing and re-adding is-revealed replays the stagger */
     void grid.offsetWidth;
-    $$('.work-card:not(.is-hidden)', grid).forEach(function(c){ c.classList.add('is-revealed'); });
+    $$('.work-card:not(.is-dimmed)', grid).forEach(function(c){ c.classList.add('is-revealed'); });
 
     /* the same filter drives both views, so switching layout keeps it */
     if (list){
       $$('.work-row', list).forEach(function(row){
-        row.classList.toggle('is-hidden',
+        row.classList.toggle('is-dimmed',
           !(name === 'All' || row.dataset.cats.split('|').indexOf(name) > -1));
       });
     }
   }
   function apply(name){
+    /* No relayout any more. It was here because hiding items shortened
+       the period, and re-measuring could lay down fresh copies, which
+       then needed the filter putting back on them. Nothing is removed
+       now, so the period is the same on every category and the whole
+       measure-rebuild-refilter cycle goes away. */
     applyFilter(name);
-    /* fewer items means a shorter period */
-    relayout();
   }
   /* now that applyFilter exists, copies laid down later can inherit the
      category the reader is on */
@@ -988,7 +1075,7 @@ function initProject(){
   q = ((q % PROJECTS.length) + PROJECTS.length) % PROJECTS.length;
   var p = PROJECTS[q];
 
-  document.title = p.title + ' — Rritu Kreativ Studio';
+  document.title = p.title + ' | Rritu Kreativ Studio';
   title.textContent = p.title;
   /* No year element any more — it was always "[—]". If real years turn
      up, p.year is still carried on every entry and this is where it
@@ -1017,7 +1104,7 @@ function initProject(){
     return a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
   }
   $('#projIntro').textContent = p.intro ||
-    (p.title + ' — ' + listOf(p.cat.map(function(c){ return c.toLowerCase(); }))
+    (p.title + ': ' + listOf(p.cat.map(function(c){ return c.toLowerCase(); }))
     + '. This case study is still to be written; the photography is in place and the '
     + 'copy drops straight into the template beneath it.');
 
@@ -1032,7 +1119,7 @@ function initProject(){
       + 'rhythm. Every decision subtracts rather than adds, so the few elements that '
       + 'remain have to carry the whole voice of the brand.' },
     { h:'Identity',
-      t:'The identity system runs on a small set of rules — one typeface, one grid, a '
+      t:'The identity system runs on a small set of rules: one typeface, one grid, a '
       + 'colour that behaves the same on screen and on paper. Strict enough to keep '
       + 'everything coherent, loose enough to survive real use.' },
     { h:'In use',
@@ -1164,87 +1251,272 @@ function initProject(){
    The component takes poemHTML as a prop, so passing the
    studio's own words is using it as designed, not altering it.
    ========================================================== */
-/* The studio's headline, not a paragraph. This started as the whole
-   philosophy text, which streamed past as body copy — a wall of prose
-   with no beginning. The hero should say one thing, so it says the one
-   thing the page used to say in its <h1>, set as a header and repeated
-   round the room with a rule between passes so each reading starts
-   somewhere.
+/* ==========================================================
+   STUDIO HERO — "RRITU KREATIV / IS ALL YOU NEED"
 
-   The two <span>s are the accent words; the component colours them. */
-var POEM_HTML =
-    'We don’t <span>decorate</span>. '
-  + 'We build brands that take a <span>stance</span>. '
-  + '&nbsp;—&nbsp; ';
+   The Pong component, ported to this codebase. There is no
+   React here, so the useEffect becomes initPongHero() and the
+   refs become plain closure variables; the simulation itself —
+   pixel type, one ball, four tracking paddles, strike-to-clear
+   — is the component's, unchanged in behaviour.
 
-function initPoemAnimation(){
-  var root = document.getElementById('poemAnim');
-  if (!root) return;
-  var content = document.getElementById('poemContent');
+   WHAT HAD TO CHANGE, and why:
 
-  /* ---- fill the faces ---------------------------------------------- */
-  var faces = $$('.pa-text', root);
-  if (faces.length) {
-    var reps = 24;                       /* fallback if canvas is absent */
-    var cv = document.createElement('canvas');
-    var ctx = cv.getContext && cv.getContext('2d');
-    if (ctx) {
-      /* 500 and uppercase, because that is what the wall renders —
-         text-transform does not change textContent, so measuring the
-         raw string would under-read every pass and ask for more
-         repeats than the travel needs. */
-      ctx.font = '500 64px Poppins, "Helvetica Neue", Helvetica, Arial, sans-serif';
-      var plain = POEM_HTML.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').toUpperCase();
-      var one = ctx.measureText(plain).width;
-      /* Furthest offset plus one face width (870px, the wall), so the
-         line is still running when the animation reaches its end. */
-      if (one > 0) reps = Math.ceil((55740 + 870) / one) + 1;
+   - The canvas is sized to ITS CONTAINER, not to window.inner*.
+     The original fills the viewport and is position:fixed; on a
+     site with a nav, a footer and four other pages, that is a
+     canvas laid over everything.
+   - It CLEARS each frame instead of painting BACKGROUND_COLOR,
+     so the page shows through and the type reads as printed on
+     the page rather than shown on a black panel over it.
+   - devicePixelRatio. The original draws in CSS pixels on an
+     unscaled canvas, so every pixel of the type lands soft on a
+     phone. The backing store is scaled; the maths stays in CSS px.
+   - Spaces are handled on BOTH lines. The original only splits
+     its second line on spaces, because its first line is
+     "PROMPTING" — one word. "RRITU KREATIV" is two, and on the
+     original code path the space would have been dropped and the
+     words run together.
+   - The type is fitted to the frame's HEIGHT as well as its
+     width. The original scales to 80% of width only, which in a
+     hero band far wider than it is tall runs the two lines off
+     the top and bottom.
+   - The loop stops when the hero is off-screen and never starts
+     under prefers-reduced-motion, where it paints one static
+     frame of the intact type instead. An unconditional
+     requestAnimationFrame on a page you have scrolled past is a
+     flat battery.
+   ========================================================== */
+var PONG_WORDS = ['RRITU KREATIV', 'IS ALL YOU NEED!'];
+var LETTER_SPACING = 1, WORD_SPACING = 3;
+
+/* The component's 5-row font, plus K and V — RRITU KREATIV needs
+   both, and neither was in the original map, which only carried
+   the letters of its own two lines. */
+var PIXEL_MAP = {
+  R:[[1,1,1,1],[1,0,0,1],[1,1,1,1],[1,0,1,0],[1,0,0,1]],
+  I:[[1,1,1],[0,1,0],[0,1,0],[0,1,0],[1,1,1]],
+  T:[[1,1,1,1,1],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0]],
+  U:[[1,0,0,1],[1,0,0,1],[1,0,0,1],[1,0,0,1],[1,1,1,1]],
+  K:[[1,0,0,1],[1,0,1,0],[1,1,0,0],[1,0,1,0],[1,0,0,1]],
+  E:[[1,1,1,1],[1,0,0,0],[1,1,1,1],[1,0,0,0],[1,1,1,1]],
+  A:[[0,1,1,0],[1,0,0,1],[1,1,1,1],[1,0,0,1],[1,0,0,1]],
+  V:[[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,1],[0,1,0,1,0],[0,0,1,0,0]],
+  S:[[1,1,1,1],[1,0,0,0],[1,1,1,1],[0,0,0,1],[1,1,1,1]],
+  L:[[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,1,1,1]],
+  Y:[[1,0,0,0,1],[0,1,0,1,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0]],
+  O:[[1,1,1,1],[1,0,0,1],[1,0,0,1],[1,0,0,1],[1,1,1,1]],
+  N:[[1,0,0,0,1],[1,1,0,0,1],[1,0,1,0,1],[1,0,0,1,1],[1,0,0,0,1]],
+  D:[[1,1,1,0],[1,0,0,1],[1,0,0,1],[1,0,0,1],[1,1,1,0]],
+  /* one column, to match the 1px stroke every other glyph is
+     drawn with — a 2px bar would read as a heavier weight than
+     the letters beside it */
+  '!':[[1],[1],[1],[0],[1]]
+};
+
+function initPongHero(){
+  var host = document.getElementById('pongHero');
+  if (!host) return;
+  var canvas = document.getElementById('pongCanvas');
+  var ctx = canvas && canvas.getContext && canvas.getContext('2d');
+  if (!ctx) return;
+
+  var W = 0, H = 0, dpr = 1;
+  var pixels = [], ball = null, paddles = [], raf = 0, visible = true;
+
+  function letterWidth(ch, px){
+    var m = PIXEL_MAP[ch];
+    return m ? m[0].length * px : 0;
+  }
+  /* one path for both lines, spaces included */
+  function lineWidth(text, px){
+    var w = 0;
+    for (var i = 0; i < text.length; i++){
+      var ch = text.charAt(i);
+      if (ch === ' ') { w += WORD_SPACING * px; continue; }
+      if (!PIXEL_MAP[ch]) continue;
+      w += letterWidth(ch, px) + LETTER_SPACING * px;
     }
-    var run = '';
-    for (var r = 0; r < reps; r++) run += POEM_HTML;
-    for (var i = 0; i < faces.length; i++) faces[i].innerHTML = '<p>' + run + '</p>';
+    return w - LETTER_SPACING * px;
   }
 
-  /* ---- sizing -------------------------------------------------------
-     The component's useEffect scaled a fixed 1000x562 box down to fit
-     narrow screens. That is gone: the window is full-bleed and fluid
-     in CSS, and the room's geometry lives in the 3D transforms and the
-     870px walls, not in the size of the box you look through. Scaling
-     it was what produced a 197px letterbox on a phone.
+  function build(){
+    pixels = [];
+    var scale = Math.min(W / 1000, H / 1000);
+    var big = 8 * scale, small = 4 * scale;
 
-     One job left — clear any inline transform a previous version of
-     this left on the element, so a stale style cannot shrink the
-     fluid layout. */
-  if (content) { content.style.transform = ''; }
-  root.style.height = '';
+    var wBig = lineWidth(PONG_WORDS[0], big);
+    var wSmall = lineWidth(PONG_WORDS[1], small);
+    var k = (W * 0.8) / Math.max(wBig, wSmall, 1);
+    var pxBig = big * k, pxSmall = small * k;
+    /* line + gap + line, checked against the height */
+    var stack = 5 * pxBig + 5 * pxBig + 5 * pxSmall;
+    if (stack > H * 0.78) { var kh = (H * 0.78) / stack; pxBig *= kh; pxSmall *= kh; }
 
-  /* ---- perspective, in px ---------------------------------------------
-     The stylesheet wants 0.9 of the frame width, but written as 90vw
-     Safari drops it and the whole room flattens to orthographic — no
-     rake, no corners, one band of oversized text. So it is written as a
-     concrete px value here and kept in step with the viewport. */
-  var full = root.querySelector('.pa-container-full');
-  function setPerspective(){
-    if (!full) return;
-    /* SHORT LENS. The rake is (P + depth) / P, so the closer the camera
-       the harder the walls run away — this number is the whole strength
-       of the effect and it was set far too long.
+    var lineBig = 5 * pxBig, lineSmall = 5 * pxSmall, gap = 5 * pxBig;
+    var y = (H - (lineBig + gap + lineSmall)) / 2;
 
-         desktop  0.90 -> back wall 36% of frame, rake 1.67x  (weak)
-                  0.55 -> back wall 29%,          rake 2.10x
-         phone    0.70 -> back wall 40%,          rake 2.36x
-                  0.42 -> back wall 28%,          rake 3.06x
+    for (var n = 0; n < PONG_WORDS.length; n++){
+      var text = PONG_WORDS[n], px = n === 0 ? pxBig : pxSmall;
+      var x = (W - lineWidth(text, px)) / 2;
+      for (var c = 0; c < text.length; c++){
+        var ch = text.charAt(c);
+        if (ch === ' ') { x += WORD_SPACING * px; continue; }
+        var map = PIXEL_MAP[ch];
+        if (!map) continue;
+        for (var r = 0; r < map.length; r++){
+          for (var q = 0; q < map[r].length; q++){
+            if (map[r][q]) pixels.push({ x:x + q * px, y:y + r * px, size:px, hit:false });
+          }
+        }
+        x += (map[0].length + LETTER_SPACING) * px;
+      }
+      if (n === 0) y += lineBig + gap;
+    }
 
-       Phones get the shorter of the two because the room is scaled to
-       .40 there, and a long lens on a small room flattens it back out. */
-    var k = window.innerWidth <= 768 ? 0.42 : 0.55;
-    full.style.perspective = Math.round(window.innerWidth * k) + 'px';
+    var speed = 6 * scale * k;
+    ball = { x:W * 0.9, y:H * 0.1, dx:-speed, dy:speed, radius:Math.max(2, pxBig / 2) };
+
+    var pw = pxBig, pl = 10 * pxBig;
+    paddles = [
+      { x:0,          y:H/2 - pl/2, width:pw, height:pl, isVertical:true },
+      { x:W - pw,     y:H/2 - pl/2, width:pw, height:pl, isVertical:true },
+      { x:W/2 - pl/2, y:0,          width:pl, height:pw, isVertical:false },
+      { x:W/2 - pl/2, y:H - pw,     width:pl, height:pw, isVertical:false }
+    ];
   }
-  setPerspective();
-  var pt = 0;
+
+  function resize(){
+    var r = host.getBoundingClientRect();
+    W = Math.max(1, Math.round(r.width));
+    H = Math.max(1, Math.round(r.height));
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    build();
+  }
+
+  /* --- collision ------------------------------------------------------
+     The component reverses a velocity every frame a collision test is
+     true, which is the classic way to make a ball stick. Three separate
+     failures came out of it, all fixed here by SETTING a direction and
+     separating the ball, rather than negating whatever it had:
+
+     1. PADDLES. The ball advances 0.75 of a paddle's width per frame, so
+        it is inside a paddle for two consecutive frames — and the
+        paddles track the ball, so they stay on it. Two frames of
+        `dx = -dx` cancel out, the ball never leaves, and it vibrates on
+        the spot. This is the one you were seeing.
+     2. WALLS. A paddle sits flush against each wall, so a ball reaching
+        the edge satisfied the wall test AND the paddle test in the same
+        frame. Two reversals, net zero, and the ball carried on through
+        the edge and off the canvas.
+     3. PIXELS. The type is a dense grid and the ball is wider than one
+        cell, so it strikes two to four cells in a single frame. Each one
+        flipped an axis, so an even number cancelled and the ball passed
+        straight through the letter instead of bouncing off it.
+
+     Reflections are now idempotent: hitting the left paddle always sets
+     dx positive, never "the opposite of whatever it was". Running the
+     test twice cannot undo it. */
+  function update(){
+    ball.x += ball.dx; ball.y += ball.dy;
+
+    /* walls: clamp back inside, then point away from the wall */
+    if (ball.y - ball.radius < 0){ ball.y = ball.radius; ball.dy = Math.abs(ball.dy); }
+    else if (ball.y + ball.radius > H){ ball.y = H - ball.radius; ball.dy = -Math.abs(ball.dy); }
+    if (ball.x - ball.radius < 0){ ball.x = ball.radius; ball.dx = Math.abs(ball.dx); }
+    else if (ball.x + ball.radius > W){ ball.x = W - ball.radius; ball.dx = -Math.abs(ball.dx); }
+
+    for (var i = 0; i < paddles.length; i++){
+      var p = paddles[i];
+      if (p.isVertical){
+        if (ball.x - ball.radius < p.x + p.width && ball.x + ball.radius > p.x &&
+            ball.y > p.y && ball.y < p.y + p.height){
+          /* lifted clear of the face it struck, and sent away from it */
+          if (p.x < W / 2){ ball.x = p.x + p.width + ball.radius; ball.dx = Math.abs(ball.dx); }
+          else { ball.x = p.x - ball.radius; ball.dx = -Math.abs(ball.dx); }
+        }
+        p.y += (Math.max(0, Math.min(H - p.height, ball.y - p.height / 2)) - p.y) * 0.1;
+      } else {
+        if (ball.y - ball.radius < p.y + p.height && ball.y + ball.radius > p.y &&
+            ball.x > p.x && ball.x < p.x + p.width){
+          if (p.y < H / 2){ ball.y = p.y + p.height + ball.radius; ball.dy = Math.abs(ball.dy); }
+          else { ball.y = p.y - ball.radius; ball.dy = -Math.abs(ball.dy); }
+        }
+        p.x += (Math.max(0, Math.min(W - p.width, ball.x - p.width / 2)) - p.x) * 0.1;
+      }
+    }
+
+    /* Every cell struck this frame is cleared, but the axis is reversed
+       AT MOST ONCE each — so four cells in one frame is still one bounce,
+       not four cancelling flips. */
+    var flipX = false, flipY = false;
+    for (var j = 0; j < pixels.length; j++){
+      var px = pixels[j];
+      if (!px.hit &&
+          ball.x + ball.radius > px.x && ball.x - ball.radius < px.x + px.size &&
+          ball.y + ball.radius > px.y && ball.y - ball.radius < px.y + px.size){
+        px.hit = true;
+        if (Math.abs(ball.x - (px.x + px.size / 2)) > Math.abs(ball.y - (px.y + px.size / 2))) flipX = true;
+        else flipY = true;
+      }
+    }
+    if (flipX) ball.dx = -ball.dx;
+    if (flipY) ball.dy = -ball.dy;
+  }
+
+  function draw(withPlay){
+    /* clear, not fill — the page's own colour shows through */
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < pixels.length; i++){
+      var p = pixels[i];
+      ctx.fillStyle = p.hit ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.94)';
+      ctx.fillRect(p.x, p.y, p.size, p.size);
+    }
+    if (!withPlay) return;
+    ctx.fillStyle = '#ffd400';
+    ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.55)';
+    for (var k = 0; k < paddles.length; k++){
+      var q = paddles[k];
+      ctx.fillRect(q.x, q.y, q.width, q.height);
+    }
+  }
+
+  function loop(){
+    raf = 0;
+    if (!visible) return;
+    update(); draw(true);
+    raf = requestAnimationFrame(loop);
+  }
+
+  /* While the hero is on screen the travelling RR mark is held at zero.
+     The mark lives behind the page at z-index 5, and this canvas clears
+     each frame rather than painting a background — so without this a
+     large white mark drifts through the pixel type. Set before the
+     reduced-motion return, because the mark moves on scroll whether or
+     not this canvas is animating. */
+  function heroLive(on){ document.body.classList.toggle('hero-live', !!on); }
+  heroLive(true);
+
+  resize();
+
+  if (window.IntersectionObserver){
+    new IntersectionObserver(function(es){
+      visible = es[0].isIntersecting;
+      heroLive(visible);
+      if (visible && !raf && !reduce) raf = requestAnimationFrame(loop);
+    }, { rootMargin:'0px' }).observe(host);
+  }
+
+  if (reduce){ draw(false); return; }        /* one static frame, no rally */
+  raf = requestAnimationFrame(loop);
+
+  var rt = 0;
   window.addEventListener('resize', function(){
-    window.clearTimeout(pt);
-    pt = window.setTimeout(setPerspective, 120);
+    window.clearTimeout(rt);
+    rt = window.setTimeout(resize, 150);
   }, { passive:true });
 }
 
@@ -1927,13 +2199,247 @@ function initMotion(){
 }
 
 /* ==========================================================
+   PRIZREN CLOCK
+   Kosovo has no zone of its own in the tz database; Europe/Belgrade is
+   the one it shares, DST included. If the runtime carries no zone data
+   the formatter throws on construction, and the caller keeps whatever
+   placeholder is in its markup rather than showing a confident wrong
+   time. Used by the studio index card and the contact page.
+   ========================================================== */
+function startPrizrenClock(onTick, withSeconds){
+  var time, parts;
+  try {
+    time = new Intl.DateTimeFormat('en-GB', {
+      timeZone:'Europe/Belgrade', hour12:false,
+      hour:'2-digit', minute:'2-digit',
+      second: withSeconds ? '2-digit' : undefined
+    });
+    /* weekday and hour separately: "is anyone in the studio" is a
+       question about Prizren's calendar, not the visitor's */
+    parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone:'Europe/Belgrade', hour12:false, weekday:'short', hour:'2-digit'
+    });
+    time.format(new Date());
+  } catch (err){ return false; }
+
+  function read(){
+    var now = new Date(), day = '', hour = -1;
+    parts.formatToParts(now).forEach(function(p){
+      if (p.type === 'weekday') day = p.value;
+      if (p.type === 'hour') hour = parseInt(p.value, 10);
+    });
+    return { time:time.format(now), iso:now.toISOString(), weekday:day, hour:hour };
+  }
+  function tick(){ if (!document.hidden) onTick(read()); }
+
+  tick();
+  window.setInterval(tick, withSeconds ? 1000 : 15000);
+  document.addEventListener('visibilitychange', tick);
+  return true;
+}
+
+/* ==========================================================
+   STUDIO INDEX CARD
+   The panel that replaced the studio photograph. Three figures, and
+   not one of them is typed into the HTML: they are counted off
+   PROJECTS here, so the card and the works page can never disagree
+   and nobody has to remember to update it. The numbers in the markup
+   are the no-JS fallback.
+   ========================================================== */
+function initStudioIndex(){
+  var card = document.getElementById('studioIndex');
+  if (!card) return;
+
+  var cats = {};
+  var sites = 0;
+  for (var i = 0; i < PROJECTS.length; i++){
+    var pr = PROJECTS[i];
+    if (pr.url) sites++;
+    for (var c = 0; c < pr.cat.length; c++) cats[pr.cat[c]] = 1;
+  }
+  var totals = {
+    projects: PROJECTS.length,
+    disciplines: Object.keys(cats).length,
+    sites: sites
+  };
+
+  /* two digits throughout: the figures are set in tabular numerals and a
+     single-digit row next to a double-digit one reads as a typo */
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+
+  var cells = $$('[data-count]', card);
+  cells.forEach(function(el){
+    var target = totals[el.getAttribute('data-count')];
+    if (typeof target !== 'number'){ return; }        /* unknown key: leave the fallback */
+    el.textContent = reduce ? pad(target) : pad(0);
+    el.setAttribute('data-target', target);
+  });
+
+  /* Count up once, when the section arrives. It rides .is-revealed
+     rather than opening a second observer, so the figures and the rule
+     across the top of the card start on the same frame. */
+  function run(){
+    cells.forEach(function(el, n){
+      var target = +el.getAttribute('data-target');
+      if (!(target >= 0)) return;
+      var t0 = 0, dur = 900, delay = n * 130;
+      function step(t){
+        if (!t0) t0 = t;
+        var k = (t - t0 - delay) / dur;
+        if (k < 0) { requestAnimationFrame(step); return; }
+        if (k > 1) k = 1;
+        var e = 1 - Math.pow(1 - k, 4);             /* ease-out quart */
+        el.textContent = pad(Math.round(target * e));
+        if (k < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+  if (reduce || !window.IntersectionObserver){
+    cells.forEach(function(el){
+      var t = +el.getAttribute('data-target');
+      if (t >= 0) el.textContent = pad(t);
+    });
+  } else {
+    var io = new IntersectionObserver(function(es){
+      if (!es[0].isIntersecting) return;
+      io.disconnect();
+      run();
+    }, { threshold:0.35 });
+    io.observe(card);
+  }
+
+  var clock = document.getElementById('studioClock');
+  if (clock) startPrizrenClock(function(t){
+    clock.textContent = t.time;
+    clock.setAttribute('datetime', t.iso);
+  }, true);
+
+  /* Pointer glow. Fine pointers only — a phone has nothing to follow,
+     and leaving the custom properties unset keeps the gradient parked
+     off-canvas where it costs nothing. */
+  if (!reduce && window.matchMedia('(hover: hover) and (pointer: fine)').matches){
+    card.addEventListener('pointermove', function(e){
+      var r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    }, { passive:true });
+    card.addEventListener('pointerleave', function(){
+      card.style.removeProperty('--mx');
+      card.style.removeProperty('--my');
+    }, { passive:true });
+  }
+}
+
+/* ==========================================================
+   CONTACT PAGE
+   The form has no back end behind it. On submit it composes the mail and
+   hands it to the visitor's own client, which works on a static host with
+   nothing signed up for and sends nothing to a third party. Fill in
+   CONTACT_ENDPOINT and it POSTs there instead; nothing else changes.
+   ========================================================== */
+var CONTACT_TO = 'hello@rritukreativ.com';
+var CONTACT_ENDPOINT = '';        /* e.g. 'https://formspree.io/f/xxxxxxxx' */
+
+function initContact(){
+  /* --- local time, and whether anyone is in --------------------------- */
+  var clockEl = document.getElementById('contactClock');
+  var stateEl = document.getElementById('contactState');
+  var nowEl   = document.getElementById('contactNow');
+  if (clockEl && stateEl && nowEl){
+    startPrizrenClock(function(t){
+      clockEl.textContent = t.time;
+      /* the hours printed underneath, read back out of the same clock */
+      var open = ['Mon','Tue','Wed','Thu','Fri'].indexOf(t.weekday) > -1 &&
+                 t.hour >= 9 && t.hour < 18;
+      nowEl.classList.toggle('is-open', open);
+      stateEl.textContent = open ? 'In the studio' : 'Out of hours';
+    }, false);
+  }
+
+  /* --- the form ------------------------------------------------------- */
+  var form = document.getElementById('contactForm');
+  if (!form) return;
+  var status = document.getElementById('contactStatus');
+  var chips  = $$('.chip', form);
+
+  chips.forEach(function(c){
+    c.addEventListener('click', function(){
+      c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+    });
+  });
+
+  function say(text, kind){
+    if (!status) return;
+    status.textContent = text;
+    status.className = 'form-status' + (kind ? ' is-' + kind : '');
+  }
+  function val(name){
+    var el = form.elements[name];
+    return el ? el.value.trim() : '';
+  }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    /* the honeypot: a person never sees the field, a bot fills it */
+    if (val('company')) return;
+
+    var picked = chips.filter(function(c){ return c.getAttribute('aria-pressed') === 'true'; })
+                      .map(function(c){ return c.textContent.trim(); });
+    var name = val('name'), email = val('email'), message = val('message');
+
+    /* novalidate is on the form so the browser cannot interrupt with its
+       own bubble before this runs; the checks are still the browser's */
+    if (!name || !email || !message || (form.checkValidity && !form.checkValidity())){
+      say('Add your name, an email we can reply to, and a line about the project.', 'bad');
+      var bad = form.querySelector(':invalid') ||
+                (!name ? form.elements.name : !email ? form.elements.email : form.elements.message);
+      if (bad && bad.focus) bad.focus();
+      return;
+    }
+
+    var subject = 'New project enquiry' + (picked.length ? ' (' + picked.join(', ') + ')' : '');
+    var body = 'Name: ' + name + '\n'
+             + 'Email: ' + email + '\n'
+             + (picked.length ? 'Looking for: ' + picked.join(', ') + '\n' : '')
+             + '\n' + message + '\n';
+
+    if (CONTACT_ENDPOINT){
+      say('Sending.');
+      var btn = form.querySelector('.form-submit');
+      if (btn) btn.disabled = true;
+      window.fetch(CONTACT_ENDPOINT, {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json', 'Accept':'application/json' },
+        body:JSON.stringify({ name:name, email:email, message:message, services:picked.join(', '), subject:subject })
+      }).then(function(r){
+        if (!r.ok) throw new Error(r.status);
+        form.reset();
+        chips.forEach(function(c){ c.setAttribute('aria-pressed', 'false'); });
+        say('Thank you. We have it, and we will come back to you.', 'good');
+      }).catch(function(){
+        say('That did not send. Write to ' + CONTACT_TO + ' and we will pick it up there.', 'bad');
+      }).then(function(){ if (btn) btn.disabled = false; });
+      return;
+    }
+
+    window.location.href = 'mailto:' + CONTACT_TO
+      + '?subject=' + encodeURIComponent(subject)
+      + '&body=' + encodeURIComponent(body);
+    say('Your mail app is opening with all of it filled in. If nothing happens, write to ' + CONTACT_TO + '.', 'good');
+  });
+}
+
+/* ==========================================================
    BOOT — builders first, kernel second
    ========================================================== */
 buildFooter();
+initFooterTicker();
 var page = document.body.getAttribute('data-page');
 if (page === 'works') initWorks();
 if (page === 'project') initProject();
-if (page === 'studio') initPoemAnimation();
+if (page === 'studio'){ initPongHero(); initStudioIndex(); }
+if (page === 'contacts') initContact();
 /* Every sub-page, not just studio — K95 carries the mark on every page.
    The homepage is left out on purpose: its tunnel already holds the same
    mark at the centre of the scene for the whole scroll. */

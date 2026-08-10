@@ -609,7 +609,8 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
 
 /* No rules between rows, and the names stacked almost on top of one
    another — theirs reads as one block of type you scan, not a table. */
-.work-row.is-hidden{ display:none; }
+/* out of the chosen category: still there, sunk into the page */
+.work-row.is-dimmed .work-row__title{ opacity:.1; }
 .work-row__link{
   display:block;
   padding:3px 0;
@@ -781,17 +782,27 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
 }
 
 .work-card{ display:block; color:var(--color-white); text-decoration:none; }
-.work-card.is-hidden{ display:none; }
 /* Their prints sit at slight angles — a side effect of the lens warp the
    WebGL grid runs through. Static CSS can't warp, but the cant is the
    part you read as their look, so each card gets its own small one and
    straightens under the cursor. */
 .work-card__media{
+  position:relative;
   display:block; overflow:hidden;
   background:var(--color-paper);
   aspect-ratio:3/4;
   transform:rotate(var(--tilt,0deg));
   transition:transform .7s var(--ease-k95);
+}
+/* The wash that sinks an out-of-category print into the page. It is the
+   page's own colour laid over the top rather than plain transparency,
+   because transparency alone leaves the photograph's colours showing
+   through and the grid keeps competing for attention. */
+.work-card__media::after{
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:var(--color-bg);
+  opacity:0;
+  transition:opacity .7s var(--ease-k95);
 }
 .work-card:hover .work-card__media{ transform:rotate(0deg); }
 .work-card__media img{
@@ -802,6 +813,23 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
 }
 .work-card:hover .work-card__media img{ transform:scale(1.07); }
 
+/* Dimmed, not gone. Greyscale first so the wash has nothing to fight,
+   then the page colour over it: what is left is a silhouette in the
+   background colour, which is the texture the grid keeps. */
+.work-card.is-dimmed .work-card__media::after{ opacity:.88; }
+.work-card.is-dimmed .work-card__media img{ filter:grayscale(1) contrast(.72); }
+.work-card__media img{ transition:transform .9s var(--ease-k95), filter .7s var(--ease-k95); }
+.work-card.is-dimmed .work-card__meta{ opacity:.22; transition:opacity .7s var(--ease-k95); }
+/* Still a link, so it still answers the pointer: leaning on a ghost
+   brings it most of the way back rather than leaving the reader
+   clicking something they cannot see. */
+.work-card.is-dimmed:hover .work-card__media::after{ opacity:.35; }
+.work-card.is-dimmed:hover .work-card__media img{ filter:none; }
+.work-card.is-dimmed:hover .work-card__meta{ opacity:1; }
+@media (prefers-reduced-motion:reduce){
+  .work-card__media::after,.work-card__media img,.work-card__meta{ transition:none; }
+}
+
 /* ============================================================
    STUDIO
    ============================================================ */
@@ -810,6 +838,91 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
 .about__media img{
   display:block; width:100%; aspect-ratio:4/5; object-fit:cover;
   background:var(--color-paper);
+}
+/* ---- studio index card ------------------------------------------
+   Occupies the slot the studio photograph used to. Same 4:5 footprint,
+   so the grid beside it is untouched; everything else is drawn.
+   Glass over the page rather than a block on top of it, because a
+   filled panel here reads as a second page and the section is meant to
+   sit inside this one. */
+.index-card{
+  position:relative; isolation:isolate;
+  display:flex; flex-direction:column;
+  aspect-ratio:4/5;
+  padding:clamp(20px,2.2vw,34px);
+  border:1px solid var(--color-line);
+  background:rgba(255,255,255,.04);
+  -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+  overflow:hidden;
+}
+/* Pointer glow. --mx/--my are written by initStudioIndex(); the default
+   parks it off-canvas so the card is clean until a pointer arrives, and
+   a touch device — which never sets them — never sees it at all. */
+.index-card::before{
+  content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:radial-gradient(240px circle at var(--mx,-40%) var(--my,-40%),
+                             rgba(255,212,0,.18), transparent 68%);
+  opacity:0; transition:opacity .5s var(--ease-k95);
+}
+.index-card:hover::before{ opacity:1; }
+/* The one moving part: a rule that draws itself across the top when the
+   card arrives. It reuses .is-revealed, so it fires with the section
+   instead of running its own observer. */
+.index-card::after{
+  content:''; position:absolute; left:0; top:0; height:2px; width:100%;
+  background:#ffd400;
+  transform:scaleX(0); transform-origin:0 50%;
+  transition:transform 1.2s var(--ease-k95) .1s;
+}
+.is-revealed .index-card::after{ transform:scaleX(1); }
+
+.index-card__kick{
+  display:flex; align-items:center; gap:10px;
+  margin:0; opacity:.7;
+}
+.index-card__rows{ list-style:none; margin:auto 0; padding:0; }
+
+.index-row{
+  display:flex; align-items:baseline; justify-content:space-between;
+  gap:16px;
+  padding:clamp(14px,1.5vw,22px) 0;
+  border-top:1px solid var(--color-line);
+  transition:border-color .4s var(--ease-k95);
+}
+.index-row__n{
+  font-size:clamp(46px,5.4vw,86px); line-height:.82;
+  letter-spacing:-.035em;
+  /* tabular figures: without them the count-up jitters the row width as
+     the glyphs change on every frame */
+  font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1;
+  transition:color .35s var(--ease-k95), transform .5s var(--ease-k95);
+}
+.index-row__l{ opacity:.55; text-align:right; line-height:1.3; transition:opacity .35s ease; }
+.index-row:hover{ border-color:rgba(255,255,255,.45); }
+.index-row:hover .index-row__n{ color:#ffd400; transform:translateX(6px); }
+.index-row:hover .index-row__l{ opacity:1; }
+
+.index-card__foot{
+  display:flex; align-items:center; justify-content:space-between;
+  gap:12px; margin:0;
+  padding-top:clamp(14px,1.4vw,20px);
+  border-top:1px solid var(--color-line); opacity:.75;
+}
+.index-card__live{ display:inline-flex; align-items:center; gap:9px; }
+.index-card__live .dot{ width:6px; height:6px; animation:indexPulse 2.4s ease-in-out infinite; }
+.index-card__time{ font-variant-numeric:tabular-nums; letter-spacing:.05em; }
+@keyframes indexPulse{ 0%,100%{ opacity:1 } 50%{ opacity:.2 } }
+@media (prefers-reduced-motion:reduce){
+  .index-card__live .dot{ animation:none; }
+  .index-card::after{ transition:none; transform:scaleX(1); }
+}
+/* On one column the 4:5 box gets very tall for what it holds. Let it
+   find its own height there. */
+@media (max-width:768px){
+  .index-card{ aspect-ratio:auto; }
+  .index-card__kick{ margin-bottom:28px; }
+  .index-card__rows{ margin:0; }
+  .index-card__foot{ margin-top:28px; }
 }
 .about__text{ grid-column:7 / span 6; }
 .about__p{
@@ -890,7 +1003,7 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
    big headings — the effect from K95's studio page — and slips behind
    anything you actually have to read, which no travel path could dodge
    on rows that span the full column width. */
-.about__text,.services,.team-grid,.awards,.contact-cols,.works-grid,
+.about__text,.services,.team-grid,.awards,.contact-grid,.works-grid,
 .proj-meta,.proj-sec__text,.footer__cols,.footer__legal,.next{
   position:relative; z-index:50;
 }
@@ -940,26 +1053,129 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
 /* ============================================================
    CONTACTS
    ============================================================ */
+/* Same rule as the footer address, for the same reason: no `transition`
+   on the element itself. It carries data-reveal, and .reveal-up declares
+   its transition far earlier at equal specificity, so anything set here
+   wins and the entrance snaps. The moving parts are a child and a
+   pseudo-element, which .reveal-up cannot reach. */
 .contact-mail{
-  display:inline-block;
+  position:relative;
+  display:inline-flex; align-items:center; gap:clamp(10px,1.2vw,20px);
   margin-top:var(--space-medium);
   color:var(--color-white); text-decoration:none;
   font-size:clamp(28px,4.6vw,76px);
-  letter-spacing:-.01em;
-  transition:opacity .3s ease;
+  letter-spacing:-.01em; line-height:1.15;
+  padding-bottom:.1em;
 }
-.contact-mail:hover{ opacity:.65; }
-.contact-cols{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  column-gap:var(--gap); row-gap:40px;
+.contact-mail::after{
+  content:''; position:absolute; left:0; right:0; bottom:0; height:2px;
+  background:#ffd400;
+  transform:scaleX(0); transform-origin:0 50%;
+  transition:transform .7s var(--ease-k95);
 }
-@media (max-width:768px){ .contact-cols{ grid-template-columns:1fr; } }
-.contact-col .label{ opacity:.5; margin:0 0 14px; }
-.contact-col p{ margin:0; line-height:1.6; letter-spacing:0; }
-.contact-col ul{ list-style:none; margin:0; padding:0; display:grid; gap:8px; }
-.contact-col a{ color:var(--color-white); text-decoration:none; }
-.contact-col a:hover{ opacity:.65; }
+.contact-mail:hover::after,
+.contact-mail:focus-visible::after{ transform:scaleX(1); }
+
+/* ---- contact layout ------------------------------------------------ */
+.contact-grid{ row-gap:clamp(48px,6vw,90px); align-items:start; }
+.contact-form{ grid-column:1 / span 7; }
+.contact-rail{ grid-column:9 / span 4; }
+@media (max-width:900px){
+  .contact-form,.contact-rail{ grid-column:1 / -1; }
+}
+.contact-form .section__kick{ opacity:.5; margin:0 0 clamp(26px,3vw,40px); }
+
+/* ---- fields --------------------------------------------------------- */
+.chips-set{ border:0; margin:0 0 clamp(26px,3vw,42px); padding:0; }
+.field__label{ display:block; margin:0 0 10px; padding:0; opacity:.55; }
+.chips{ display:flex; flex-wrap:wrap; gap:10px; margin:0; padding:0; list-style:none; }
+.chip{
+  appearance:none; -webkit-appearance:none; cursor:pointer;
+  padding:10px 18px; border-radius:999px;
+  border:1px solid var(--color-line);
+  background:rgba(255,255,255,.04);
+  color:var(--color-white); font:inherit;
+  font-size:clamp(var(--type-14),1vw,var(--type-16));
+  letter-spacing:.02em; white-space:nowrap;
+  transition:background .3s ease, border-color .3s ease, color .3s ease,
+             transform .35s var(--ease-k95);
+}
+.chip:hover{ transform:translateY(-2px); border-color:rgba(255,255,255,.45); }
+.chip[aria-pressed="true"]{ background:#ffd400; border-color:#ffd400; color:var(--color-bg); }
+
+.field{ position:relative; display:block; margin:0 0 clamp(24px,2.8vw,40px); }
+.field__input{
+  display:block; width:100%;
+  background:none; border:0;
+  border-bottom:1px solid var(--color-line);
+  border-radius:0;                       /* iOS rounds inputs by default */
+  color:var(--color-white); font:inherit;
+  font-size:clamp(17px,1.5vw,22px); line-height:1.5;
+  padding:10px 0 14px;
+}
+.field__input:focus{ outline:none; }
+.field__input::placeholder{ color:rgba(255,255,255,.28); }
+/* the focus rule, the same gesture as the address above it */
+.field::after{
+  content:''; position:absolute; left:0; right:0; bottom:0; height:2px;
+  background:#ffd400; pointer-events:none;
+  transform:scaleX(0); transform-origin:0 50%;
+  transition:transform .5s var(--ease-k95);
+}
+.field:focus-within::after{ transform:scaleX(1); }
+textarea.field__input{ resize:vertical; min-height:110px; }
+
+/* off-screen rather than display:none: a bot reading the DOM should find
+   a field that looks ordinary, and a screen reader is kept out by the
+   aria-hidden on the wrapper */
+.trap{ position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+
+.form-submit{
+  position:relative; appearance:none; -webkit-appearance:none; cursor:pointer;
+  display:inline-flex; align-items:center; gap:14px;
+  margin-top:8px; padding:0 0 12px;
+  border:0; background:none;
+  color:var(--color-white); font:inherit;
+  font-size:clamp(22px,2.6vw,40px); letter-spacing:-.01em;
+}
+.form-submit::after{
+  content:''; position:absolute; left:0; right:0; bottom:0; height:2px;
+  background:#ffd400;
+  transform:scaleX(0); transform-origin:0 50%;
+  transition:transform .6s var(--ease-k95);
+}
+.form-submit:hover::after,
+.form-submit:focus-visible::after{ transform:scaleX(1); }
+.form-submit svg{ width:clamp(16px,1.8vw,28px); height:auto; flex:0 0 auto;
+  transition:transform .5s var(--ease-k95); }
+.form-submit:hover svg{ transform:translate(5px,-5px); }
+.form-submit[disabled]{ opacity:.45; cursor:default; }
+.form-submit[disabled]:hover svg{ transform:none; }
+
+.form-status{ margin:24px 0 0; min-height:1.5em; line-height:1.5; letter-spacing:0; opacity:.7; }
+.form-status.is-good{ color:#ffd400; opacity:1; }
+.form-status.is-bad{ color:#ff9c8b; opacity:1; }
+.form-status a{ color:inherit; }
+
+/* ---- the details rail ----------------------------------------------- */
+.rail-block{ padding:clamp(20px,2.2vw,30px) 0; border-top:1px solid var(--color-line); }
+.rail-block:first-child{ padding-top:0; border-top:0; }
+.rail-block .label{ opacity:.5; margin:0 0 12px; }
+.rail-block p{ margin:0; line-height:1.6; letter-spacing:0; }
+.rail-block ul{ list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+.rail-block a{ color:var(--color-white); text-decoration:none; }
+.rail-block a:hover{ opacity:.65; }
+
+.now{ display:flex; align-items:baseline; flex-wrap:wrap; gap:8px 16px; }
+.now__time{
+  font-size:clamp(30px,3.2vw,46px); letter-spacing:-.02em; line-height:1;
+  font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1;
+}
+.now__state{ display:inline-flex; align-items:center; gap:9px; opacity:.7; }
+.now__dot{ width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.45); flex:0 0 auto; }
+.now.is-open .now__state{ opacity:1; }
+.now.is-open .now__dot{ background:#5fd08a; animation:indexPulse 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion:reduce){ .now.is-open .now__dot{ animation:none; } }
 
 /* ============================================================
    PROJECT DETAIL
@@ -1027,23 +1243,94 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
   border-top:1px solid var(--color-line);
 }
 .footer__cta{ padding-top:var(--space-medium); }
-.footer__kick{ margin:0 0 22px; opacity:.6; }
+.footer__kick{ display:flex; align-items:center; gap:10px; margin:0 0 22px; opacity:.6; }
+/* No `transition` on .footer__mail itself. It carries data-reveal, and
+   .reveal-up's own transition is declared far earlier in this file at the
+   same specificity, so any transition set here would win and the entrance
+   would snap instead of easing. The moving parts are children and a
+   pseudo-element, which .reveal-up cannot reach. */
 .footer__mail{
-  display:inline-block;
+  position:relative;
+  display:inline-flex; align-items:center; gap:clamp(10px,1.2vw,20px);
   color:var(--color-white); text-decoration:none;
   font-size:clamp(30px,4.8vw,86px);
-  letter-spacing:-.01em;
-  transition:opacity .3s ease;
+  letter-spacing:-.01em; line-height:1.15;
+  padding-bottom:.1em;
 }
-.footer__mail:hover{ opacity:.65; }
+.footer__mail-text{ transition:color .35s var(--ease-k95); }
+/* A rule that wipes in from the left, rather than the whole address
+   dimming: at this size dimming reads as the link switching off. */
+.footer__mail::after{
+  content:''; position:absolute; left:0; right:0; bottom:0; height:2px;
+  background:#ffd400;
+  transform:scaleX(0); transform-origin:0 50%;
+  transition:transform .7s var(--ease-k95);
+}
+.footer__arrow{
+  width:clamp(18px,2.2vw,40px); height:auto; flex:0 0 auto;
+  transition:transform .55s var(--ease-k95), color .35s var(--ease-k95);
+}
+/* The kick and the address are one offer, so the whole band is the
+   target: hovering "Have a project in mind?" lights the address too. */
+@media (hover:hover) and (pointer:fine){
+  .footer__cta:hover .footer__mail-text,
+  .footer__cta:hover .footer__arrow{ color:#ffd400; }
+  .footer__cta:hover .footer__mail::after{ transform:scaleX(1); }
+  .footer__cta:hover .footer__arrow{ transform:translate(5px,-5px); }
+}
 .footer__cols{ margin-top:var(--space-medium); row-gap:32px; }
-.fcol{ grid-column:span 3; }
+/* Three columns now that Elsewhere has gone, so span 4 rather than 3:
+   at span 3 they filled nine of the twelve and left a gap on the
+   right that read as a missing column. */
+.fcol{ grid-column:span 4; }
 .fcol .label{ opacity:.5; margin:0 0 14px; }
 .fcol ul{ list-style:none; margin:0; padding:0; display:grid; gap:8px; }
 .fcol a{ color:var(--color-white); text-decoration:none; }
 .fcol a:hover{ opacity:.65; }
 .fcol p{ margin:0; line-height:1.6; letter-spacing:0; }
 @media (max-width:768px){ .fcol{ grid-column:span 2; } }
+/* ---- client ticker -------------------------------------------------
+   The roster, running slowly across the footer. Built from PROJECTS, so
+   it is the client list rather than decoration, and every name is a link
+   to that project. */
+.footer__ticker{
+  margin-top:var(--space-medium);
+  padding:clamp(14px,1.4vw,20px) 0;
+  border-top:1px solid var(--color-line);
+  overflow:hidden;
+  /* the ends dissolve instead of guillotining a name mid-word */
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
+          mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
+}
+.ticker__track{
+  display:flex; width:max-content;
+  animation:tickerRun var(--dur,40s) linear infinite;
+}
+/* one pass-width of travel: after that the arrangement is identical, so
+   the loop has no seam to hide */
+@keyframes tickerRun{
+  from{ transform:translateX(0); }
+  to  { transform:translateX(calc(var(--shift,0px) * -1)); }
+}
+.footer__ticker:hover .ticker__track{ animation-play-state:paused; }
+.ticker__set{ display:flex; align-items:center; flex:0 0 auto; }
+.ticker__item{
+  flex:0 0 auto; white-space:nowrap;
+  color:var(--color-white); text-decoration:none; opacity:.7;
+  transition:opacity .3s ease, color .3s ease;
+}
+.ticker__item:hover{ opacity:1; color:#ffd400; }
+.ticker__sep{
+  flex:0 0 auto; width:5px; height:5px; border-radius:50%;
+  background:#ffd400; opacity:.6;
+  margin:0 clamp(16px,2vw,32px);
+}
+@media (prefers-reduced-motion:reduce){
+  /* JS leaves a single pass in place; let it wrap and sit still */
+  .ticker__track{ animation:none; width:auto; flex-wrap:wrap; }
+  .ticker__set{ flex-wrap:wrap; }
+}
+
 .footer__legal{
   margin-top:var(--space-medium);
   padding:24px var(--margin);
@@ -1259,245 +1546,53 @@ body.lightbox-open{ overflow:hidden; }
 
 
 /* ============================================================
-   3D POEM ANIMATION — the supplied component, ported
+   STUDIO HERO — "RRITU KREATIV / IS ALL YOU NEED"
 
-   No React here: no package.json, no bundler, no /components/ui.
-   Same DOM, same class names, same keyframes; the one thing the
-   React did (scale the 1000x562 box) is in site.js.
+   The Pong component, ported. No React here (no package.json,
+   no bundler, no /components/ui), so the canvas and its loop
+   live in site.js; everything below is the frame it draws in.
 
-   ALL CLASSES PREFIXED pa- — content, face, text, hue, top,
-   bottom, left, right and back all already exist in this
-   stylesheet and would have restyled other pages unprefixed.
+   Three deliberate departures from the original, all so it
+   belongs to this page rather than sitting on top of it:
 
-   THE CAMERA IS INSIDE THE CUBE. This is the thing to understand
-   before touching any of it. The cube is not an object in a room
-   — it IS the room, seen from within, and its faces are the
-   walls. That is why the component puts text on left / right /
-   back and leaves front, top and bottom blank: front is behind
-   your head, top is the ceiling, bottom is the floor.
-
-   THE FACES ARE 870px. Not a guess — it falls out of the
-   supplied keyframes. left ends at -54000, back at -54870,
-   right at -55740: each is exactly 870 further than the last.
-   The offsets are one face width apart so a line of text leaves
-   the left wall and arrives on the back wall already in
-   progress, and the sentence reads continuously around the
-   corner. Change the face size and the three walls stop
-   agreeing.
-
-   NOTHING ROTATES. The supplied keyframes contain no spin, and
-   that is correct — a room does not turn. Only the text travels.
+   1. NOT position:fixed. The component ships
+      `fixed top-0 left-0 w-full h-full`, which would cover the
+      entire site — nav, footer, every page — with a canvas.
+      Here it is a block in the studio hero, sized like any
+      other section.
+   2. The canvas is TRANSPARENT, not filled black. It clears
+      each frame instead of painting a background, so the page's
+      own purple and its grain show through and the pixels look
+      printed on the page rather than shown on a screen laid
+      over it.
+   3. Brand colours, not #FFFFFF on #000000 — white type, the
+      site's yellow for the ball, and the struck pixels fade to
+      a dim white instead of #333.
    ============================================================ */
-
-/* --- their keyframes, verbatim --------------------------------------- */
-@keyframes left      { 100% { margin-left:-54000px; } }
-@keyframes back      { 100% { margin-left:-54870px; } }
-@keyframes right     { 100% { margin-left:-55740px; } }
-@keyframes filter-animation { 0%,100% { filter:hue-rotate(0deg); } 50% { filter:hue-rotate(100deg); } }
-@keyframes zoom-in   { 0% { transform:scale(1); } 100% { transform:scale(2.5); } }
-@keyframes blur      { 0% { filter:blur(0px); } 100% { filter:blur(3px); } }
-@keyframes brightness{ 0% { filter:brightness(1) contrast(1); } 100% { filter:brightness(.8) contrast(1.3); } }
-@keyframes text-glow { 0%,100% { text-shadow:0 0 5px rgba(255,255,255,.2); } 50% { text-shadow:0 0 20px rgba(255,255,255,.5); } }
-
-/* --- layout ---------------------------------------------------------- */
-.pa-hero-section{
-  display:flex; justify-content:center; align-items:center;
-  margin:var(--space-medium) 0 0;
-  overflow:hidden;
-  /* .mark-layer is position:fixed z-index:40 and travels the viewport on
-     every sub-page; every content block here sits at 50 so it passes
-     behind rather than over. */
+.pong-hero{
   position:relative; z-index:50;
+  width:100%;
+  height:clamp(300px,54vh,600px);
+  margin:var(--space-medium) 0 0;
 }
-/* direct child only: the room's own .pa-container is a descendant too,
-   and both rules scored (0,2,0), so which won came down to source order */
-.pa-hero-section > .pa-container{ display:block; width:100%; }
-
-/* FLUID, not a fixed box that gets scaled. The component ships a
-   1000x562 content div and a resize handler that shrinks it to fit,
-   which is what produced a 197px letterbox on a phone. Nothing about
-   the room needs that: its geometry lives in the 3D transforms and the
-   870px walls, not in the size of the window you view it through. So
-   the window is simply the width of the screen, and the walls are
-   untouched. */
-.pa-content{
-  display:block; width:100%;
-  height:clamp(360px,62vh,760px);
-  transform-origin:center center;
+.pong-hero canvas{
+  display:block; width:100%; height:100%;
 }
-.pa-container-full{
-  position:relative; width:100%; height:100%;
-  overflow:hidden; background:#0d0710;
-  /* Tied to the width of the frame rather than fixed: a short
-     perspective on a wide screen crushes the walls into the corners, a
-     long one on a narrow screen pushes the back wall past both edges.
-     At 0.9 of the frame the corners land in the same place at any
-     width.
-
-     WRITTEN IN px FROM JS, not as 90vw. Safari does not reliably apply
-     viewport units to `perspective`, and when it drops the declaration
-     the projection collapses to orthographic — every wall renders at
-     its true 870px with no rake at all, side walls edge-on and
-     invisible. That is exactly what an iPhone was showing: one flat
-     band of oversized text and no corners. This px value is the
-     fallback; initPoemAnimation() overwrites it per resize. */
-  perspective:900px; perspective-origin:50% 50%;
-}
-
-/* --- the photograph -------------------------------------------------- */
-.pa-backgroundImage{
-  position:absolute; inset:0; width:100%; height:100%;
-  object-fit:cover; z-index:1;
-  /* transform and filter are separate properties, so these two stack
-     without fighting each other */
-  animation:zoom-in 44s ease-in-out infinite alternate,
-            filter-animation 16s ease-in-out infinite;
-}
-/* The figures stand IN the room, in front of the writing on the walls —
-   above the cube, not behind it. */
-.pa-boyImage{
-  position:absolute; left:50%; bottom:0;
-  height:74%; width:auto; transform:translateX(-50%);
-  object-fit:contain; z-index:8;
-  animation:blur 26s ease-in-out infinite alternate;
-}
-.pa-animated.pa-hue{
-  position:absolute; inset:0; z-index:9; pointer-events:none;
-  mix-blend-mode:overlay; opacity:.42;
-  background:linear-gradient(160deg,
-    hsl(316 70% 46% / .5), transparent 45%, hsl(288 60% 26% / .55));
-}
-
-/* --- the room -------------------------------------------------------- */
-.pa-container-full > .pa-container{
-  position:absolute; inset:0; z-index:5;
-  pointer-events:none;
-  transform-style:preserve-3d;
-}
-.pa-cube{
-  position:absolute; left:50%; top:50%;
-  width:870px; height:870px; margin:-435px 0 0 -435px;
-  transform-style:preserve-3d;
-  /* Pushed back a full face so the whole room sits IN FRONT of the
-     camera. Without it, the near half of each side wall is at positive
-     z — behind your head once the perspective is short — and those
-     halves invert instead of receding. */
-  transform:translateZ(-435px);
-}
-.pa-face{
-  position:absolute; left:0; top:0;
-  width:870px; height:870px;
-  overflow:hidden;
-  /* invisible. Only what is written on them should read — a wall with a
-     border round it is a box again. */
-  background:none; border:0;
-}
-/* Each plane turned to face INWARD, so its writing faces the camera
-   standing in the middle. */
-.pa-back  { transform:translateZ(-435px); }
-.pa-left  { transform:translateX(-435px) rotateY(90deg); }
-.pa-right { transform:translateX(435px)  rotateY(-90deg); }
-.pa-front { transform:translateZ(435px)  rotateY(180deg); }
-.pa-top   { transform:translateY(-435px) rotateX(90deg); }
-.pa-bottom{ transform:translateY(435px)  rotateX(-90deg); }
-
-/* --- the writing ----------------------------------------------------- */
-.pa-text p{
-  margin:0; padding:0;
-  white-space:nowrap;
-  font-size:64px; line-height:870px;      /* centres the band on the wall */
-  /* Set like the headline it replaced — the page's own .hero-title is
-     uppercase at weight 500 with tight tracking, and in sentence case
-     at 400 this read as body copy running past rather than as the one
-     thing the hero says. */
-  font-weight:500; text-transform:uppercase; letter-spacing:-.02em;
-  color:rgba(255,255,255,.94);
-  animation:text-glow 7s ease-in-out infinite;
-}
-.pa-text span{ color:#f4364c; }
-/* SAME DISTANCE, SAME DURATION, OFFSET IN TIME.
-
-   The three supplied keyframes end at -54000 / -54870 / -55740 — one
-   face apart, which is the condition for the sentence to read round a
-   corner. But run as three durations over one length they become three
-   SPEEDS: 180.0, 182.9 and 185.8 px/s. The walls then only line up at
-   the single instant the cycle ends; a minute in they are 174px out of
-   step, two minutes 348px, and the corners stop agreeing.
-
-   A constant gap needs one speed and a fixed phase difference instead.
-   All three walls run the same 54000px at 180px/s, and one face width
-   of separation is 870/180 = 4.8333s of negative delay per wall. Now
-   they are exactly one face apart at every moment, not just the last.
-
-   Order is right -> back -> left, which is the direction the text
-   actually travels: decreasing margin-left runs toward local -x, and
-   the two side walls are turned to face each other, so that reads as
-   away from the camera on the right and toward it on the left. */
-.pa-left.pa-text  p{ animation:left 300s linear infinite, text-glow 7s ease-in-out infinite; animation-delay:0s, 0s; }
-.pa-back.pa-text  p{ animation:left 300s linear infinite, text-glow 7s ease-in-out infinite; animation-delay:-4.8333s, 0s; }
-.pa-right.pa-text p{ animation:left 300s linear infinite, text-glow 7s ease-in-out infinite; animation-delay:-9.6667s, 0s; }
-
-/* --- the floor ------------------------------------------------------- */
-.pa-container-reflect{
-  position:absolute; inset:0; z-index:4;
-  pointer-events:none; transform-style:preserve-3d;
-  transform:scaleY(-1); transform-origin:50% 100%;
-  opacity:.22;
-  -webkit-mask-image:linear-gradient(to top, transparent 4%, #000 46%);
-  mask-image:linear-gradient(to top, transparent 4%, #000 46%);
-  animation:brightness 20s ease-in-out infinite alternate;
-}
-
-/* --- cost control ---------------------------------------------------- */
-/* ---- phones -----------------------------------------------------------
-   The component's own answer to a narrow screen is to scale the whole
-   1000x562 box down, and on a 390px phone that is scale(0.35): a 197px
-   letterbox with 22px type in it. Worse, it does not fix the real
-   problem. The 870px back wall PROJECTS 587px wide at perspective 900,
-   which is wider than the screen — so a phone was seeing nothing but
-   the back wall, the corners were off-frame entirely, and the text ran
-   dead straight with no room around it. That is what you were looking
-   at.
-
-   So a phone gets a different window into the same room rather than a
-   shrunken picture of it: full width, tall, and a much closer camera.
-   At perspective 340 the back wall projects 244px and leaves 146px for
-   the side walls, so the corners come back and the writing turns.
-
-   The cube is pushed back a full face so the whole room sits in FRONT
-   of the camera — at this short a perspective, anything left at
-   positive z would be behind your head and would invert. */
 @media (max-width:768px){
-  /* Two rooms, twelve walls and six marquees is a lot to composite on a
-     phone; the reflection is the half nobody reads. The sizing that
-     used to live here is gone — the JS-set perspective and a fluid
-     window already give a phone the right framing. */
-  .pa-container-reflect{ display:none; }
-  .pa-hero-section{ margin-top:var(--space-min); }
-  .pa-content{ height:clamp(320px,54vh,460px); }
-  .pa-boyImage{ height:64%; }
-  /* ZOOM OUT until the room is narrower than the screen.
-
-     The room is 870 wide. A phone frame is ~400, so the near ends of
-     both side walls — the part that actually rakes — sat at x=+-435,
-     off screen. All that was left in frame was the one wall facing you
-     square on, which is why the text read dead straight no matter what
-     the perspective was set to. Perspective was never the problem
-     here; framing was.
-
-     At .40 the room is 348px across, so both near edges land inside a
-     402px frame with room to spare and the corridor is visible end to
-     end. Everything scales together — walls, text, travel — so the
-     corner continuity is untouched. Scale first, then push back half
-     the NEW depth (870*.40/2 = 174) to keep the room in front of the
-     camera. */
-  .pa-cube{ transform:translateZ(-174px) scale(.40); }
-  /* NO font-size override here. The wall is 870px on every device — only
-     the projection changes — so a fixed px size is already identical in
-     proportion everywhere. Shrinking it on mobile made the type smaller
-     RELATIVE TO THE WALL and was the actual mismatch between the two. */
+  .pong-hero{ height:clamp(240px,42vh,420px); margin-top:var(--space-min); }
 }
-@media (prefers-reduced-motion:reduce){
-  .pa-text p, .pa-animated.pa-hue,
-  .pa-backgroundImage, .pa-boyImage, .pa-container-reflect{ animation:none; }
-}
+
+/* The travelling mark starts BELOW the hero.
+
+   It sits at z-index 5, behind the page content, which is right
+   everywhere except over the studio hero: that canvas clears each frame
+   instead of painting a background, so the page shows through it — and
+   what showed through was a large white RR drifting behind the pixel
+   type. Two things that each want to be the one moving object on the
+   screen, on top of each other.
+
+   So while the hero is in view the mark is held at zero and the type has
+   the page to itself; it fades in as the hero leaves. Driven from the
+   IntersectionObserver the hero already runs for its own render loop, so
+   this costs nothing extra. */
+body.hero-live .mark-layer{ opacity:0; }

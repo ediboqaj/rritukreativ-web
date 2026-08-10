@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rritu Kreativ Studio — Brand &amp; Digital Design</title>
-<meta name="description" content="Rritu Kreativ Studio — a brand and digital design studio.">
+<title>Rritu Kreativ Studio | Brand &amp; Digital Design</title>
+<meta name="description" content="Rritu Kreativ Studio is a brand and digital design studio.">
 <script>try{if(sessionStorage.getItem('k-wipe')==='1')document.documentElement.classList.add('wipe-in')}catch(e){}</script>
 <style>
 /* ============================================================
@@ -2174,7 +2174,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
         var li = document.createElement('li');
         var a = document.createElement('a');
         a.href = 'project.html?p=' + k;
-        a.textContent = p.title + ' — ' + p.cat;
+        a.textContent = p.title + ' / ' + p.cat;
         li.appendChild(a); idxList.appendChild(li);
       });
     }
@@ -2958,9 +2958,14 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
       { href:'studio.html',   label:'Studio' },
       { href:'contacts.html', label:'Contact' }
     ];
-    /* same three as the footer, and the same placeholder hrefs — both
-       want the real accounts, neither should get invented ones */
-    var SOCIAL = ['Instagram', 'LinkedIn', 'Behance'];
+    /* The real accounts. Mirrors MENU_SOCIAL in assets/js/site.js — this
+       page's menu is self-contained and cannot read it, so a handle that
+       changes has to change in both places. */
+    var SOCIAL = [
+      { href:'https://www.instagram.com/rritukreativstudio/',        label:'Instagram' },
+      { href:'https://www.linkedin.com/company/grow-creativestudio', label:'LinkedIn' },
+      { href:'https://www.tiktok.com/@rritukreativ',                 label:'TikTok' }
+    ];
     /* One clipped box per character carrying its place in the cascade
        as --j, plus the whole label as .sr-only: the boxes are an
        animation rig, and a reader spelling out "A l l  w o r k s" is
@@ -2985,7 +2990,8 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
     });
     html += '</ul><ul class="mobile-menu__social">';
     SOCIAL.forEach(function(s){
-      html += '<li><a class="mobile-menu__social-link" href="#">' + s + '</a></li>';
+      html += '<li><a class="mobile-menu__social-link" href="' + s.href
+            + '" target="_blank" rel="noopener noreferrer">' + s.label + '</a></li>';
     });
     menu.innerHTML = html + '</ul>';
   })();

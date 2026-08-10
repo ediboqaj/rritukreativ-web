@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Studio — Rritu Kreativ Studio</title>
-<meta name="description" content="Rritu Kreativ Studio — an independent brand and digital design practice.">
+<title>Studio | Rritu Kreativ Studio</title>
+<meta name="description" content="Rritu Kreativ Studio is an independent brand and digital design practice.">
 <script>try{if(sessionStorage.getItem('k-wipe')==='1')document.documentElement.classList.add('wipe-in')}catch(e){}</script>
 <link rel="stylesheet" href="assets/css/site.css">
 </head>
@@ -31,76 +31,60 @@
 <main class="page">
 
   <section class="page-hero wrap">
-    <p class="eyebrow label" data-reveal="up"><span class="dot"></span>Studio — est. 2017</p>
-    <!-- The 3D animation component, ported to this codebase's stack.
-
-         There is no React here — no package.json, no bundler, no
-         /components/ui to copy a .tsx into. The component's markup is
-         reproduced exactly as it is structured in the original: the
-         scaled 1000x562 content box, the hue layer, the two images,
-         the six-faced cube with the text on left/right/back, and the
-         reflected copy underneath.
-
-         EVERY CLASS IS PREFIXED pa-. Nine of the component's names —
-         content, face, text, hue, top, bottom, left, right, back —
-         already exist in this stylesheet, and dropping them in raw
-         would have restyled parts of the rest of the site.
-
-         The heading stays in the document for screen readers and
-         search: the words are on the cube, but a turning solid is not
-         a heading. -->
-    <h1 class="sr-only">We don't decorate. We build brands that take a stance.</h1>
+    <p class="eyebrow label" data-reveal="up"><span class="dot"></span>Rritu Kreativ Studio</p>
+    <!-- The Pong component, ported. The canvas is decorative — the
+         heading it draws stays in the document as real text so a
+         screen reader and a search engine get it. -->
+    <h1 class="sr-only">Rritu Kreativ is all you need</h1>
   </section>
 
-  <!-- Full-bleed, so it sits OUTSIDE .wrap. The page margin is 58px a
-       side; inside it the room could never reach the edge of the
-       screen, which is most of what makes a corridor feel like one. -->
-  <div class="pa-hero-section" id="poemAnim" aria-hidden="true">
-      <div class="pa-container">
-        <div class="pa-content" id="poemContent">
-          <div class="pa-container-full">
-            <div class="pa-animated pa-hue"></div>
-            <img class="pa-backgroundImage" src="https://i.ibb.co/q3XSxR9W/20250831-120144.jpg" alt="" decoding="async">
-            <img class="pa-boyImage" src="https://i.ibb.co/Y4FKvK38/20250831-113022.png" alt="" decoding="async">
-
-            <div class="pa-container">
-              <div class="pa-cube">
-                <div class="pa-face pa-top"></div>
-                <div class="pa-face pa-bottom"></div>
-                <div class="pa-face pa-left pa-text"></div>
-                <div class="pa-face pa-right pa-text"></div>
-                <div class="pa-face pa-front"></div>
-                <div class="pa-face pa-back pa-text"></div>
-              </div>
-            </div>
-
-            <div class="pa-container-reflect">
-              <div class="pa-cube">
-                <div class="pa-face pa-top"></div>
-                <div class="pa-face pa-bottom"></div>
-                <div class="pa-face pa-left pa-text"></div>
-                <div class="pa-face pa-right pa-text"></div>
-                <div class="pa-face pa-front"></div>
-                <div class="pa-face pa-back pa-text"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+  <div class="pong-hero" id="pongHero">
+    <canvas id="pongCanvas" role="img"
+            aria-label="Rritu Kreativ is all you need, set in pixel type and slowly cleared by a Pong rally"></canvas>
   </div>
 
   <section class="wrap">
-    <p class="lede" data-reveal="words">Rritu Kreativ Studio is an independent brand and digital design practice. This is placeholder copy — swap it for the real studio introduction; the type, the spacing and the motion are already in place. Branding / Web / Video / Content / Social.</p>
+    <p class="lede" data-reveal="words">Rritu Kreativ Studio is an independent brand and digital design practice based in Prizren. We work with the places people actually walk into: hotels and rooftops, restaurants and bars, studios and workshops. We look after the whole of a brand rather than one piece of it. Branding / Web / Video / Content / Social.</p>
   </section>
 
   <section class="section about grid">
-    <figure class="about__media" data-reveal="up">
-      <img src="https://picsum.photos/seed/kern-studio/900/1100" alt="The studio" loading="lazy" decoding="async">
-    </figure>
+    <!-- No photograph here any more. Every candidate frame in the archive
+         belongs to one client, which makes a section about THIS studio
+         into an advert for someone else's bar; and the brightest of them
+         sat on the page like a hole cut in it. So the slot is drawn
+         instead of shot.
+
+         Nothing in the panel is typed by hand. initStudioIndex() counts
+         it off PROJECTS at load, so the day a twelfth client lands the
+         card says twelve without anyone remembering to come back here.
+         The figures below are the no-JS fallback, nothing more. -->
+    <div class="about__media" data-reveal="up">
+      <aside class="index-card" id="studioIndex">
+        <p class="index-card__kick label"><span class="dot"></span>Index</p>
+        <ul class="index-card__rows">
+          <li class="index-row">
+            <span class="index-row__n" data-count="projects">11</span>
+            <span class="index-row__l label">Projects<br>shipped</span>
+          </li>
+          <li class="index-row">
+            <span class="index-row__n" data-count="disciplines">05</span>
+            <span class="index-row__l label">Disciplines<br>under one roof</span>
+          </li>
+          <li class="index-row">
+            <span class="index-row__n" data-count="sites">06</span>
+            <span class="index-row__l label">Websites<br>live today</span>
+          </li>
+        </ul>
+        <p class="index-card__foot label">
+          <span class="index-card__live"><span class="dot"></span>Prizren, Kosovo</span>
+          <time class="index-card__time" id="studioClock">--:--:--</time>
+        </p>
+      </aside>
+    </div>
     <div class="about__text">
-      <p class="label section__kick" data-reveal="up">Philosophy</p>
-      <p class="about__p" data-reveal="words">For us, design is total: form and function are not two separate things. A brand is not a logo on a shelf — it is every point where an idea touches a person, from a letterhead to a loading state.</p>
-      <p class="about__p" data-reveal="words">We work in small, senior teams and stay close to the craft: drawing type, setting pages, printing proofs, shipping code. Placeholder copy again — replace it with the studio's own words when they're ready.</p>
+      <p class="label section__kick" data-reveal="up">How we work</p>
+      <p class="about__p" data-reveal="words">The index beside this is the whole argument. Almost nobody who came to us bought just one thing. The hotel that wanted an identity also needed its rooms photographed, a site built, and a feed kept running long after both.</p>
+      <p class="about__p" data-reveal="words">So we are set up to answer all of it from one room. Branding, web, video, content and social sit together rather than in five separate places, which is why the sign over the door, the page that loads on a phone and the photograph someone scrolls past at midnight can be drawn by people who have stood in the room. Most of those rooms are a short walk from us, in Prizren.</p>
     </div>
   </section>
 
@@ -112,9 +96,9 @@
            this list can never tell a visitor different things. The
            descriptions are copy to review. -->
       <li class="service" data-reveal="up"><span class="service__num label">01</span><span class="service__name">Branding</span><span class="service__desc">Visual identity, logo systems and the guidelines that keep a brand coherent everywhere it appears.</span></li>
-      <li class="service" data-reveal="up"><span class="service__num label">02</span><span class="service__name">Web design</span><span class="service__desc">Sites designed and built in-house — interface, motion and a responsive build that holds up on a phone.</span></li>
+      <li class="service" data-reveal="up"><span class="service__num label">02</span><span class="service__name">Web design</span><span class="service__desc">Sites designed and built in-house: interface, motion and a responsive build that holds up on a phone.</span></li>
       <li class="service" data-reveal="up"><span class="service__num label">03</span><span class="service__name">Video</span><span class="service__desc">Production, editing and motion graphics, cut for the places the work will actually be watched.</span></li>
-      <li class="service" data-reveal="up"><span class="service__num label">04</span><span class="service__name">Content creation</span><span class="service__desc">Photography, art direction and copy — shot and written for a brand rather than borrowed from a library.</span></li>
+      <li class="service" data-reveal="up"><span class="service__num label">04</span><span class="service__name">Content creation</span><span class="service__desc">Photography, art direction and copy, shot and written for a brand rather than borrowed from a library.</span></li>
       <li class="service" data-reveal="up"><span class="service__num label">05</span><span class="service__name">Social media management</span><span class="service__desc">Planning, publishing and community management, so the feed keeps the voice the identity set.</span></li>
     </ul>
   </section>

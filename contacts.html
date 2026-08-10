@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Contact — Rritu Kreativ Studio</title>
+<title>Contact | Rritu Kreativ Studio</title>
 <meta name="description" content="Contact Rritu Kreativ Studio for brand identity, digital design and web projects.">
 <script>try{if(sessionStorage.getItem('k-wipe')==='1')document.documentElement.classList.add('wipe-in')}catch(e){}</script>
 <link rel="stylesheet" href="assets/css/site.css">
@@ -36,23 +36,87 @@
     <a class="contact-mail" href="mailto:hello@rritukreativ.com" data-reveal="up" data-cursor="Say hi">hello@rritukreativ.com</a>
   </section>
 
-  <section class="section contact-cols wrap">
-    <div class="contact-col" data-reveal="up">
-      <p class="label">Visit</p>
-      <p>Rruga Shembull 12<br>1001 Tiranë, AL</p>
-    </div>
-    <div class="contact-col" data-reveal="up">
-      <p class="label">Call</p>
-      <p><a href="tel:+355690000000">+355 69 000 0000</a><br>Mon — Fri, 9:00 — 18:00</p>
-    </div>
-    <div class="contact-col" data-reveal="up">
-      <p class="label">Follow</p>
-      <ul>
-        <li><a href="#"><span data-roll>Instagram</span></a></li>
-        <li><a href="#"><span data-roll>LinkedIn</span></a></li>
-        <li><a href="#"><span data-roll>Behance</span></a></li>
-      </ul>
-    </div>
+  <section class="section contact-grid grid wrap">
+
+    <!-- The form works with no back end: initContact() composes a mail and
+         hands it to the visitor's mail client. Point CONTACT_ENDPOINT in
+         assets/js/site.js at a form service and it POSTs there instead,
+         with no other change. It needs JS either way, which is why the
+         address, the phone and the accounts are all still written out
+         beside it as plain links. -->
+    <form class="contact-form" id="contactForm" novalidate data-reveal="up">
+      <p class="label section__kick">Start a project</p>
+
+      <fieldset class="chips-set">
+        <legend class="field__label label">What do you need?</legend>
+        <ul class="chips" id="contactChips">
+          <li><button class="chip" type="button" aria-pressed="false">Branding</button></li>
+          <li><button class="chip" type="button" aria-pressed="false">Web design</button></li>
+          <li><button class="chip" type="button" aria-pressed="false">Video</button></li>
+          <li><button class="chip" type="button" aria-pressed="false">Content creation</button></li>
+          <li><button class="chip" type="button" aria-pressed="false">Social media</button></li>
+        </ul>
+      </fieldset>
+
+      <label class="field">
+        <span class="field__label label">Your name</span>
+        <input class="field__input" type="text" name="name" required autocomplete="name" placeholder="Arta Krasniqi">
+      </label>
+
+      <label class="field">
+        <span class="field__label label">Email</span>
+        <input class="field__input" type="email" name="email" required autocomplete="email" placeholder="you@yourbusiness.com">
+      </label>
+
+      <label class="field">
+        <span class="field__label label">About the project</span>
+        <textarea class="field__input" name="message" rows="4" required placeholder="What are you opening, launching or rebuilding?"></textarea>
+      </label>
+
+      <!-- honeypot: a real visitor never sees it, a bot fills everything in -->
+      <div class="trap" aria-hidden="true">
+        <label>Do not fill this in<input type="text" name="company" tabindex="-1" autocomplete="off"></label>
+      </div>
+
+      <button class="form-submit" type="submit">
+        <span>Send it</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
+      <p class="form-status" id="contactStatus" role="status" aria-live="polite"></p>
+      <noscript><p class="form-status">The form needs JavaScript. Write to <a href="mailto:hello@rritukreativ.com">hello@rritukreativ.com</a> instead.</p></noscript>
+    </form>
+
+    <aside class="contact-rail" data-reveal="up">
+      <div class="rail-block">
+        <p class="label">In Prizren right now</p>
+        <p class="now" id="contactNow">
+          <span class="now__time" id="contactClock">--:--</span>
+          <span class="now__state"><span class="now__dot"></span><span id="contactState">Local time</span></span>
+        </p>
+      </div>
+      <div class="rail-block">
+        <p class="label">Visit</p>
+        <p>Rruga Shembull 12<br>1001 Tiranë, AL</p>
+      </div>
+      <div class="rail-block">
+        <p class="label">Call</p>
+        <p><a href="tel:+355690000000">+355 69 000 0000</a><br>Monday to Friday, 9:00 to 18:00</p>
+      </div>
+      <div class="rail-block">
+        <p class="label">Follow</p>
+        <!-- Written out rather than built by JS: this is the contact page,
+             and the one page whose information has to be there whether the
+             script runs or not. Canonical list is MENU_SOCIAL in
+             assets/js/site.js, so change a handle in both. -->
+        <ul>
+          <li><a href="https://www.instagram.com/rritukreativstudio/" target="_blank" rel="noopener noreferrer"><span data-roll>Instagram</span></a></li>
+          <li><a href="https://www.linkedin.com/company/grow-creativestudio" target="_blank" rel="noopener noreferrer"><span data-roll>LinkedIn</span></a></li>
+          <li><a href="https://www.tiktok.com/@rritukreativ" target="_blank" rel="noopener noreferrer"><span data-roll>TikTok</span></a></li>
+        </ul>
+      </div>
+    </aside>
+
   </section>
 
 </main>
