@@ -282,7 +282,7 @@ var PROJECTS = [
         + 'way into the archive for someone who does not yet know what they are looking for.' }
     ] },
 
-  { title:'INKfection Tatto',
+  { title:'INKfection Tattoo',
     cat:['Branding','Web Design','Video','Content Creation','Social Media'], year:'',
     url:'https://inkfectiontatto.com/',
     intro:'A studio at Shadervan in Prizren, working custom, rework and coverup. A tattoo shop '
@@ -2199,6 +2199,36 @@ function initMotion(){
 }
 
 /* ==========================================================
+   STUDIO PROCESS
+   Five steps, one open at a time. Two panels open at once pushes the
+   rest of the page around while someone is reading, and on a phone that
+   means the line you were on walks off the screen.
+   ========================================================== */
+function initStudioSteps(){
+  var root = document.getElementById('studioSteps');
+  if (!root) return;
+  var steps = $$('.step', root);
+
+  steps.forEach(function(step){
+    var btn = step.querySelector('.step__btn');
+    if (!btn) return;
+    btn.addEventListener('click', function(){
+      var wasOpen = step.classList.contains('is-open');
+      steps.forEach(function(other){
+        other.classList.remove('is-open');
+        var b = other.querySelector('.step__btn');
+        if (b) b.setAttribute('aria-expanded', 'false');
+      });
+      /* clicking the open one shuts it, so the section can be put away */
+      if (!wasOpen){
+        step.classList.add('is-open');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+}
+
+/* ==========================================================
    PRIZREN CLOCK
    Kosovo has no zone of its own in the tz database; Europe/Belgrade is
    the one it shares, DST included. If the runtime carries no zone data
@@ -2438,7 +2468,7 @@ initFooterTicker();
 var page = document.body.getAttribute('data-page');
 if (page === 'works') initWorks();
 if (page === 'project') initProject();
-if (page === 'studio'){ initPongHero(); initStudioIndex(); }
+if (page === 'studio'){ initPongHero(); initStudioIndex(); initStudioSteps(); }
 if (page === 'contacts') initContact();
 /* Every sub-page, not just studio — K95 carries the mark on every page.
    The homepage is left out on purpose: its tunnel already holds the same

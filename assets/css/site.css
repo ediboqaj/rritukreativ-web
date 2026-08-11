@@ -227,6 +227,16 @@ img{ max-width:100%; }
    with the view switch that sits centred on works. */
 .nav__links{ display:none; }
 
+
+/* The bar is a 12 column grid on a wide screen and a FOUR column one
+   under 768px, but the button asks for line 9 either way. Down there
+   line 9 does not exist, so the browser builds implicit columns out to
+   it: the real columns lose their width to phantom tracks and gaps, and
+   the logo gets squeezed for no visible reason. Last column instead. */
+@media (max-width:768px){
+  .nav__menu-btn{ grid-column:-2 / -1; }
+}
+
 /* K95's own pill, values and all: glass over a 10px blur, a hairline
    border, fully round, 13px medium uppercase. */
 .nav__menu-btn{
@@ -308,6 +318,10 @@ img{ max-width:100%; }
    exactly; only the colour is ours. */
 .mobile-menu{
   position:fixed; inset:0; z-index:990;
+  /* landscape on a short phone is the case that does not fit: three
+     links at 10.4vw plus the social row exceed the height, and with
+     nothing scrollable the last one cannot be reached at all */
+  overflow-y:auto; -webkit-overflow-scrolling:touch;
   display:flex; flex-direction:column;
   align-items:center; text-align:center;
   padding:15vh var(--margin) 20px;
@@ -935,6 +949,72 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
   .about__text{ grid-column:1 / -1; }
 }
 
+/* ---- process steps -------------------------------------------------
+   An accordion, so the section is a scannable list of five until you
+   want the detail. The panel animates on grid-template-rows 0fr to 1fr
+   rather than max-height: max-height needs a guessed ceiling, and a
+   paragraph that wraps to one more line than the guess gets clipped.
+   Where the interpolation is not supported the panel still opens and
+   shuts, it just does it instantly. */
+.steps{ list-style:none; margin:0; padding:0; counter-reset:step; }
+.step{ border-top:1px solid var(--color-line); }
+.step:last-child{ border-bottom:1px solid var(--color-line); }
+.step__head{ margin:0; font-weight:400; }
+.step__btn{
+  appearance:none; -webkit-appearance:none; cursor:pointer; width:100%;
+  display:grid; grid-template-columns:64px 1fr 22px;
+  align-items:baseline; column-gap:var(--gap);
+  padding:clamp(22px,2.4vw,34px) 0;
+  background:none; border:0; color:var(--color-white);
+  font:inherit; text-align:left;
+}
+.step__num{ opacity:.45; transition:opacity .35s ease, color .35s ease; }
+.step__name{
+  font-size:clamp(19px,2.1vw,32px); letter-spacing:-.01em; line-height:1.2;
+  transition:color .35s ease, transform .5s var(--ease-k95);
+}
+.step__sign{
+  position:relative; width:16px; height:16px;
+  justify-self:end; align-self:center;
+}
+.step__sign::before,.step__sign::after{
+  content:''; position:absolute; left:0; top:50%;
+  width:100%; height:1px; background:currentColor;
+  transition:transform .5s var(--ease-k95), background .35s ease;
+}
+/* the upright of the plus folds away, leaving a minus */
+.step__sign::after{ transform:rotate(90deg); }
+.step.is-open .step__sign::after{ transform:rotate(0deg); }
+.step.is-open .step__num,
+.step.is-open .step__name{ color:#ffd400; opacity:1; }
+.step.is-open .step__sign::before,
+.step.is-open .step__sign::after{ background:#ffd400; }
+@media (hover:hover) and (pointer:fine){
+  .step__btn:hover .step__name{ transform:translateX(6px); }
+  .step__btn:hover .step__num{ opacity:1; }
+}
+.step__panel{
+  display:grid; grid-template-rows:0fr;
+  transition:grid-template-rows .6s var(--ease-k95);
+}
+.step.is-open .step__panel{ grid-template-rows:1fr; }
+.step__panel > div{ overflow:hidden; }
+.step__p{
+  margin:0;
+  padding:0 calc(22px + var(--gap)) clamp(24px,2.6vw,38px) calc(64px + var(--gap));
+  max-width:74ch;
+  font-size:clamp(16px,1.35vw,20px); line-height:1.55; letter-spacing:0;
+  opacity:.72;
+}
+@media (max-width:768px){
+  .step__btn{ grid-template-columns:40px 1fr 18px; }
+  .step__p{ padding-left:0; padding-right:0; }
+}
+@media (prefers-reduced-motion:reduce){
+  .step__panel{ transition:none; }
+  .step__name,.step__sign::before,.step__sign::after{ transition:none; }
+}
+
 .services{ list-style:none; margin:0; padding:0; }
 .service{
   display:grid;
@@ -1416,7 +1496,14 @@ textarea.field__input{ resize:vertical; min-height:110px; }
 .lightbox.is-open .lightbox__stage{ transform:scale(1); }
 .lightbox__stage img{
   display:block;
-  max-width:100%; max-height:calc(100vh - clamp(32px,10vh,128px));
+  max-width:100%;
+  /* svh, not vh: iOS counts 100vh as the height WITHOUT the URL bar,
+     so on load a 100vh box runs off the bottom of the screen and the
+     photograph is cropped by chrome. svh is the visible height, and
+     unlike dvh it does not move while you scroll. vh first as the
+     fallback for anything that has not heard of svh. */
+  max-height:calc(100vh - clamp(32px,10vh,128px));
+  max-height:calc(100svh - clamp(32px,10svh,128px));
   width:auto; height:auto;
   background:var(--color-paper);
 }

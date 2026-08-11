@@ -98,7 +98,7 @@ match the shape of the one you are replacing.
 | TwinRims | `twinrims/` |
 | BauVision Sanierung | `bauvision-sanierung/` |
 | VAS Office | `vas-office/` |
-| INKfection Tatto | `inkfection-tatto/` |
+| INKfection Tattoo | `inkfection-tattoo/` |
 
 Folder names are derived from the client name in code (lowercased, spaces to
 hyphens). **Rename a client and you must rename its folder to match** — there

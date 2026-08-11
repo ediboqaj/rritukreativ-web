@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rritu Kreativ Studio | Brand &amp; Digital Design</title>
 <meta name="description" content="Rritu Kreativ Studio is a brand and digital design studio.">
+<!-- Tab icon. SVG first because it is one shape at any size and stays
+     crisp on a 2x screen; the PNG is the fallback for anything that
+     will not take an SVG icon. Both are built from the same traced RR
+     path the footer uses, so the mark has one definition on the site. -->
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/img/favicon-180.png">
 <script>try{if(sessionStorage.getItem('k-wipe')==='1')document.documentElement.classList.add('wipe-in')}catch(e){}</script>
 <style>
 /* ============================================================
@@ -368,6 +375,9 @@ body.menu-open{ overflow:hidden; }
    in step because this page carries its own stylesheet. */
 .mobile-menu{
   position:fixed; inset:0; z-index:990;
+  /* short landscape phone: three links at 10.4vw plus the social row
+     do not fit, and with nothing scrollable the last is unreachable */
+  overflow-y:auto; -webkit-overflow-scrolling:touch;
   display:flex; flex-direction:column;
   align-items:center; text-align:center;
   padding:15vh var(--margin) 20px;
@@ -483,9 +493,13 @@ main{ position:relative; z-index:10; }
    the pin keeps the scene on screen while that happens.
    ============================================================ */
 .stage{ position:relative; height:520vh; }
+/* svh, not vh: iOS counts 100vh as the height with the URL bar gone,
+   so on load the pinned scene is taller than the screen and its
+   bottom is under the chrome. svh is the visible height and, unlike
+   dvh, does not move while you scroll. */
 .stage__pin{
   position:sticky; top:0;
-  height:100vh; height:100svh;
+  height:100vh; height:100svh; height:100svh;
   overflow:hidden;
 }
 .scene{
@@ -902,7 +916,14 @@ body.intro-open .cursor{ background:var(--color-bg); }
   .intro__stack{ width:min(72vw,320px); }
   .intro__count{ font-size:12px; left:calc(100% + 8px); }
 }
-@media (max-width:767px){ .intro__stack{ width:min(59vw,240px); } }
+@media (max-width:768px){
+  /* Was 767 while every other breakpoint on the site is 768. Nothing
+     broke at that one pixel, but a stray number is a trap for the
+     next person reading it. */
+  .intro__stack{ width:min(59vw,240px); }
+  /* line 9 does not exist in the four column grid this drops to */
+  .nav__menu-btn{ grid-column:-2 / -1; }
+}
 @media (prefers-reduced-motion:reduce){ .intro{ display:none; } }
 
 /* --- full-bleed wipe, K95's exact 1.04s curve ------------------------
@@ -1075,7 +1096,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
     { title:'TwinRims',             cat:'Web Design' },
     { title:'BauVision Sanierung',  cat:'Web Design' },
     { title:'VAS Office',           cat:'Web Design' },
-    { title:'INKfection Tatto',     cat:'Branding, Video, Content Creation, Social Media' }
+    { title:'INKfection Tattoo',     cat:'Branding, Video, Content Creation, Social Media' }
   ];
 
   /* ---- what the mark reflects -------------------------------------
@@ -2395,7 +2416,16 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
        in both directions, because the page itself loops. Nothing here
        clamps, so the flight never reaches an end. */
     function flow(){
-      var span = stage.offsetHeight - window.innerHeight;
+      /* VH, not window.innerHeight. .stage is sized in vh, and on a phone
+         vh is the LARGE viewport: it does not move when the URL bar
+         does. innerHeight does. Reading the live value meant the two
+         disagreed by the height of the browser chrome, so the moment the
+         bar slid away the span changed and the same scroll position
+         mapped to a different angle. climbAngle is flow() x TAU x 2, so
+         on a 402x874 phone with an 86px bar that is a 2.3% shift in
+         progress landing as a 17 degree jerk in the rotation, out of
+         nowhere, mid scroll. VH is fixed by measure(). */
+      var span = stage.offsetHeight - VH;
       if (span <= 0) return 0;
       return virtualScroll() / span;
     }
@@ -2811,8 +2841,19 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
 
        160ms after the last event instead. works.html has debounced this
        at 200ms all along; this page never did. */
-    var rsz = 0;
+    var rsz = 0, lastW = window.innerWidth, lastH = window.innerHeight;
     window.addEventListener('resize', function(){
+      var w = window.innerWidth, h = window.innerHeight;
+      /* A phone fires resize every time its URL bar slides in or out, and
+         the height moves 60 to 120px with it. Acting on that re-measures
+         the scene, rebuilds the wall and the mark, and relays every card
+         in the middle of a scroll, for a change the reader never asked
+         for. Width is what actually selects the layout, and turning the
+         phone always changes the width, so on a touch screen a
+         height-only change is left alone. The 200px allowance is a
+         backstop for split screen; no browser chrome is that tall. */
+      if (COARSE && w === lastW && Math.abs(h - lastH) < 200) return;
+      lastW = w; lastH = h;
       window.clearTimeout(rsz);
       rsz = window.setTimeout(function(){
         var was = COUNT;
