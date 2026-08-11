@@ -9,11 +9,33 @@
      crisp on a 2x screen; the PNG is the fallback for anything that
      will not take an SVG icon. Both are built from the same traced RR
      path the footer uses, so the mark has one definition on the site. -->
-<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
-<link rel="apple-touch-icon" sizes="180x180" href="assets/img/favicon-180.png">
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/img/favicon-180.png">
+
+<!-- Link previews. Paths are relative: several scrapers want an
+     ABSOLUTE url and will show nothing without one, so these want the
+     domain prefixed once it is known. Same for og:url and canonical,
+     which are left out entirely rather than guessed. -->
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Rritu Kreativ Studio">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Selected work | Rritu Kreativ Studio">
+<meta property="og:description" content="A project by Rritu Kreativ Studio.">
+<meta property="og:image" content="assets/img/og/share-project.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rritu Kreativ Studio">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Selected work | Rritu Kreativ Studio">
+<meta name="twitter:description" content="A project by Rritu Kreativ Studio.">
+<meta name="twitter:image" content="assets/img/og/share-project.jpg">
+<!-- One card for every project, not one each: a link scraper does not
+     run JavaScript, so it never learns which ?p= was asked for. Per
+     project previews would need a real page per project rather than a
+     query string, which is the same change as pre-rendering. -->
 <script>try{if(sessionStorage.getItem('k-wipe')==='1')document.documentElement.classList.add('wipe-in')}catch(e){}</script>
-<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=1b27bbd0">
 </head>
 <body data-page="project">
 
@@ -23,11 +45,11 @@
 <div class="gradient gradient--top"></div>
 
 <header class="nav grid" id="nav">
-  <a class="nav__logo" href="index.html"><b>Rritu</b>&nbsp;Kreativ</a>
+  <a class="nav__logo" href="../"><b>Rritu</b>&nbsp;Kreativ</a>
   <ul class="nav__links">
-    <li><a class="nav__link" href="works.html"><span data-roll>All works</span><span class="nav__link-dot"></span></a></li>
-    <li><a class="nav__link" href="studio.html"><span data-roll>Studio</span><span class="nav__link-dot"></span></a></li>
-    <li><a class="nav__link" href="contacts.html"><span data-roll>Contact</span><span class="nav__link-dot"></span></a></li>
+    <li><a class="nav__link" href="../works/"><span data-roll>All works</span><span class="nav__link-dot"></span></a></li>
+    <li><a class="nav__link" href="../studio/"><span data-roll>Studio</span><span class="nav__link-dot"></span></a></li>
+    <li><a class="nav__link" href="../contacts/"><span data-roll>Contact</span><span class="nav__link-dot"></span></a></li>
   </ul>
   <button class="nav__menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="mobileMenu">Menu</button>
 </header>
@@ -37,7 +59,7 @@
 
 <main class="page">
 
-  <!-- The eyebrow used to read "[—]" — the year, which is not known for
+  <!-- The eyebrow used to read "[, ]", the year, which is not known for
        any of these, rendered as a dash in brackets. It was the first
        thing on the page and it looked like a bug. The services go there
        instead: real, short, and true of every project. -->
@@ -54,7 +76,7 @@
   </figure>
 
   <!-- Was three equal columns of small grey text straight after the
-       hero — a dead band exactly where the page should be making its
+       hero, a dead band exactly where the page should be making its
        case. The intro is the best writing on the page, so it is now a
        lede at lede size, and the supporting detail sits under a rule
        beneath it rather than competing with it. -->
@@ -80,6 +102,6 @@
 
 <div id="siteFooter"></div>
 <div class="cursor" id="cursor"><span class="cursor__label" id="cursorLabel"></span></div>
-<script src="assets/js/site.js"></script>
+<script src="../assets/js/site.js?v=70e76613"></script>
 </body>
 </html>

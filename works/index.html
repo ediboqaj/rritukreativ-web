@@ -9,11 +9,29 @@
      crisp on a 2x screen; the PNG is the fallback for anything that
      will not take an SVG icon. Both are built from the same traced RR
      path the footer uses, so the mark has one definition on the site. -->
-<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
-<link rel="apple-touch-icon" sizes="180x180" href="assets/img/favicon-180.png">
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/img/favicon-180.png">
+
+<!-- Link previews. Paths are relative: several scrapers want an
+     ABSOLUTE url and will show nothing without one, so these want the
+     domain prefixed once it is known. Same for og:url and canonical,
+     which are left out entirely rather than guessed. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rritu Kreativ Studio">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="All works | Rritu Kreativ Studio">
+<meta property="og:description" content="Eleven clients across branding, web design, video, content creation and social media.">
+<meta property="og:image" content="assets/img/og/share-works.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rritu Kreativ Studio">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="All works | Rritu Kreativ Studio">
+<meta name="twitter:description" content="Eleven clients across branding, web design, video, content creation and social media.">
+<meta name="twitter:image" content="assets/img/og/share-works.jpg">
 <script>try{if(sessionStorage.getItem('k-wipe')==='1')document.documentElement.classList.add('wipe-in')}catch(e){}</script>
-<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/site.css?v=1b27bbd0">
 </head>
 <body data-page="works">
 
@@ -23,7 +41,7 @@
 <div class="gradient gradient--top"></div>
 
 <header class="nav nav--works" id="nav">
-  <a class="nav__logo" href="index.html"><b>Rritu</b>&nbsp;Kreativ</a>
+  <a class="nav__logo" href="../"><b>Rritu</b>&nbsp;Kreativ</a>
 
   <!-- centred in the bar, the way K95 carries it on this page only -->
   <div class="view-switch" id="viewSwitch" role="group" aria-label="Layout">
@@ -34,9 +52,9 @@
 
   <div class="nav__right">
     <ul class="nav__links">
-      <li><a class="nav__link is-current" href="works.html"><span data-roll>All works</span><span class="nav__link-dot"></span></a></li>
-      <li><a class="nav__link" href="studio.html"><span data-roll>Studio</span><span class="nav__link-dot"></span></a></li>
-      <li><a class="nav__link" href="contacts.html"><span data-roll>Contact</span><span class="nav__link-dot"></span></a></li>
+      <li><a class="nav__link is-current" href="../works/"><span data-roll>All works</span><span class="nav__link-dot"></span></a></li>
+      <li><a class="nav__link" href="../studio/"><span data-roll>Studio</span><span class="nav__link-dot"></span></a></li>
+      <li><a class="nav__link" href="../contacts/"><span data-roll>Contact</span><span class="nav__link-dot"></span></a></li>
     </ul>
     <button class="nav__menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="mobileMenu">Menu</button>
   </div>
@@ -46,7 +64,7 @@
 <nav class="mobile-menu" id="mobileMenu" aria-hidden="true"></nav>
 
 <!-- No hero and no footer: the page loops, so anything that exists once
-     would either repeat or never come back. K95's works page is the same —
+     would either repeat or never come back. K95's works page is the same,
      its document is exactly one viewport tall and never scrolls natively. -->
 <main class="page page--loop">
   <h1 class="sr-only">All works</h1>
@@ -57,6 +75,6 @@
   <div class="works-filter" id="filters" aria-label="Filter projects by category"></div>
 </main>
 <div class="cursor" id="cursor"><span class="cursor__label" id="cursorLabel"></span></div>
-<script src="assets/js/site.js"></script>
+<script src="../assets/js/site.js?v=70e76613"></script>
 </body>
 </html>

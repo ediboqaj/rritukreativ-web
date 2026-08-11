@@ -1,7 +1,7 @@
 /* ============================================================
-   RRITU KREATIV STUDIO — shared behaviour for the sub-pages.
+   RRITU KREATIV STUDIO: shared behaviour for the sub-pages.
    Data first, then page builders, then the motion kernel
-   (reveals, roll, cursor, smooth wheel, nav, menu, wipe) —
+   (reveals, roll, cursor, smooth wheel, nav, menu, wipe),
    builders run before the kernel so generated markup gets the
    same treatment as static markup.
    ============================================================ */
@@ -41,19 +41,18 @@ function wrapLoop(sm){
 /* ==========================================================
    CONTENT
    Every entry mirrors index.html's PROJECTS array in the same
-   order — the homepage links to project.html?p=N by that
+   order, the homepage links to project.html?p=N by that
    index, so the order is load-bearing. Add a client here and
    it must go there too, in the same position.
 
    The NAMES are real. So are the services. One field is not:
 
-   cat  — the services actually delivered. These drive the works
+   cat, the services actually delivered. These drive the works
           filter and its live counts, so the spelling has to match
           exactly across entries; a stray "Brand" would open a
-          second pill next to "Branding". Kept in one fixed order
-          — Branding, Web Design, Video, Content Creation, Social
-          Media — so no card contradicts the page it opens.
-   year — genuinely unknown, so it renders as a dash on the
+          second pill next to "Branding". Kept in one fixed order, Branding, Web Design, Video, Content Creation, Social
+          Media, so no card contradicts the page it opens.
+   year, genuinely unknown, so it renders as a dash on the
           project page rather than a plausible wrong number.
 
    DESCRIPTIONS go here too, and both are optional:
@@ -63,16 +62,16 @@ function wrapLoop(sm){
               down the page, each one followed by photos
 
    Leave either off, or empty, and the generic placeholder copy
-   is used instead — so they can be filled in one client at a
+   is used instead, so they can be filled in one client at a
    time without the page ever looking half-built.
 
-   THE COPY BELOW IS WRITTEN FROM TWO SOURCES ONLY — the
+   THE COPY BELOW IS WRITTEN FROM TWO SOURCES ONLY: the
    photographs in assets/img/work/, and the live sites, all six
    of them our builds. Listed here so a future edit can check a
    claim instead of guessing at one:
 
      hotelcentrumprizren.com    the hotel, its restaurant, and
-                                Utopia on the roof — three of our
+                                Utopia on the roof, three of our
                                 projects are one building
      utopia-rooftop.com         the roof, on its own domain
      inkfectiontatto.com        Shadervan, Prizren
@@ -87,13 +86,13 @@ function wrapLoop(sm){
    the one rule is that a sentence has to stay true to the photos
    sitting under it, since a visitor sees both at once.
 
-   Three sections per project is not arbitrary — the layout
+   Three sections per project is not arbitrary, the layout
    variants cycle full / two / offset, which consumes exactly
-   1 + 2 + 1 = 4 photos, matching 01–04 in every folder. Add a
+   1 + 2 + 1 = 4 photos, matching 01, 04 in every folder. Add a
    fourth section and the page starts asking for 05.
 
    `t` is written into innerHTML, so no raw & or angle brackets
-   in the body copy — spell "and". `intro` goes in via
+   in the body copy, spell "and". `intro` goes in via
    textContent and takes anything.
    ========================================================== */
 var PROJECTS = [
@@ -307,7 +306,7 @@ var PROJECTS = [
 ];
 
 /* What each service breaks down into on a project page. Keys must match
-   PROJECTS[].cat exactly — an unlisted service silently contributes no
+   PROJECTS[].cat exactly, an unlisted service silently contributes no
    roles rather than erroring, so a typo here shows up as a short list,
    not a crash.
 
@@ -326,22 +325,56 @@ var ROLES = {
 /* same seeds as the homepage cards, so a project keeps its image
    from the tunnel to the works grid to its own page */
 /* ---- photos -------------------------------------------------------
-   Real files live in assets/img/work/<slug>/ — see the README there.
+   Real files live in assets/img/work/<slug>/, see the README there.
    Everything falls back to picsum while a folder is still empty, so a
    half-filled folder still looks finished and photos can be added one
    at a time. Folder name is derived from the client name (duplicated
    in index.html); rename a client and the folder has to follow. */
+/* Where the site root is, worked out from this file's own script tag.
+   404.html sits at the root and every other page one level down, so a
+   fixed prefix would be wrong for one of them; and a leading slash would
+   break the day the site is served from a subdirectory. */
+var SITE_ROOT = (function(){
+  var el = document.currentScript;
+  if (!el){
+    var all = document.getElementsByTagName('script');
+    el = all[all.length - 1];
+  }
+  var src = (el && el.getAttribute('src')) || '';
+  return src.replace(/assets\/js\/site\.js.*$/, '');
+})();
+
 function slug(s){
   return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 function work(i, file){
   var p = PROJECTS[i % PROJECTS.length];
-  return 'assets/img/work/' + slug(p.title) + '/' + file;
+  /* SITE_ROOT, because this is called from /works/ and /project/ as
+     well as from the root: a bare 'assets/...' resolved to
+     /works/assets/... and every photograph 404'd. */
+  return SITE_ROOT + 'assets/img/work/' + slug(p.title) + '/' + file;
 }
-function thumb(i){ return work(i, 'thumb.jpg'); }
+/* .webp throughout. Same pictures, 33% fewer bytes: a project page was
+   1.9MB of photographs and the works grid 4.3MB, which on a phone is
+   the difference between the work arriving and the reader leaving. The
+   .jpg files are still on disk but nothing references them. */
+function thumb(i){ return work(i, 'thumb.webp'); }
+/* One place that builds a project link, so the URL shape is changed here
+   and nowhere else. */
+function projectHref(i){ return SITE_ROOT + 'project/?p=' + slug(PROJECTS[i].title); }
+/* Slug first, then a bare number for links shared before the change. */
+function indexOfProject(raw){
+  raw = String(raw || '').toLowerCase();
+  for (var i = 0; i < PROJECTS.length; i++){
+    if (slug(PROJECTS[i].title) === raw) return i;
+  }
+  var n = parseInt(raw, 10);
+  if (!isNaN(n)) return ((n % PROJECTS.length) + PROJECTS.length) % PROJECTS.length;
+  return 0;
+}
 function photo(seed, w, h){ return 'https://picsum.photos/seed/' + seed + '/' + w + '/' + h; }
 
-/* Attach the fallback to an <img> — once only, so a URL that is also
+/* Attach the fallback to an <img>, once only, so a URL that is also
    unreachable cannot put the browser in a retry loop. */
 function onMissing(img, url){
   if (!img) return;
@@ -372,7 +405,7 @@ document.addEventListener('error', function(e){
    and the two swapping letter by letter with a beat between each.
 
    The spacer holds the longer word invisibly so the pill is sized
-   for CLOSE from the start — without it the button changes width
+   for CLOSE from the start, without it the button changes width
    the moment it is pressed, which is the one time you are looking
    straight at it.
    ========================================================== */
@@ -398,7 +431,7 @@ function buildMenuBtn(btn){
 }
 
 /* ==========================================================
-   MOBILE MENU — built here rather than written into markup.
+   MOBILE MENU: built here rather than written into markup.
 
    It used to be hand-written in all five pages, which is how
    index.html ended up with three links and the other four with
@@ -406,22 +439,22 @@ function buildMenuBtn(btn){
 
    No "Home": K95 do not carry one either, because the logo in
    the bar IS the way home and the bar sits at z-index 1000,
-   above the overlay at 990 — it stays visible and clickable
-   with the menu open. Add { href:'index.html', label:'Home' }
+   above the overlay at 990, it stays visible and clickable
+   with the menu open. Add { href:'', label:'Home' }
    to the head of MENU_LINKS if that is not wanted.
    ========================================================== */
 var MENU_LINKS = [
-  { href:'works.html',    label:'All works' },
-  { href:'studio.html',   label:'Studio' },
-  { href:'contacts.html', label:'Contact' }
+  { href:'works/',    label:'All works' },
+  { href:'studio/',   label:'Studio' },
+  { href:'contacts/', label:'Contact' }
 ];
 /* Same three as the footer, and the same placeholder hrefs. Both want
    the real accounts; neither should get invented ones. */
-/* The real accounts. Behance is gone — there isn't one; TikTok took its
+/* The real accounts. Behance is gone, there isn't one; TikTok took its
    place. This is the only list of them in site.js: the mobile menu and
    the footer both read it, so a handle that changes changes once.
    (index.html carries its own copy for its self-contained menu, and
-   contacts.html states them in markup so they survive with JS off —
+   contacts.html states them in markup so they survive with JS off,
    both are commented to point back here.) */
 var MENU_SOCIAL = [
   { href:'https://www.instagram.com/rritukreativstudio/',        label:'Instagram' },
@@ -447,17 +480,31 @@ function buildMobileMenu(menu){
   if (!menu || menu.dataset.built) return;
   menu.dataset.built = '1';
   /* Last path segment, so it works from a sub-folder and from a bare
-     directory URL (which serves index.html and matches nothing here —
+     directory URL (which serves index.html and matches nothing here,
      correct, since Home is not in the list). */
-  var here = (location.pathname.split('/').pop() || 'index.html');
+  /* Directory URLs now, so the last path segment is empty: /works/
+     ends in a slash and .pop() returns "". Take the last non-empty
+     segment instead, and step over an explicit index.html if someone
+     reaches one, so /works/ and /works/index.html both read as works.
+     The home page has no entry in the list, which is deliberate: the
+     logo in the bar is the way back. */
+  var parts = location.pathname.replace(/\/+$/, '').split('/').filter(Boolean);
+  var last = parts.length ? parts[parts.length - 1] : '';
+  if (/^index(\.html)?$/i.test(last)){ parts.pop(); last = parts.length ? parts[parts.length - 1] : ''; }
+  last = last.replace(/\.html$/i, '');
+  var here = last ? last + '/' : '';
   var html = '<ul class="mobile-menu__links">';
   MENU_LINKS.forEach(function(l, row){
     /* Each line restarts the stagger three steps further along, so the
        lines follow one another without the last letter of the last
        line waiting a full second. Continuous numbering across all
        three would put it at 22 x 40ms. */
+    /* l.href stays bare ("studio/") because that is what `here` is
+       compared against; SITE_ROOT is added only when it is emitted.
+       Without it the link read "studio/" from inside /studio/, which
+       resolves to /studio/studio/. */
     html += '<li><a class="mobile-menu__link' + (l.href === here ? ' is-current' : '')
-          + '" href="' + l.href + '">' + menuChars(l.label, row * 3) + '</a></li>';
+          + '" href="' + SITE_ROOT + l.href + '">' + menuChars(l.label, row * 3) + '</a></li>';
   });
   html += '</ul><ul class="mobile-menu__social">';
   MENU_SOCIAL.forEach(function(s){
@@ -475,7 +522,7 @@ function buildMobileMenu(menu){
 function tickerSet(){
   var html = '';
   for (var i = 0; i < PROJECTS.length; i++){
-    html += '<a class="ticker__item" href="project.html?p=' + i + '">' + PROJECTS[i].title + '</a>'
+    html += '<a class="ticker__item" href="' + projectHref(i) + '">' + PROJECTS[i].title + '</a>'
           + '<span class="ticker__sep" aria-hidden="true"></span>';
   }
   return '<div class="ticker__set">' + html + '</div>';
@@ -531,7 +578,7 @@ function socialLinks(){
 }
 
 /* ==========================================================
-   FOOTER — one definition, injected on every page.
+   FOOTER: one definition, injected on every page.
    The mark is the same traced RR path the homepage extrudes.
    ========================================================== */
 var MARK_D = 'M521.8,2.3 919.7,1.1 926.6,5.7 933.5,5.7 940.4,10.3 945.0,10.3 963.3,21.8 975.9,34.4 975.9,36.7 989.7,52.8 992.0,61.9 996.6,66.5 996.6,73.4 1001.1,80.3 1001.1,107.8 997.7,111.2 995.4,108.9 762.6,110.1 762.6,114.7 776.4,126.1 776.4,128.4 847.5,201.8 847.5,204.1 881.9,238.5 881.9,240.8 891.1,247.7 891.1,250.0 907.1,266.1 907.1,268.3 918.6,277.5 918.6,279.8 950.7,311.9 950.7,314.2 959.9,321.1 959.9,323.4 975.9,339.4 975.9,341.7 979.4,342.9 1001.1,367.0 1001.1,516.1 997.7,517.2 996.6,513.8 975.9,493.1 975.9,490.8 962.2,479.4 962.2,477.1 936.9,451.8 936.9,449.5 927.8,442.7 927.8,440.4 907.1,419.7 907.1,417.4 903.7,416.3 897.9,410.6 897.9,408.3 861.2,371.6 861.2,369.3 849.8,360.1 849.8,357.8 763.8,267.2 753.4,279.8 753.4,282.1 733.9,301.6 731.7,301.6 717.9,313.1 699.5,322.2 695.0,322.2 688.1,326.8 678.9,326.8 676.6,329.1 667.4,329.1 665.1,331.4 651.4,331.4 649.1,329.1 646.8,331.4 639.9,331.4 637.6,329.1 630.7,329.1 628.4,326.8 617.0,326.8 610.1,322.2 605.5,322.2 591.7,315.4 587.2,310.8 580.3,308.5 556.2,286.7 551.6,277.5 537.8,261.5 535.6,252.3 531.0,245.4 531.0,240.8 526.4,233.9 524.1,220.2 521.8,217.9 521.8,162.8 526.4,153.7 526.4,146.8 535.6,128.4 535.6,123.9 542.4,114.7 541.3,108.9 527.5,108.9 525.2,111.2 521.8,107.8 521.8,4.6Z M83.7,2.3 481.7,1.1 482.8,107.8 463.3,108.9 462.2,114.7 466.7,119.3 466.7,123.9 473.6,135.3 473.6,142.2 478.2,146.8 478.2,153.7 480.5,156.0 480.5,162.8 482.8,165.1 482.8,215.6 480.5,217.9 478.2,233.9 473.6,238.5 473.6,245.4 462.2,268.3 448.4,284.4 448.4,286.7 445.0,287.8 443.8,291.3 433.5,301.6 399.1,322.2 392.2,322.2 387.6,326.8 376.1,326.8 373.9,329.1 367.0,329.1 364.7,331.4 357.8,331.4 355.5,329.1 350.9,331.4 339.4,331.4 337.2,329.1 328.0,329.1 325.7,326.8 318.8,326.8 316.5,324.5 305.0,322.2 286.7,313.1 272.9,301.6 270.6,301.6 251.1,282.1 243.1,269.5 238.5,269.5 186.9,323.4 186.9,325.7 173.2,337.2 173.2,339.4 118.1,396.8 118.1,399.1 102.1,412.8 102.1,415.1 37.8,481.7 37.8,483.9 34.4,485.1 31.0,490.8 4.6,517.2 2.3,517.2 1.1,369.3 42.4,325.7 42.4,323.4 47.0,321.1 47.0,318.8 81.4,284.4 81.4,282.1 87.2,278.7 88.3,275.2 118.1,245.4 118.1,243.1 123.9,237.4 126.1,237.4 128.4,232.8 131.9,231.7 131.9,229.4 186.9,172.0 186.9,169.7 196.1,162.8 196.1,160.6 225.9,130.7 225.9,128.4 238.5,115.8 242.0,114.7 240.8,108.9 9.2,108.9 6.9,111.2 2.3,108.9 1.1,103.2 3.4,100.9 3.4,78.0 8.0,73.4 12.6,57.3 24.1,39.0 43.6,19.5 50.5,17.2 59.6,10.3 64.2,10.3 71.1,5.7 78.0,5.7 82.6,3.4Z M647.9,133.0 656.0,131.9 658.3,134.2 667.4,134.2 674.3,138.8 678.9,138.8 685.8,145.6 688.1,145.6 698.4,158.3 705.3,172.0 705.3,208.7 696.1,227.1 678.9,242.0 674.3,242.0 667.4,246.6 660.6,246.6 658.3,248.9 644.5,248.9 642.2,246.6 630.7,244.3 626.1,239.7 619.3,237.4 611.2,229.4 611.2,227.1 602.1,215.6 602.1,211.0 597.5,201.8 597.5,195.0 599.8,192.7 599.8,185.8 597.5,181.2 599.8,178.9 602.1,165.1 617.0,145.6 637.6,134.2 646.8,134.2Z M347.5,133.0 355.5,131.9 357.8,134.2 369.3,134.2 373.9,138.8 378.4,138.8 388.8,146.8 388.8,149.1 397.9,158.3 397.9,162.8 402.5,167.4 402.5,172.0 404.8,174.3 404.8,206.4 397.9,222.5 388.8,231.7 388.8,233.9 378.4,242.0 373.9,242.0 367.0,246.6 360.1,246.6 357.8,248.9 346.3,248.9 344.0,246.6 337.2,246.6 334.9,244.3 325.7,242.0 318.8,235.1 316.5,235.1 303.9,220.2 303.9,215.6 299.3,206.4 299.3,195.0 297.0,192.7 301.6,165.1 310.8,153.7 310.8,151.4 325.7,138.8 330.3,138.8 337.2,134.2 346.3,134.2Z';
@@ -552,10 +599,10 @@ function buildFooter(){
     + '</div>'
     + '<div class="footer__cols grid">'
     +   '<div class="fcol" data-reveal="up"><p class="label">Menu</p><ul>'
-    +     '<li><a href="index.html"><span data-roll>Home</span></a></li>'
-    +     '<li><a href="works.html"><span data-roll>All works</span></a></li>'
-    +     '<li><a href="studio.html"><span data-roll>Studio</span></a></li>'
-    +     '<li><a href="contacts.html"><span data-roll>Contact</span></a></li>'
+    +     '<li><a href="' + SITE_ROOT + '"><span data-roll>Home</span></a></li>'
+    +     '<li><a href="' + SITE_ROOT + 'works/"><span data-roll>All works</span></a></li>'
+    +     '<li><a href="' + SITE_ROOT + 'studio/"><span data-roll>Studio</span></a></li>'
+    +     '<li><a href="' + SITE_ROOT + 'contacts/"><span data-roll>Contact</span></a></li>'
     +   '</ul></div>'
     +   '<div class="fcol" data-reveal="up"><p class="label">Studio</p>'
     +     '<p>Rruga Shembull 12<br>1001 Tiranë, AL<br>+355 69 000 0000</p></div>'
@@ -578,7 +625,7 @@ function buildFooter(){
 }
 
 /* ==========================================================
-   WORKS PAGE — grid + category filters with live counts
+   WORKS PAGE: grid + category filters with live counts
    ========================================================== */
 function initWorks(){
   var grid = document.getElementById('worksGrid');
@@ -607,7 +654,7 @@ function initWorks(){
      above and below the one being read; wrapLoop() keeps the viewer in
      the middle one. The image URLs repeat, so the extra copies cost
      layout but not bandwidth. */
-  /* Grown on demand — see needCopies(). Three is enough whenever one
+  /* Grown on demand, see needCopies(). Three is enough whenever one
      copy already stands taller than the window; short copies need more,
      and asking for them is cheaper than always carrying nine. */
   var REPEATS = 0;
@@ -616,7 +663,7 @@ function initWorks(){
   var afterRebuild = null;
 
   /* Columns, matching the breakpoints in site.css. The grid is padded to
-     a whole number of ROWS, so a copy never ends on a half-empty line —
+     a whole number of ROWS, so a copy never ends on a half-empty line,
      the seam between copies would show as a hole otherwise, and the
      measured period would come out a fraction of a row short. */
   function colsNow(){
@@ -625,7 +672,7 @@ function initWorks(){
   }
   /* The order a copy lays down: every project once, then as many more as
      it takes to finish the row. The fillers are taken from the MIDDLE of
-     the list, never the ends — pad with the first project and the last
+     the list, never the ends, pad with the first project and the last
      card of a copy would sit directly above the first card of the next,
      the same picture twice across the seam. */
   function copyOrder(){
@@ -649,7 +696,7 @@ function initWorks(){
       /* first card of a copy back to column 1, so a copy always starts a
          fresh row even if the padding above is ever wrong */
       a.className = 'work-card' + (slot === 0 ? ' is-copy-start' : '');
-      a.href = 'project.html?p=' + i;
+      a.href = projectHref(i);
       a.dataset.i = i;
       /* the name plate says "open" better than a cursor bubble, and the
          two of them together is just clutter */
@@ -676,7 +723,7 @@ function initWorks(){
       li.dataset.copy = copy;
       if (copy > 0) li.setAttribute('aria-hidden', 'true');
       li.innerHTML =
-        '<a class="work-row__link" href="project.html?p=' + i + '" data-i="' + i + '">'
+        '<a class="work-row__link" href="' + projectHref(i) + '" data-i="' + i + '">'
         + '<span class="work-row__title">' + chars(p.title) + '</span>'
         + '<span class="sr-only">' + p.cat.join(', ') + '</span>'
         + '</a>';
@@ -692,13 +739,13 @@ function initWorks(){
     if (n <= REPEATS) return false;
     for (var c = REPEATS; c < n; c++) buildCopy(c);
     REPEATS = n;
-    /* fresh copies arrive unfiltered — put the active category back on
+    /* fresh copies arrive unfiltered, put the active category back on
        them before anyone measures a period that counts cards which
        ought to be hidden */
     if (afterRebuild) afterRebuild();
     return true;
   }
-  /* Rebuild from scratch — the padding depends on the column count, so
+  /* Rebuild from scratch, the padding depends on the column count, so
      crossing a breakpoint changes what a copy is. */
   function rebuildCopies(){
     grid.innerHTML = '';
@@ -711,7 +758,7 @@ function initWorks(){
 
   /* ---- loop measurement ------------------------------------------
      One copy's height, taken between the first still-visible item of
-     copy 0 and of copy 1 — filtering hides the same items in every
+     copy 0 and of copy 1, filtering hides the same items in every
      copy, so that gap is exactly one period whatever is on screen. */
   function measureLoop(){
     var onList = list && list.classList.contains('is-on');
@@ -734,8 +781,8 @@ function initWorks(){
        different thing: with eleven projects one copy of the list is
        about 716px against a 900px window, so the reader was wrapped
        back before they had moved a full screen and the page simply
-       would not go down. Twenty projects hid it — a copy was nearly
-       twice as tall — so the bug arrived with the real client list,
+       would not go down. Twenty projects hid it, a copy was nearly
+       twice as tall, so the bug arrived with the real client list,
        not with any change to the scrolling.
 
        When one copy is too short, loop on a whole NUMBER of copies
@@ -746,7 +793,7 @@ function initWorks(){
 
     /* There must be a whole period above and below the one being read,
        or the document simply is not tall enough to reach the wrap point
-       and the reader hits the bottom instead — which is what "it does
+       and the reader hits the bottom instead, which is what "it does
        not go down" was. Lay down more copies rather than giving up on
        the loop: the pictures are already cached, so another copy is
        layout and nothing else. Measured once more afterwards, because
@@ -757,7 +804,7 @@ function initWorks(){
   }
   /* Only pull the position back when it has actually fallen outside the
      middle copy. Doing it unconditionally means every resize snaps the
-     viewer to the top — and on a phone the URL bar collapsing IS a
+     viewer to the top, and on a phone the URL bar collapsing IS a
      resize, so the page fought every attempt to scroll down. */
   function recentre(force){
     if (!loop.block) return;
@@ -783,7 +830,7 @@ function initWorks(){
     window.clearTimeout(rz);
     rz = window.setTimeout(function(){
       /* crossing a breakpoint changes how many cards fill a row, so the
-         padding — and therefore what one copy IS — has to be laid down
+         padding, and therefore what one copy IS: has to be laid down
          again before anything is measured */
       if (colsNow() !== lastCols) {
         lastCols = colsNow();
@@ -937,7 +984,7 @@ function initWorks(){
       grid.classList.toggle('is-off', name === 'list');
       list.classList.toggle('is-on', name === 'list');
       if (prev) prev.classList.remove('is-visible');
-      /* the pointer is on the switch, not on a row — without this the
+      /* the pointer is on the switch, not on a row, without this the
          hover lock stays stuck on and the preview never comes back */
       rowHover = false;
       /* the two views have different copy heights */
@@ -946,7 +993,7 @@ function initWorks(){
     vbtns.forEach(function(b){
       b.addEventListener('click', function(){ setView(b.dataset.view); });
     });
-    /* Measure now — the buttons are already laid out by the time this
+    /* Measure now, the buttons are already laid out by the time this
        runs. Not inside rAF alone: a page opened in a background tab
        never gets a frame, and the pill would sit at width 0 until the
        first click. The load pass re-measures once webfonts settle. */
@@ -1017,7 +1064,7 @@ function initWorks(){
   var activeFilter = 'All';
   /* Split in two on purpose. apply() ends by re-measuring the loop, and
      measuring can lay down more copies, and new copies need the filter
-     put back on them — which would call apply() again and never stop.
+     put back on them, which would call apply() again and never stop.
      applyFilter() is the DOM half with no measuring in it, and that is
      what the rebuild hook uses. */
   /* Filtering does not take anything away. K95 leave the whole body of
@@ -1064,25 +1111,32 @@ function initWorks(){
 }
 
 /* ==========================================================
-   PROJECT PAGE — one template, filled from ?p=N
+   PROJECT PAGE: one template, filled from ?p=N
    ========================================================== */
 function initProject(){
   var title = document.getElementById('projTitle');
   if (!title) return;
 
-  var q = parseInt(new URLSearchParams(location.search).get('p'), 10);
-  if (isNaN(q)) q = 0;
-  q = ((q % PROJECTS.length) + PROJECTS.length) % PROJECTS.length;
+  /* ?p= is a slug now: project.html?p=twinrims rather than ?p=7. The
+     number said nothing to anyone reading it, and worse, it was a
+     POSITION: adding a client at the front silently repointed every link
+     ever shared. A slug is tied to the client instead.
+
+     Old numeric links still resolve, so anything already sent out keeps
+     working; anything unrecognised falls back to the first project
+     rather than a blank page. */
+  var raw = new URLSearchParams(location.search).get('p') || '';
+  var q = indexOfProject(raw);
   var p = PROJECTS[q];
 
   document.title = p.title + ' | Rritu Kreativ Studio';
   title.textContent = p.title;
-  /* No year element any more — it was always "[—]". If real years turn
-     up, p.year is still carried on every entry and this is where it
-     would go back. */
+  /* No year element any more. It was always a bare placeholder, and
+     p.year is '' on every entry now. If real years turn up, the field is
+     still there and this is where it would go back. */
   $('#projCats').textContent = p.cat.join(' · ');
   onMissing($('#projHero'), photo('kern' + q + '-hero', 1800, 1100));
-  $('#projHero').src = work(q, 'hero.jpg');
+  $('#projHero').src = work(q, 'hero.webp');
   $('#projHero').alt = p.title;
 
   var roles = [], seen = {};
@@ -1096,7 +1150,7 @@ function initProject(){
     rolesUl.appendChild(li);
   });
 
-  /* "a, b and c" — joining on ' and ' was fine at one or two services
+  /* "a, b and c", joining on ' and ' was fine at one or two services
      and turned into "branding and content creation and social media"
      the moment a client had three */
   function listOf(a){
@@ -1129,13 +1183,13 @@ function initProject(){
   ];
   var body = document.getElementById('projBody');
   /* Case-study photos are numbered in the order they appear down the
-     page — 01, 02, 03, 04 — rather than by section, so the folder reads
+     page, 01, 02, 03, 04, rather than by section, so the folder reads
      as a sequence. The layout variant decides how many a section takes,
      hence a running counter rather than an index off `k`. */
   var shot = 0;
   function fig(w, h, wide){
     shot++;
-    var file = work(q, (shot < 10 ? '0' : '') + shot + '.jpg');
+    var file = work(q, (shot < 10 ? '0' : '') + shot + '.webp');
     var fb = photo('kern' + q + '-' + shot, w, h);
     return '<img src="' + file + '" data-fb="' + fb + '" alt="" loading="lazy">';
   }
@@ -1193,7 +1247,7 @@ function initProject(){
 
   /* ---- the same building --------------------------------------------
      Hotel Centrum, Restaurant Centrum and Utopia Rooftop are not three
-     hospitality clients who happen to look alike — they are one address
+     hospitality clients who happen to look alike, they are one address
      in Prizren. The hotel's own site lists the restaurant as its dining
      room and Utopia as the bar on its roof.
 
@@ -1201,7 +1255,7 @@ function initProject(){
      out loud they are the opposite: one building the studio has done
      the identity, the photography, the feed and two of the sites for.
      Nobody else's portfolio can show this, because nobody else's
-     portfolio has three clients at one address — which is exactly why
+     portfolio has three clients at one address, which is exactly why
      it is worth a band of its own rather than a line in the copy.
 
      Driven off PROJECTS[].group, so a second cluster costs one word. */
@@ -1213,7 +1267,7 @@ function initProject(){
       band.className = 'kin wrap';
       band.innerHTML = '<p class="label kin__kick" data-reveal="up">In the same building</p>'
         + '<ul class="kin__list">' + kin.map(function(pair){
-            return '<li><a class="kin__item" href="project.html?p=' + pair[1] + '" data-cursor="Open">'
+            return '<li><a class="kin__item" href="' + projectHref(pair[1]) + '" data-cursor="Open">'
               + '<img src="' + thumb(pair[1]) + '" alt="" loading="lazy" decoding="async">'
               + '<span class="kin__name">' + pair[0].title + '</span>'
               + '<span class="kin__cat label">' + pair[0].cat.join(' · ') + '</span>'
@@ -1226,7 +1280,7 @@ function initProject(){
 
   var n = (q + 1) % PROJECTS.length;
   var next = document.getElementById('nextLink');
-  next.href = 'project.html?p=' + n;
+  next.href = projectHref(n);
   document.getElementById('nextTitle').textContent = PROJECTS[n].title;
 
   initLightbox();
@@ -1234,7 +1288,7 @@ function initProject(){
 }
 
 /* ==========================================================
-   3D POEM ANIMATION — the component's behaviour
+   3D POEM ANIMATION: the component's behaviour
 
    All the React did was scale the fixed 1000x562 box to fit
    narrow viewports; that is the useEffect, reproduced here.
@@ -1246,19 +1300,18 @@ function initProject(){
    nowrap text runs out mid-animation and the faces go blank for
    the rest of the cycle. So the copy is measured and repeated
    until it is longer than the furthest offset. Change the words
-   freely — the repeat count follows.
+   freely, the repeat count follows.
 
    The component takes poemHTML as a prop, so passing the
    studio's own words is using it as designed, not altering it.
    ========================================================== */
 /* ==========================================================
-   STUDIO HERO — "RRITU KREATIV / IS ALL YOU NEED"
+   STUDIO HERO: "RRITU KREATIV / IS ALL YOU NEED"
 
    The Pong component, ported to this codebase. There is no
    React here, so the useEffect becomes initPongHero() and the
-   refs become plain closure variables; the simulation itself —
-   pixel type, one ball, four tracking paddles, strike-to-clear
-   — is the component's, unchanged in behaviour.
+   refs become plain closure variables; the simulation itself,
+   pixel type, one ball, four tracking paddles, strike-to-clear, is the component's, unchanged in behaviour.
 
    WHAT HAD TO CHANGE, and why:
 
@@ -1274,7 +1327,7 @@ function initProject(){
      phone. The backing store is scaled; the maths stays in CSS px.
    - Spaces are handled on BOTH lines. The original only splits
      its second line on spaces, because its first line is
-     "PROMPTING" — one word. "RRITU KREATIV" is two, and on the
+     "PROMPTING", one word. "RRITU KREATIV" is two, and on the
      original code path the space would have been dropped and the
      words run together.
    - The type is fitted to the frame's HEIGHT as well as its
@@ -1290,7 +1343,7 @@ function initProject(){
 var PONG_WORDS = ['RRITU KREATIV', 'IS ALL YOU NEED!'];
 var LETTER_SPACING = 1, WORD_SPACING = 3;
 
-/* The component's 5-row font, plus K and V — RRITU KREATIV needs
+/* The component's 5-row font, plus K and V: RRITU KREATIV needs
    both, and neither was in the original map, which only carried
    the letters of its own two lines. */
 var PIXEL_MAP = {
@@ -1309,7 +1362,7 @@ var PIXEL_MAP = {
   N:[[1,0,0,0,1],[1,1,0,0,1],[1,0,1,0,1],[1,0,0,1,1],[1,0,0,0,1]],
   D:[[1,1,1,0],[1,0,0,1],[1,0,0,1],[1,0,0,1],[1,1,1,0]],
   /* one column, to match the 1px stroke every other glyph is
-     drawn with — a 2px bar would read as a heavier weight than
+     drawn with, a 2px bar would read as a heavier weight than
      the letters beside it */
   '!':[[1],[1],[1],[0],[1]]
 };
@@ -1323,6 +1376,7 @@ function initPongHero(){
 
   var W = 0, H = 0, dpr = 1;
   var pixels = [], ball = null, paddles = [], raf = 0, visible = true;
+  var TRACK = 0.1;                    /* set in build(), see there */
 
   function letterWidth(ch, px){
     var m = PIXEL_MAP[ch];
@@ -1374,10 +1428,37 @@ function initPongHero(){
       if (n === 0) y += lineBig + gap;
     }
 
-    var speed = 6 * scale * k;
-    ball = { x:W * 0.9, y:H * 0.1, dx:-speed, dy:speed, radius:Math.max(2, pxBig / 2) };
+    /* Speed used to be 6 * scale * k, which is derived from the TYPE, not
+       from the box the ball has to cover. The type is fitted to 80% of
+       the width on every screen, so a phone got a cell a third the size
+       of a desktop's and a ball a third as fast, while still having a
+       whole hero to sweep. One full pass of the box worked out at 6578
+       frames on a phone against 3545 on a desktop, and 9210 on a tall
+       phone: the reader was seeing the first fifteen seconds of a rally
+       that needed two minutes.
+
+       Tie it to the SHORTER side of the box instead, so the time to cross
+       is about the same everywhere. Desktop lands at 10 px per frame,
+       near the 11 it had, so the pace nobody complained about is kept. */
+    var speed = Math.max(2, Math.min(W, H) / 52);
+    /* At that speed the step can exceed a cell, and a ball narrower than
+       its own step skips cells between frames and leaves the type moth
+       eaten. Never let it be thinner than the ground it covers. */
+    ball = { x:W * 0.9, y:H * 0.1, dx:-speed, dy:speed,
+             radius:Math.max(2, pxBig / 2, speed * 0.55) };
 
     var pw = pxBig, pl = 10 * pxBig;
+    /* How fast a paddle closes on the ball. It was a flat 0.1, which is a
+       lag of roughly speed/rate behind a moving target: about 57px on a
+       phone against a paddle only 22px from centre to end, so the paddle
+       was permanently further behind than its own length and the ball
+       sailed past into the bare wall four times out of five.
+
+       Tie it to speed and paddle length instead, so the lag is always a
+       comfortable fraction of the paddle whatever the screen. Capped at
+       .5 because a paddle that snaps exactly onto the ball stops reading
+       as something playing and starts reading as a rail. */
+    TRACK = Math.max(0.1, Math.min(0.5, 3 * speed * Math.SQRT2 / pl));
     paddles = [
       { x:0,          y:H/2 - pl/2, width:pw, height:pl, isVertical:true },
       { x:W - pw,     y:H/2 - pl/2, width:pw, height:pl, isVertical:true },
@@ -1403,7 +1484,7 @@ function initPongHero(){
      separating the ball, rather than negating whatever it had:
 
      1. PADDLES. The ball advances 0.75 of a paddle's width per frame, so
-        it is inside a paddle for two consecutive frames — and the
+        it is inside a paddle for two consecutive frames, and the
         paddles track the ball, so they stay on it. Two frames of
         `dx = -dx` cancel out, the ball never leaves, and it vibrates on
         the spot. This is the one you were seeing.
@@ -1419,6 +1500,31 @@ function initPongHero(){
      Reflections are now idempotent: hitting the left paddle always sets
      dx positive, never "the opposite of whatever it was". Running the
      test twice cannot undo it. */
+  /* Reflections preserve the SIZE of dx and dy exactly, so until now the
+     ball kept one slope for its whole life. It starts at 45 degrees, and
+     a 45 degree path in a rectangle is a closed billiard: it retraces the
+     same handful of diagonals for ever and simply never visits the rest
+     of the box. On a phone, where the field is small and the path closes
+     quickly, that left the middle of both lines untouched while the edges
+     were eaten away.
+
+     So each paddle now returns the ball at a slightly different angle.
+     Speed is unchanged, and the signs the bounce just chose are put back
+     afterwards so a nudge can never send it back into the paddle it came
+     off. The angle is also held about 20 degrees clear of both axes,
+     otherwise a shallow return runs flat along a wall and covers nothing. */
+  function steer(sx, sy){
+    var sp = Math.sqrt(ball.dx * ball.dx + ball.dy * ball.dy) || 1;
+    var a = Math.atan2(ball.dy, ball.dx) + (Math.random() - 0.5) * 0.7;
+    var cx = Math.cos(a), cy = Math.sin(a), MIN = 0.35;
+    if (Math.abs(cx) < MIN) cx = cx < 0 ? -MIN : MIN;
+    if (Math.abs(cy) < MIN) cy = cy < 0 ? -MIN : MIN;
+    var n = Math.sqrt(cx * cx + cy * cy);
+    var vx = Math.abs(sp * cx / n), vy = Math.abs(sp * cy / n);
+    ball.dx = sx ? vx * sx : (ball.dx < 0 ? -vx : vx);
+    ball.dy = sy ? vy * sy : (ball.dy < 0 ? -vy : vy);
+  }
+
   function update(){
     ball.x += ball.dx; ball.y += ball.dy;
 
@@ -1428,28 +1534,32 @@ function initPongHero(){
     if (ball.x - ball.radius < 0){ ball.x = ball.radius; ball.dx = Math.abs(ball.dx); }
     else if (ball.x + ball.radius > W){ ball.x = W - ball.radius; ball.dx = -Math.abs(ball.dx); }
 
+    /* which way the paddles sent it this frame, 0 if none touched it */
+    var sx = 0, sy = 0;
     for (var i = 0; i < paddles.length; i++){
       var p = paddles[i];
       if (p.isVertical){
         if (ball.x - ball.radius < p.x + p.width && ball.x + ball.radius > p.x &&
             ball.y > p.y && ball.y < p.y + p.height){
           /* lifted clear of the face it struck, and sent away from it */
-          if (p.x < W / 2){ ball.x = p.x + p.width + ball.radius; ball.dx = Math.abs(ball.dx); }
-          else { ball.x = p.x - ball.radius; ball.dx = -Math.abs(ball.dx); }
+          if (p.x < W / 2){ ball.x = p.x + p.width + ball.radius; ball.dx = Math.abs(ball.dx); sx = 1; }
+          else { ball.x = p.x - ball.radius; ball.dx = -Math.abs(ball.dx); sx = -1; }
         }
-        p.y += (Math.max(0, Math.min(H - p.height, ball.y - p.height / 2)) - p.y) * 0.1;
+        p.y += (Math.max(0, Math.min(H - p.height, ball.y - p.height / 2)) - p.y) * TRACK;
       } else {
         if (ball.y - ball.radius < p.y + p.height && ball.y + ball.radius > p.y &&
             ball.x > p.x && ball.x < p.x + p.width){
-          if (p.y < H / 2){ ball.y = p.y + p.height + ball.radius; ball.dy = Math.abs(ball.dy); }
-          else { ball.y = p.y - ball.radius; ball.dy = -Math.abs(ball.dy); }
+          if (p.y < H / 2){ ball.y = p.y + p.height + ball.radius; ball.dy = Math.abs(ball.dy); sy = 1; }
+          else { ball.y = p.y - ball.radius; ball.dy = -Math.abs(ball.dy); sy = -1; }
         }
-        p.x += (Math.max(0, Math.min(W - p.width, ball.x - p.width / 2)) - p.x) * 0.1;
+        p.x += (Math.max(0, Math.min(W - p.width, ball.x - p.width / 2)) - p.x) * TRACK;
       }
     }
 
+    if (sx || sy) steer(sx, sy);
+
     /* Every cell struck this frame is cleared, but the axis is reversed
-       AT MOST ONCE each — so four cells in one frame is still one bounce,
+       AT MOST ONCE each, so four cells in one frame is still one bounce,
        not four cancelling flips. */
     var flipX = false, flipY = false;
     for (var j = 0; j < pixels.length; j++){
@@ -1467,7 +1577,7 @@ function initPongHero(){
   }
 
   function draw(withPlay){
-    /* clear, not fill — the page's own colour shows through */
+    /* clear, not fill, the page's own colour shows through */
     ctx.clearRect(0, 0, W, H);
     for (var i = 0; i < pixels.length; i++){
       var p = pixels[i];
@@ -1493,7 +1603,7 @@ function initPongHero(){
 
   /* While the hero is on screen the travelling RR mark is held at zero.
      The mark lives behind the page at z-index 5, and this canvas clears
-     each frame rather than painting a background — so without this a
+     each frame rather than painting a background, so without this a
      large white mark drifts through the pixel type. Set before the
      reduced-motion return, because the mark moves on scroll whether or
      not this canvas is animating. */
@@ -1523,8 +1633,8 @@ function initPongHero(){
 /* ==========================================================
    FIT-TO-MEASURE HEADLINES
 
-   Every project title was set at one size — clamp(44px,7.6vw,
-   124px) — regardless of how long it is. Measured in Poppins on
+   Every project title was set at one size, clamp(44px,7.6vw,
+   124px), regardless of how long it is. Measured in Poppins on
    a 1440 screen, SELITA filled 24% of the line and RESTAURANT
    CENTRUM filled 89%: a 3.7x spread in the same slot on the
    same page. So the headline was a different size every time
@@ -1534,7 +1644,7 @@ function initPongHero(){
    Fitted instead: the type is sized so the name spans the
    measure, whatever it is. Short names get big, long names get
    smaller, and the page opens on the same confident block of
-   type every time — which is the point of a wordmark-sized
+   type every time, which is the point of a wordmark-sized
    title in the first place.
 
    Measured on a CANVAS, not in the DOM. The title carries
@@ -1560,7 +1670,7 @@ function fitHeadlines(){
     var cs = getComputedStyle(box);
     /* The padding is var(--margin). A browser resolves that to px here,
        but anything that hands back the unresolved value gives NaN, and
-       NaN silently poisons the whole width — avail becomes NaN, the
+       NaN silently poisons the whole width, avail becomes NaN, the
        `> 0` test fails, and the headline quietly keeps the old clamp
        with no error to show for it. Treat an unreadable padding as
        zero and still fit. */
@@ -1574,7 +1684,7 @@ function fitHeadlines(){
     if (!text) return;
     fitCtx.font = '400 100px Poppins, "Helvetica Neue", Helvetica, Arial, sans-serif';
     /* canvas does not apply CSS letter-spacing, and the headline runs at
-       -.03em — 3px a character at this measuring size. Left out, every
+       -.03em, 3px a character at this measuring size. Left out, every
        title comes back a few percent too small. */
     function widthAt100(str){ return fitCtx.measureText(str).width - str.length * 3; }
 
@@ -1584,13 +1694,13 @@ function fitHeadlines(){
 
     /* ONE LINE IS NOT ALWAYS THE RIGHT ANSWER. On a phone the measure is
        342px, and holding RESTAURANT CENTRUM to a single line puts it at
-       32px — smaller than the body lede beneath it, which is absurd for
+       32px, smaller than the body lede beneath it, which is absurd for
        an h1. Below the point where one-lining stops being worth it, size
        to the LONGEST WORD instead and let the name wrap: each line then
        fills the measure properly, and RESTAURANT CENTRUM goes to 57px
        over two lines rather than 32px over one.
 
-       Desktop never reaches this branch — there the whole name fits at a
+       Desktop never reaches this branch, there the whole name fits at a
        size well above the threshold. */
     if (size < 44) {
       var longest = 0, parts = text.split(/\s+/);
@@ -1606,7 +1716,7 @@ function fitHeadlines(){
     size = Math.min(size, Math.max(52, window.innerWidth * 0.17 * (cap || 1)));
     if (hardMax) size = Math.min(size, hardMax);
     /* The floor is applied LAST, so it outranks hardMax. On a phone
-       INKFECTION TATTO fits at 46px and 70% of that is 32 — below what
+       INKFECTION TATTO fits at 46px and 70% of that is 32, below what
        a heading should ever be. It lands at 34 and reads at 74% of the
        title rather than 70%, which is still plainly subordinate.
        Readability wins over the ratio; that is the intended order. */
@@ -1629,7 +1739,7 @@ function fitHeadlines(){
   if (!fitHeadlines.wired) {
     fitHeadlines.wired = 1;
     /* The first pass can land before Poppins does, and it would then be
-       measuring Arial — which is wider, so the title would come out too
+       measuring Arial, which is wider, so the title would come out too
        small and stay there. Re-fit once the real face is in. */
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHeadlines);
     var rt = 0;
@@ -1641,7 +1751,7 @@ function fitHeadlines(){
 }
 
 /* ==========================================================
-   LIGHTBOX — the photographs at full size.
+   LIGHTBOX: the photographs at full size.
 
    The case-study images were capped at whatever the layout
    gave them, and the offset slot is 7 of 12 columns: a print
@@ -1649,7 +1759,7 @@ function fitHeadlines(){
    that exists to show the work. Clicking one now fills the
    viewport.
 
-   One overlay and ONE <img>, reused — not one node per photo.
+   One overlay and ONE <img>, reused, not one node per photo.
    A project page carries five images; a gallery of five hidden
    full-size copies is five downloads nobody asked for.
    ========================================================== */
@@ -1729,7 +1839,7 @@ function initLightbox(){
     e.preventDefault();
   });
 
-  /* Swipe, because the side buttons are hidden on a phone — there is no
+  /* Swipe, because the side buttons are hidden on a phone, there is no
      room for them beside a full-width image. Horizontal intent only, so
      a scroll that starts on the picture is not read as a page. */
   var tx = 0, ty = 0;
@@ -1744,7 +1854,7 @@ function initLightbox(){
 }
 
 /* ==========================================================
-   STUDIO — the mark, extruded, turning on scroll
+   STUDIO: the mark, extruded, turning on scroll
    CSS has no solid geometry, so the depth is the same trick the
    homepage uses: one flat copy of the glyph per slice, stacked
    along Z. Under about a pixel apart they read as one object,
@@ -1813,7 +1923,7 @@ function initSiteMark(){
     var w = Math.min(window.innerWidth * 0.28, 340);
     var h = w * ASPECT;
     var depth = w * 0.17;
-    /* the edge-on view is the hard case — side on, the slices spread
+    /* the edge-on view is the hard case, side on, the slices spread
        across the full depth with nothing overlapping them, so any gap
        shows as banding. Phones get fewer: a third the size needs a
        third the slices, and this is the most expensive thing here. */
@@ -1838,13 +1948,13 @@ function initSiteMark(){
      column where the page is text-dense (it is opaque and in front of
      everything) and to come forward at the section breaks. -------- */
   var WAY = [
-    { p:0.00, x:0.78, y:0.62, s:1.00 },   /* hero — right of the headline  */
+    { p:0.00, x:0.78, y:0.62, s:1.00 },   /* hero, right of the headline  */
     { p:0.18, x:0.20, y:0.34, s:0.64 },   /* above the reading column      */
     { p:0.36, x:0.52, y:0.26, s:0.92 },   /* over the display heading      */
     { p:0.55, x:0.86, y:0.58, s:0.56 },   /* out to the right margin       */
     { p:0.74, x:0.16, y:0.32, s:0.58 },   /* and the left                  */
     { p:0.90, x:0.84, y:0.62, s:0.62 },
-    { p:1.00, x:0.56, y:0.44, s:0.90 }    /* footer — room to be big again */
+    { p:1.00, x:0.56, y:0.44, s:0.90 }    /* footer, room to be big again */
   ];
   /* Hermite through the waypoints, not straight lines between them.
 
@@ -1852,21 +1962,21 @@ function initSiteMark(){
      with a comment claiming that removed the corners at the joins. It
      did the opposite. Smoothstep's derivative is zero at BOTH ends, so
      applying it per segment drove the mark's speed to nothing at every
-     waypoint — measured at 7% of cruising at all five interior ones. It
+     waypoint, measured at 7% of cruising at all five interior ones. It
      surged and stalled five times down the page, and that stop-start is
      what read as unsmooth.
 
      Finite-difference tangents give a curve that passes through the
      same points with continuous, non-zero speed. The tangents are
      divided by the p-gap they span because the waypoints are NOT evenly
-     spaced (0, .18, .36, .55, .74, .90, 1) — skip that and the long
+     spaced (0, .18, .36, .55, .74, .90, 1), skip that and the long
      segments get overdriven and the curve loops.
 
      It still eases where the path genuinely doubles back: the mark
      zigzags right-left-right, so at a horizontal extreme the neighbours
      on either side sit almost on top of each other, the tangent there
      is small, and it turns rather than corners. That slowing is the
-     shape of the path, not a defect — the difference is that it now
+     shape of the path, not a defect, the difference is that it now
      happens only where there is a turn, instead of everywhere. */
   function tangent(k, key){
     var n = WAY.length;
@@ -1891,7 +2001,7 @@ function initSiteMark(){
 
   /* scrollHeight is a layout read. Asking for it inside the frame loop
      forces the browser to flush layout on every single frame, on pages
-     that are mostly text — measured or not, that is the wrong place for
+     that are mostly text, measured or not, that is the wrong place for
      it. Cached, and refreshed only when something can actually have
      changed the height. */
   var docMax = 0;
@@ -1931,7 +2041,7 @@ function initSiteMark(){
     cur.y   += (ty - cur.y) * kPos;
     cur.s   += (w.s - cur.s) * kPos;
     cur.rot += (trot - cur.rot) * kRot;
-    /* Z leftmost so it is the outermost rotation — that is the diagonal
+    /* Z leftmost so it is the outermost rotation, that is the diagonal
        set on screen. X next, so the spin runs about a tilted axis and
        you get a look at the top face instead of a flat silhouette. */
     var roll = -15 + Math.sin(cur.rot * 0.2) * 6;
@@ -1963,7 +2073,7 @@ function initSiteMark(){
 }
 
 /* ==========================================================
-   MOTION KERNEL — same behaviour as the homepage
+   MOTION KERNEL: same behaviour as the homepage
    ========================================================== */
 function splitWords(el){
   if (el.dataset.split) return;
@@ -2059,7 +2169,7 @@ function initMotion(){
     menu.classList.toggle('is-open', open);
     menu.setAttribute('aria-hidden', String(!open));
     btn.setAttribute('aria-expanded', String(open));
-    /* a class, NOT textContent — writing text here would throw away the
+    /* a class, NOT textContent, writing text here would throw away the
        two phrases the roll animates between */
     btn.classList.toggle('is-open', open);
     document.body.classList.toggle('menu-open', open);
@@ -2075,7 +2185,7 @@ function initMotion(){
     document.addEventListener('keydown', function(e){ if (e.key === 'Escape') setMenu(false); });
   }
 
-  /* custom cursor — delegated, so generated cards get it too */
+  /* custom cursor, delegated, so generated cards get it too */
   var cursor = document.getElementById('cursor');
   var cursorLabel = document.getElementById('cursorLabel');
   if (cursor && window.matchMedia('(hover: hover)').matches){
@@ -2085,7 +2195,7 @@ function initMotion(){
       cursor.classList.add('is-visible');
       if (!raf) raf = requestAnimationFrame(chase);
     });
-    /* NOT `loop` — that is the module-level { block } this file's
+    /* NOT `loop`, that is the module-level { block } this file's
        endless scroll runs on, and a `var loop` anywhere in initMotion
        shadows it for the WHOLE function, including onScroll below.
        Reading loop.block there then threw on every page and took the
@@ -2109,7 +2219,7 @@ function initMotion(){
     });
   }
 
-  /* smooth wheel scroll — the Lenis-style glide, wheel only;
+  /* smooth wheel scroll, the Lenis-style glide, wheel only;
      touch and keyboard stay native on these (finite) pages */
   if (!reduce && window.matchMedia('(hover: hover) and (pointer: fine)').matches){
     var sm = { t:0, c:0, run:false, raf:0, last:0 };
@@ -2142,14 +2252,14 @@ function initMotion(){
       var d = e.deltaY;
       if (e.deltaMode === 1) d *= 16;
       else if (e.deltaMode === 2) d *= window.innerHeight;
-      /* never clamped while looping — wrapLoop() carries it round instead
+      /* never clamped while looping, wrapLoop() carries it round instead
          of letting it pile up against the end of the document */
       sm.t = loop.block ? sm.t + d : Math.max(0, Math.min(sm.t + d, maxS()));
       startS();
     }, { passive:false });
     window.addEventListener('scroll', function(){
       /* touch, keyboard and find-in-page move the real position without
-         going through the scroller — wrap those too */
+         going through the scroller, wrap those too */
       if (!sm.run){ wrapLoop(null); sm.t = sm.c = window.scrollY; }
     }, { passive:true });
     sm.t = sm.c = window.scrollY;
@@ -2159,7 +2269,7 @@ function initMotion(){
   var wipe = document.getElementById('wipe');
 
   /* arrival: the head script set html.wipe-in before paint, so the
-     sheet is already covering — lift it once we're ready */
+     sheet is already covering, lift it once we're ready */
   try { sessionStorage.removeItem('k-wipe'); } catch(err){}
   if (document.documentElement.classList.contains('wipe-in')){
     var lifted = false;
@@ -2170,7 +2280,7 @@ function initMotion(){
       if (wipe) wipe.classList.add('is-out');
     };
     /* double rAF waits for the first paint so the transition runs from
-       the covered state — but rAF never fires in a background tab, so a
+       the covered state, but rAF never fires in a background tab, so a
        timer backstops it or the page would sit covered until focused */
     requestAnimationFrame(function(){ requestAnimationFrame(lift); });
     window.setTimeout(lift, 120);
@@ -2196,6 +2306,30 @@ function initMotion(){
     wipe.classList.add('is-in');
     window.setTimeout(function(){ location.href = href; }, 700);
   });
+}
+
+/* ==========================================================
+   404
+   Six real projects instead of a dead end. Read off PROJECTS, so the
+   page can never offer a client we no longer carry, and picked from a
+   rotating start so two people who mistype different URLs are not both
+   shown the same six.
+   ========================================================== */
+function init404(){
+  var grid = document.getElementById('lostGrid');
+  if (!grid) return;
+  var n = Math.min(6, PROJECTS.length);
+  var from = Math.floor(Math.random() * PROJECTS.length);
+  var html = '';
+  for (var k = 0; k < n; k++){
+    var i = (from + k) % PROJECTS.length;
+    html += '<a class="lost-card" href="' + projectHref(i) + '" data-cursor="Open">'
+         +   '<span class="lost-card__media"><img src="' + thumb(i) + '" alt="" loading="lazy" '
+         +     'decoding="async" width="1240" height="1550"></span>'
+         +   '<span class="lost-card__name">' + PROJECTS[i].title + '</span>'
+         + '</a>';
+  }
+  grid.innerHTML = html;
 }
 
 /* ==========================================================
@@ -2345,7 +2479,7 @@ function initStudioIndex(){
     clock.setAttribute('datetime', t.iso);
   }, true);
 
-  /* Pointer glow. Fine pointers only — a phone has nothing to follow,
+  /* Pointer glow. Fine pointers only, a phone has nothing to follow,
      and leaving the custom properties unset keeps the gradient parked
      off-canvas where it costs nothing. */
   if (!reduce && window.matchMedia('(hover: hover) and (pointer: fine)').matches){
@@ -2461,7 +2595,7 @@ function initContact(){
 }
 
 /* ==========================================================
-   BOOT — builders first, kernel second
+   BOOT: builders first, kernel second
    ========================================================== */
 buildFooter();
 initFooterTicker();
@@ -2470,7 +2604,8 @@ if (page === 'works') initWorks();
 if (page === 'project') initProject();
 if (page === 'studio'){ initPongHero(); initStudioIndex(); initStudioSteps(); }
 if (page === 'contacts') initContact();
-/* Every sub-page, not just studio — K95 carries the mark on every page.
+if (page === '404') init404();
+/* Every sub-page, not just studio, K95 carries the mark on every page.
    The homepage is left out on purpose: its tunnel already holds the same
    mark at the centre of the scene for the whole scroll. */
 initSiteMark();

@@ -1,16 +1,16 @@
 /* ============================================================
-   POPPINS — self-hosted
+   POPPINS: self-hosted
    Six files, 39KB total. Self-hosted rather than linked from
    Google: it removes a third-party DNS lookup, connection and
    round trip from the critical path, and the type is then not
    a request that can fail.
 
    latin-ext is NOT optional here. Albanian needs e-diaeresis
-   and c-cedilla, and the site's own copy is full of them —
+   and c-cedilla, and the site's own copy is full of them,
    without this subset every "e" and "c" in Prizren, Rrugetimi
    or Per would fall back to a different typeface mid-word.
 
-   font-display:swap — text paints immediately in the fallback
+   font-display:swap, text paints immediately in the fallback
    and reflows when Poppins lands. On a cold open the intro is
    covering anyway, so the swap is not seen.
    ============================================================ */
@@ -64,7 +64,7 @@
 }
 
 /* ============================================================
-   RRITU KREATIV STUDIO — shared kernel for the sub-pages
+   RRITU KREATIV STUDIO: shared kernel for the sub-pages
    (works / studio / contacts / project)
    Same tokens and motion language as index.html; the 3D scene
    and the intro stay on the homepage only.
@@ -111,7 +111,7 @@ html{
   color:var(--color-white);
   font-family:'Poppins',"Helvetica Neue",Helvetica,Arial,system-ui,"Segoe UI",sans-serif;
   font-weight:400;
-  /* Was .5px — tracking for Helvetica. Poppins is geometric and already
+  /* Was .5px, tracking for Helvetica. Poppins is geometric and already
      wide, so positive tracking reads gappy rather than airy. Keep this
      in step with index.html's copy of the same rule. */
   letter-spacing:-.005em;
@@ -191,7 +191,7 @@ img{ max-width:100%; }
   padding:28px var(--margin);
   align-items:center;
 }
-/* No panel, no hairline, no blur — see the note in index.html. The
+/* No panel, no hairline, no blur, see the note in index.html. The
    header floats over the page and .gradient--top does the legibility.
    Kept in step with the home page so the bar never changes between
    them. .is-stuck is still toggled but carries no style. */
@@ -221,7 +221,7 @@ img{ max-width:100%; }
 }
 .nav__link:hover .nav__link-dot,
 .nav__link.is-current .nav__link-dot{ opacity:1; transform:scale(1); }
-/* The bar carries the mark and one button, nothing else — K95's
+/* The bar carries the mark and one button, nothing else, K95's
    arrangement. Everything that was strung across it lives in the
    overlay now, which also means nothing in the bar can ever collide
    with the view switch that sits centred on works. */
@@ -292,7 +292,7 @@ img{ max-width:100%; }
 @media (max-width:768px){
   /* backdrop-filter re-blurs everything behind an element every frame,
      which is the expensive thing on a phone. The bar itself no longer
-     paints, so only the pill is left — and the pill's blur is the same
+     paints, so only the pill is left, and the pill's blur is the same
      cost per pixel over a far smaller area. */
   .nav__menu-btn{ backdrop-filter:none; -webkit-backdrop-filter:none; background:rgba(255,255,255,.12); }
 }
@@ -302,17 +302,17 @@ img{ max-width:100%; }
    read the way it does are all things ours was not doing:
 
    1. It is TRANSLUCENT, not a solid panel. #1500e166 is their blue at
-      40% over backdrop-filter:blur(50px) — the page stays visible
+      40% over backdrop-filter:blur(50px), the page stays visible
       underneath as a wash of its own colour, so the menu feels like a
       layer over the site rather than a different screen. Ours was an
       opaque fill of --color-bg, which is why it read as a page.
    2. The links are CENTRED, and centred in the VIEWPORT rather than in
-      the flow — absolutely placed at top:50% and pulled back half
+      the flow, absolutely placed at top:50% and pulled back half
       their height, so the block sits on the middle line of the screen
       whatever it contains. Ours was a left-aligned column at the top.
    3. Every character rises into place on open, 40ms apart. That is the
       whole signature, and it is the one part that cannot be done in
-      markup alone — see buildMobileMenu() in site.js.
+      markup alone, see buildMobileMenu() in site.js.
 
    Their padding, blur, dim value, char height and stagger are copied
    exactly; only the colour is ours. */
@@ -347,7 +347,7 @@ img{ max-width:100%; }
   text-transform:uppercase; letter-spacing:-.03em;
   transition:opacity .25s ease, transform .45s var(--ease-k95);
 }
-/* Hovering one dims the others and lifts the one under the cursor —
+/* Hovering one dims the others and lifts the one under the cursor,
    the same move as the works list. Pointer-only: on a touch screen
    there is nothing hovering, so nothing should ever be dimmed.
 
@@ -360,7 +360,7 @@ img{ max-width:100%; }
    decides and the later rule wins. Do not shorten them. */
 @media (hover:hover) and (pointer:fine){
   .mobile-menu__links:hover .mobile-menu__link{ opacity:.32; }
-  /* the page you are already on never dims — theirs is .is-active
+  /* the page you are already on never dims, theirs is .is-active
      sitting alongside .is-dimmed for exactly this */
   .mobile-menu__links .mobile-menu__link:hover,
   .mobile-menu__links .mobile-menu__link.is-current{ opacity:1; }
@@ -372,15 +372,15 @@ img{ max-width:100%; }
 
 /* One clipped box per character; the glyph inside starts a line below
    and is driven up. height:1.1em is theirs and it is enough because
-   the labels are uppercase — set these in a face with descenders and
+   the labels are uppercase, set these in a face with descenders and
    the clip will cut them. */
 .mobile-menu__char{
   display:inline-block; overflow:hidden;
   height:1.1em; line-height:1; vertical-align:bottom;
 }
 .mobile-menu__char > span{ display:block; transform:translateY(1em); }
-/* Scoped to .is-open so the animation is re-applied — and therefore
-   re-runs — on every open. K95 get this free by remounting the overlay;
+/* Scoped to .is-open so the animation is re-applied, and therefore
+   re-runs, on every open. K95 get this free by remounting the overlay;
    ours stays in the DOM, so without this the letters would rise once
    on the first open and never again. animation-fill-mode:both holds
    the `from` during the delay, which is the same translateY(1em) the
@@ -480,7 +480,7 @@ main{ position:relative; z-index:10; }
 }
 
 /* ============================================================
-   PAGE WIPE — K95's 1.04s curve, shared by every sub-page.
+   PAGE WIPE: K95's 1.04s curve, shared by every sub-page.
    Oversized top and bottom so the sliver the easing leaves
    uncovered at navigation time is off screen.
    ============================================================ */
@@ -528,7 +528,7 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
 .section__kick{ opacity:.5; margin:0 0 28px; }
 
 /* ============================================================
-   WORKS — grid, list and the floating category pill
+   WORKS: grid, list and the floating category pill
    ============================================================ */
 
 /* ---- works nav: logo left, switch dead centre, everything else right --
@@ -552,7 +552,7 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
    on top of the wordmark. Measured against the real Poppins metrics: the
    logo, a 124px switch and the MENU pill want more width than a 390px
    screen has, and the switch is centred absolutely, so it does not even
-   push the other two apart — it just covers them.
+   push the other two apart, it just covers them.
 
    So it leaves the bar and docks at the bottom, centred, which is where
    the home page already keeps its Rings/Spiral switch. The header goes
@@ -573,7 +573,7 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
   }
   /* The bar is z-index 1000, so anything inside it paints over the
      full-screen menu at 990. The switch has to be told to get out of the
-     way — the logo and MENU stay up there on purpose, the switch does
+     way, the logo and MENU stay up there on purpose, the switch does
      not belong over an open menu. */
   body.menu-open .nav--works .view-switch{ opacity:0; pointer-events:none; }
 }
@@ -618,11 +618,11 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
 .works-list.is-on{ display:block; }
 .works-grid.is-off{ display:none; }
 /* every copy of the list starts a fresh row, so the loop tiles whatever
-   the project count and the column count happen to be — see buildCopy */
+   the project count and the column count happen to be, see buildCopy */
 .work-card.is-copy-start{ grid-column-start:1; }
 
 /* No rules between rows, and the names stacked almost on top of one
-   another — theirs reads as one block of type you scan, not a table. */
+   another, theirs reads as one block of type you scan, not a table. */
 /* out of the chosen category: still there, sunk into the page */
 .work-row.is-dimmed .work-row__title{ opacity:.1; }
 .work-row__link{
@@ -634,20 +634,20 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
   display:block;
   font-size:clamp(26px,3.6vw,54px); line-height:1.14;
   text-transform:uppercase; letter-spacing:-.02em;
-  /* dimmed at rest, like theirs — the list reads as a set of options
+  /* dimmed at rest, like theirs, the list reads as a set of options
      waiting to be pointed at rather than a wall of headlines */
   opacity:.42;
   transition:opacity .4s var(--ease), transform .55s var(--ease-k95);
 }
 /* Touch has no hover, so the row nearest the middle of the screen is the
-   one lit — that is how their phone list always shows one name solid. */
+   one lit, that is how their phone list always shows one name solid. */
 .work-row.is-near .work-row__title{ opacity:1; }
 .work-row__char{
   display:inline-block;
   transition:transform .5s var(--ease-k95);
   transition-delay:var(--d,0ms);
 }
-/* Dim the whole list, light only the row under the cursor — what makes a
+/* Dim the whole list, light only the row under the cursor, what makes a
    plain list feel like it is being read rather than just listed. */
 @media (hover:hover) and (pointer:fine){
   .works-list:hover .work-row__title{ opacity:.22; }
@@ -710,7 +710,7 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
 
 /* ---- floating name plate over the grid ----------------------------
    Their grid carries no captions; instead one glass pill shows the
-   project under the pointer — and on a phone, the card nearest the
+   project under the pointer, and on a phone, the card nearest the
    middle of the screen. Arrow, name, category. */
 .work-tag{
   position:fixed; left:0; top:0; z-index:65;
@@ -733,7 +733,7 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
   .work-tag{ padding:9px 16px 9px 13px; gap:9px; }
 }
 
-/* One shared preview for the whole list — K95 ships a single <img> here
+/* One shared preview for the whole list, K95 ships a single <img> here
    too, not one per row. Pinned to the right edge rather than tracking the
    cursor: over the list it would sit on the names and the category
    column, which is the half of the row you are reading. */
@@ -742,7 +742,7 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
 .list-preview{
   position:fixed; z-index:60;
   right:var(--margin); bottom:var(--space-min);
-  /* small — a thumbnail confirming which name you are on, not a hero
+  /* small, a thumbnail confirming which name you are on, not a hero
      image competing with the type */
   width:clamp(132px,14vw,210px); aspect-ratio:3/4; height:auto;
   overflow:hidden; background:var(--color-paper);
@@ -760,7 +760,7 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
    docked controls, which puts its floor at 136px; that leaves it sitting
    over the list, and the names are too long to share the line with it.
    RESTAURANT CENTRUM sets 292px at the list's 26px, against 282px of
-   clear space at 390px wide — and every phone narrower than that loses by
+   clear space at 390px wide, and every phone narrower than that loses by
    more. Shrinking the type enough to fit needs 20px at 360 and 17px at
    320, by which point the list is no longer the thing the page is made of.
    Nothing is actually lost: .is-near already lights the row nearest the
@@ -770,7 +770,7 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
 .list-preview.is-visible{ opacity:1; }
 .list-preview img{ display:block; width:100%; height:100%; object-fit:cover; }
 
-/* four across, images only — K95 runs no captions under the grid */
+/* four across, images only, K95 runs no captions under the grid */
 .works-grid{
   display:grid;
   grid-template-columns:repeat(4,1fr);
@@ -784,7 +784,7 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
 .page--loop{ padding-top:56px; }
 .page--loop .works-list{ margin-top:0; }
 @media (max-width:1200px){ .works-grid{ grid-template-columns:repeat(3,1fr); } }
-/* Two across on a phone, never one — and the gutters close right up, so
+/* Two across on a phone, never one, and the gutters close right up, so
    the artwork runs almost edge to edge the way theirs does. */
 @media (max-width:900px){
   .works-grid{
@@ -796,7 +796,7 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
 }
 
 .work-card{ display:block; color:var(--color-white); text-decoration:none; }
-/* Their prints sit at slight angles — a side effect of the lens warp the
+/* Their prints sit at slight angles, a side effect of the lens warp the
    WebGL grid runs through. Static CSS can't warp, but the cant is the
    part you read as their look, so each card gets its own small one and
    straightens under the cursor. */
@@ -871,7 +871,7 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
 }
 /* Pointer glow. --mx/--my are written by initStudioIndex(); the default
    parks it off-canvas so the card is clean until a pointer arrives, and
-   a touch device — which never sets them — never sees it at all. */
+   a touch device, which never sets them, never sees it at all. */
 .index-card::before{
   content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
   background:radial-gradient(240px circle at var(--mx,-40%) var(--my,-40%),
@@ -947,6 +947,41 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
 @media (max-width:768px){
   .about__media{ grid-column:1 / -1; }
   .about__text{ grid-column:1 / -1; }
+}
+
+/* ---- 404 ----------------------------------------------------------- */
+.lost-links{ list-style:none; margin:0; padding:0; border-top:1px solid var(--color-line); }
+.lost-links li{ border-bottom:1px solid var(--color-line); }
+.lost-links a{
+  display:flex; align-items:baseline; gap:var(--gap);
+  padding:clamp(18px,2vw,28px) 0;
+  color:var(--color-white); text-decoration:none;
+  font-size:clamp(22px,3vw,44px); letter-spacing:-.02em;
+  transition:color .35s ease, transform .5s var(--ease-k95);
+}
+.lost-links__n{ opacity:.45; }
+@media (hover:hover) and (pointer:fine){
+  .lost-links a:hover{ color:#ffd400; transform:translateX(8px); }
+}
+.lost-grid{
+  display:grid; gap:var(--gap);
+  grid-template-columns:repeat(3,1fr);
+}
+@media (max-width:900px){ .lost-grid{ grid-template-columns:repeat(2,1fr); } }
+.lost-card{ display:block; color:var(--color-white); text-decoration:none; }
+.lost-card__media{
+  display:block; overflow:hidden; background:var(--color-paper);
+  aspect-ratio:4/5;
+}
+.lost-card__media img{
+  display:block; width:100%; height:100%; object-fit:cover;
+  transform:scale(1.02); transition:transform .9s var(--ease-k95);
+}
+.lost-card:hover .lost-card__media img{ transform:scale(1.07); }
+.lost-card__name{ display:block; margin-top:12px; opacity:.8; }
+.lost-card:hover .lost-card__name{ opacity:1; }
+@media (prefers-reduced-motion:reduce){
+  .lost-links a,.lost-card__media img{ transition:none; }
 }
 
 /* ---- process steps -------------------------------------------------
@@ -1041,7 +1076,7 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
    PERSISTENT 3D MARK
    K95 keeps its mark on a fixed, full-viewport layer that is
    present on every page (.distort-canvas, z-index 32, pointer-
-   events none) — so the object never leaves the screen; scroll
+   events none), so the object never leaves the screen; scroll
    only moves it. This is that layer, built from the same
    slice-stack extrusion the homepage uses instead of WebGL.
 
@@ -1051,7 +1086,7 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
    ============================================================ */
 .mark-layer{
   /* 5, not 40. main{position:relative;z-index:10} creates a stacking
-     context, and this layer is appended to <body> — a SIBLING of main.
+     context, and this layer is appended to <body>, a SIBLING of main.
      At 40 it painted over everything inside main no matter what z-index
      the content carried, which is why .about__text, .proj-meta and the
      rest all carry z-index:50 and it changed nothing. Below main the
@@ -1080,7 +1115,7 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
 
 /* Reading content is lifted ABOVE the mark; display type, images and
    empty space are left below it. So the mark crosses in front of the
-   big headings — the effect from K95's studio page — and slips behind
+   big headings, the effect from K95's studio page, and slips behind
    anything you actually have to read, which no travel path could dodge
    on rows that span the full column width. */
 .about__text,.services,.team-grid,.awards,.contact-grid,.works-grid,
@@ -1419,7 +1454,7 @@ textarea.field__input{ resize:vertical; min-height:110px; }
 }
 .footer__legal .label{ margin:0; opacity:.55; }
 /* Sized from its HEIGHT, not the page width: the mark is roughly 2:1, so
-   width:100% made it ~800px tall on a desktop — a full screen of logo.
+   width:100% made it ~800px tall on a desktop, a full screen of logo.
    Capping the height keeps it a sign-off at any viewport. */
 .footer__mark{ padding:var(--space-medium) var(--margin) 56px; }
 .footer__mark svg{
@@ -1439,7 +1474,7 @@ textarea.field__input{ resize:vertical; min-height:110px; }
 }
 
 /* ============================================================
-   PROJECT PAGE — the two things it was missing
+   PROJECT PAGE: the two things it was missing
    ============================================================ */
 
 /* ---- live site link -------------------------------------------------
@@ -1464,7 +1499,7 @@ textarea.field__input{ resize:vertical; min-height:110px; }
 
 /* ---- lightbox -------------------------------------------------------
    The photographs ARE the case study, and until now they were capped
-   at whatever width the layout gave them — the offset slot is 7 of 12
+   at whatever width the layout gave them, the offset slot is 7 of 12
    columns, so a print was being shown at just over half the screen.
    Click one and it fills the viewport instead.
 
@@ -1540,7 +1575,7 @@ textarea.field__input{ resize:vertical; min-height:110px; }
 body.lightbox-open{ overflow:hidden; }
 
 @media (max-width:640px){
-  /* No room for side buttons beside a full-width image on a phone —
+  /* No room for side buttons beside a full-width image on a phone,
      swipe and the counter carry it instead. */
   .lightbox__nav{ display:none; }
   .lightbox{ padding:10px; }
@@ -1568,7 +1603,7 @@ body.lightbox-open{ overflow:hidden; }
   padding-top:26px; border-top:1px solid var(--color-line);
 }
 .proj-lede__roles .label{ opacity:.5; margin:0 0 14px; }
-/* Pills, not a stacked list — the same shape as the menu button, the
+/* Pills, not a stacked list, the same shape as the menu button, the
    view switch, the works filter and the visit link. A vertical column
    of eight roles was taller than the paragraph it supports. */
 .proj-lede__roles ul{
@@ -1596,7 +1631,7 @@ body.lightbox-open{ overflow:hidden; }
 }
 
 /* The next-project title was clamped to 140px against the project's own
-   title at 124 — the page you are leaving shouted quieter than the one
+   title at 124, the page you are leaving shouted quieter than the one
    you might go to. Now it sits a step below. */
 .next__title{ font-size:clamp(34px,5.4vw,86px); }
 
@@ -1618,7 +1653,7 @@ body.lightbox-open{ overflow:hidden; }
   background:var(--color-paper);
   transition:transform .7s var(--ease-k95);
 }
-/* the crop, not the box — a card that changes size would push the row */
+/* the crop, not the box, a card that changes size would push the row */
 .kin__item{ overflow:hidden; }
 .kin__item:hover img{ transform:scale(1.04); }
 .kin__name{
@@ -1633,7 +1668,7 @@ body.lightbox-open{ overflow:hidden; }
 
 
 /* ============================================================
-   STUDIO HERO — "RRITU KREATIV / IS ALL YOU NEED"
+   STUDIO HERO: "RRITU KREATIV / IS ALL YOU NEED"
 
    The Pong component, ported. No React here (no package.json,
    no bundler, no /components/ui), so the canvas and its loop
@@ -1644,7 +1679,7 @@ body.lightbox-open{ overflow:hidden; }
 
    1. NOT position:fixed. The component ships
       `fixed top-0 left-0 w-full h-full`, which would cover the
-      entire site — nav, footer, every page — with a canvas.
+      entire site, nav, footer, every page, with a canvas.
       Here it is a block in the studio hero, sized like any
       other section.
    2. The canvas is TRANSPARENT, not filled black. It clears
@@ -1652,7 +1687,7 @@ body.lightbox-open{ overflow:hidden; }
       own purple and its grain show through and the pixels look
       printed on the page rather than shown on a screen laid
       over it.
-   3. Brand colours, not #FFFFFF on #000000 — white type, the
+   3. Brand colours, not #FFFFFF on #000000, white type, the
       site's yellow for the ball, and the struck pixels fade to
       a dim white instead of #333.
    ============================================================ */
@@ -1673,7 +1708,7 @@ body.lightbox-open{ overflow:hidden; }
 
    It sits at z-index 5, behind the page content, which is right
    everywhere except over the studio hero: that canvas clears each frame
-   instead of painting a background, so the page shows through it — and
+   instead of painting a background, so the page shows through it, and
    what showed through was a large white RR drifting behind the pixel
    type. Two things that each want to be the one moving object on the
    screen, on top of each other.
