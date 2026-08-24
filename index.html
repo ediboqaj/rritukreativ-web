@@ -644,8 +644,75 @@ body.is-focusing .card-info{ opacity:0; }
   transform:
     translate3d(0,0, calc(var(--archX) * var(--bend, 0px)))
     rotateY(calc(var(--tanX) * var(--bendDeg, 0deg)));
-  backface-visibility:hidden;
+  /* NOT backface-visibility:hidden. Blink ignores it here, so on this
+     browser the far side of the ring has always been drawn and the
+     declaration was doing nothing at all. WebKit is stricter about it
+     inside nested preserve-3d, and there it culls every card past the
+     quarter turn, which leaves a phone showing the near arc and nothing
+     else. K95 build their panels DoubleSide for the same reason: the
+     far arc is half the work on the screen, and a print seen from
+     behind, mirrored, is what a cylinder of paper actually looks like
+     from the inside. */
+  backface-visibility:visible;
 }
+/* --- the idle wave ---------------------------------------------------
+   K95's sheets are never still. On top of the two arches their vertex
+   shader carries a slow ripple with a phase of its own per panel:
+
+     pos.z += sin(uv.y*6.283 + uTime*0.55 + uPhase)
+            * sin(uv.x*3.14  + uTime*0.35 + uPhase*1.3) * 0.016;
+
+   That is what makes a print read as a sheet hanging in the air rather
+   than a card pinned to a drum, and it is the one part of their motion
+   this page did not have. Note where uTime comes from in their loop: Ve
+   accumulates RAW seconds, while the spin and the arches run on t*re,
+   the hover slow-down. The wave keeps its own clock.
+
+   So it is a keyframed animation rather than another quantity written
+   out of the frame loop, which is both the cheaper build and the more
+   faithful one. It runs on the compositor, it costs no style
+   recalculation at all, and it holds its tempo through the hover
+   slow-down exactly as theirs does. Driving it from JS would have meant
+   writing an inherited property on every card on every frame, a style
+   pass over 576 tiles, for as long as the page is open.
+
+   One animated element per card, wrapping the whole sheet: the phase is
+   a negative animation-delay so the keyframes stay pure numbers, and
+   each card gets its own phase and a little jitter on the period, so no
+   two sheets breathe together and the pattern never visibly repeats.
+   It rode one element per BAND at first, which is how a wave travels
+   down a sheet rather than moving it as one piece. That cost 30% of the
+   frame rate for three pixels of difference between a print's top edge
+   and its bottom, so the sheet floats whole.
+
+   Only their y term survives. This is a 4x4 mesh against their 12x8,
+   and four strips cannot carry half a period across the width: the x
+   term would land as a hinge rather than a bow. On a phone the mesh is
+   1x1, where the same animation degrades into what it should degrade
+   into, the whole print floating in Z. ------------------------------- */
+.card__wave{
+  position:absolute; inset:0;
+  transform-style:preserve-3d;
+  animation:cardWave var(--wavePeriod,11s) linear infinite;
+}
+/* Sampled every 45 degrees. Straight lines between those sit within 2%
+   of the sine, and no will-change on it: 144 promoted layers is not a
+   price worth paying for the other 2%. */
+@keyframes cardWave{
+  0%    { transform:translate3d(0,0,0); }
+  12.5% { transform:translate3d(0,0,calc(var(--waveA,0px) *  0.7071)); }
+  25%   { transform:translate3d(0,0,var(--waveA,0px)); }
+  37.5% { transform:translate3d(0,0,calc(var(--waveA,0px) *  0.7071)); }
+  50%   { transform:translate3d(0,0,0); }
+  62.5% { transform:translate3d(0,0,calc(var(--waveA,0px) * -0.7071)); }
+  75%   { transform:translate3d(0,0,calc(var(--waveA,0px) * -1)); }
+  87.5% { transform:translate3d(0,0,calc(var(--waveA,0px) * -0.7071)); }
+  100%  { transform:translate3d(0,0,0); }
+}
+@media (prefers-reduced-motion:reduce){
+  .card__wave{ animation:none; }
+}
+
 /* Sizes, offsets and overlaps all come from sizeStrips(), they depend
    on the card size and on how far a piece can rotate. */
 
@@ -1234,15 +1301,40 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
      touchMultiplier 1, syncTouch with syncTouchLerp .05, and,
      like theirs, it does not engage at all under reduced motion.
      ========================================================== */
-  /* Touch catches up more than twice as fast and travels half again as
-     far per pixel of finger. At the wheel values a swipe is still
-     arriving a second after it ended, which is what reads as "slow". */
-  var LERP = COARSE ? 0.12 : 0.05;
+  /* K95 ship TWO of these numbers and this page had been using the
+     wrong one. Lenis runs at .05 for the PAGE on their inner pages,
+     where a long document glides under you; the gallery, which never
+     scrolls the document at all, chases its vertical at .1:
+
+       De += (Re - De) * .1;      // their frame loop, the ring's climb
+
+     Here the gallery IS the page scroll, so it inherited the document
+     number and answered a wheel at half their rate: a time constant of
+     330ms against their 160. The ring arrived a third of a second after
+     the hand, which is the lag you feel as the scene not keeping up.
+     Their gallery figure, on the thing it is the figure for.
+
+     Touch keeps its own, a little faster again and travelling half as
+     far again per pixel of finger, or a swipe is still arriving a
+     second after the finger has gone. */
+  var LERP = COARSE ? 0.12 : 0.10;
   var WHEEL_MULT = 1, TOUCH_MULT = COARSE ? 1.5 : 1;
   var smooth = { target:0, current:0, running:false, raf:0, last:0, active:false, banked:0 };
 
+  /* Cached for the same reason as STAGE_H above: scrollHeight is a
+     layout read, and wrapScroll() and clampScroll() both call this on
+     every frame of every scroll. The document's height is 520vh of
+     stage and nothing else, so it moves when the viewport moves and at
+     no other time. Invalidated rather than recomputed, so a resize that
+     fires forty times while a window is dragged costs one read, on the
+     next frame that actually needs the number. */
+  var maxCache = -1;
+  function invalidateMax(){ maxCache = -1; }
   function maxScroll(){
-    return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    if (maxCache < 0) {
+      maxCache = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    }
+    return maxCache;
   }
   function clampScroll(v){ return Math.max(0, Math.min(v, maxScroll())); }
 
@@ -1322,7 +1414,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
     }, { passive:false });
 
     /* syncTouch: drag follows the finger, then keeps gliding */
-    var touchX = 0, touchY = 0;
+    var touchX = 0, touchY = 0, lastTouchD = 0;
     window.addEventListener('touchstart', function(e){
       touchX = e.touches[0].clientX;
       touchY = e.touches[0].clientY;
@@ -1341,10 +1433,17 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
       /* Either axis flies the scene. It reads as a carousel, so a
          sideways swipe should turn it rather than do nothing at all;
          up and left both go forward, the way the rings travel. */
-      smooth.target += ((touchY - y) + (touchX - x)) * TOUCH_MULT;
+      lastTouchD = (touchY - y) + (touchX - x);
+      smooth.target += lastTouchD * TOUCH_MULT;
       touchX = x; touchY = y;
       start();
     }, { passive:false });
+
+    /* and the vertical half of their flick: Re -= R * Cn * 3.5 */
+    window.addEventListener('touchend', function(){
+      if (lastTouchD) { smooth.target += lastTouchD * TOUCH_MULT * 3.5; start(); }
+      lastTouchD = 0;
+    }, { passive:true });
 
     /* Keyboard, scrollbar drags and find-in-page move the real scroll
        position without going through us, resync so the next wheel
@@ -1376,8 +1475,13 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
     });
 
     window.addEventListener('resize', function(){
+      invalidateMax();
       wrapScroll();
     }, { passive:true });
+    /* Late webfonts and late images can both change the document's
+       height without a resize ever firing, so the cache is dropped once
+       more when everything has landed. */
+    window.addEventListener('load', invalidateMax);
   }
 
   if (!reduce) enableSmooth();
@@ -1839,7 +1943,8 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
        lens while the far arc stays small behind the mark.
        ========================================================== */
     var TAU = Math.PI * 2;
-    var FOV, CAMZ, U, RC, ROWSP, CARD_W, CARD_H, RW, PERSP, WALL_H, VW, VH;
+    var FOV, CAMZ, U, RC, ROWSP, CARD_W, CARD_H, RW, PERSP, WALL_H, VW, VH,
+        STAGE_H = 0;   /* .stage's height, read once per measure, see flow() */
     /* ROWS is fixed; PER, COUNT and LIFT are viewport-dependent and get
        set by measure(), which runs before anything reads them. */
     var ROWS = 4, PER, COUNT, LIFT;
@@ -1884,10 +1989,23 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
          same-sized cards, and the big near passes never swept into
          frame at all. The drama lives in that vertical sweep. */
       PER  = 9;
-      LIFT = 0.9;
-      COUNT = ROWS * PER;
+      /* Matched to their travel per notch rather than picked. They move
+         the rows by dY * .005 world units against a 7 unit row spacing,
+         so a 100px notch is 7.1% of a row. Through this page's stage the
+         same notch was moving 4.8%: a third short, which is the ring
+         feeling heavier than theirs for the same gesture. 1.35 makes the
+         two identical on a wheel, and lands on 0.145% of a row per pixel
+         of finger on a phone, which is theirs to three figures. */
+      LIFT = 1.35;
       FOV = cfg.fov; CAMZ = cfg.z;
       VW = wv; VH = hv;
+      /* offsetHeight is a LAYOUT read. flow() runs on every frame of
+         every scroll, and reading it there made the browser flush the
+         layout it had just been given, on a page whose layout is a
+         preserve-3d tree of ~700 tiles, once a frame, for as long as
+         anything was moving. The stage is sized in vh: it only changes
+         when the viewport does, which is exactly when this runs. */
+      STAGE_H = stage.offsetHeight;
       /* The field of view is applied to the SHORTER axis. Anchoring it to
          the height, which is what a landscape desktop invites, turns a
          portrait phone into a telephoto lens: the horizontal field
@@ -1899,6 +2017,31 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
       PERSP = (Math.min(wv, hv) / 2) / Math.tan(FOV * Math.PI / 360);
       U = PERSP / CAMZ;                                    /* px per scene unit     */
       RC = cfg.r * U; ROWSP = cfg.row * U;
+
+      /* HOW MANY ROWS, decided by where the recycle lands rather than by
+         taste. Cards wrap at half a stack, and the last tenth of that is
+         faded rather than cut so nothing blinks. Whether the reader ever
+         sees that fade depends on the FAR arc, which the projection
+         squeezes toward the middle of the frame by PERSP/(PERSP+RC): on
+         a 1440x900 desktop the fade begins 520px from centre against a
+         450px half screen, comfortably outside, which is why four rows
+         has always looked right there.
+
+         Do the same sum for a 402x874 phone and it begins at 325px
+         against a 437px half screen. A hundred pixels INSIDE the frame,
+         top and bottom, the far arc quietly fades to nothing, and what
+         is left is the near cards. Which is exactly what a phone shows:
+         a few prints in front and empty colour everywhere else.
+
+         Six rows moves it to 488px and off the screen. So it is solved
+         where it comes from: enough rows that half a stack clears the
+         glass. Only on COARSE, where a card is five elements rather
+         than twenty-five and the extra rows are nearly free; a narrow
+         desktop window keeps four rather than pay for them. */
+      ROWS = COARSE
+        ? Math.max(4, Math.min(7, Math.ceil((hv / 2) / (0.4 * ROWSP * (PERSP / (PERSP + RC))))))
+        : 4;
+      COUNT = ROWS * PER;
       /* Cards are BUILT at CARD_K times their finished size and scaled
          back down in render(). Nothing about the picture changes, the
          resolution the browser paints it at does.
@@ -2019,6 +2162,33 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
     var STRIPS = COARSE ? 1 : 4, BANDS = COARSE ? 1 : 4;
     var cards = [];
 
+    /* How deep the idle wave runs. K95 displace 0.016 of a world unit
+       on a panel 1.54 units across, so 1% of the width, and that
+       coefficient is taken as it stands and applied the way the bend
+       applies theirs: against CARD_W, the BUILT width.
+
+       Which lands at three times their depth on screen, and that is
+       deliberate. A card's 1/CARD_K is `scale()`, a 2D scale: it takes
+       X and Y and never touches Z, so a tile's translateZ survives into
+       world space at full size while the sheet around it comes down to
+       a third. The bend has always carried the same factor (its .25 of
+       a panel width reads as three quarters of one here), so a wave
+       matched to their 1% in these units sits in the same depth
+       language as the arch it rides on. Change one and the other has to
+       move with it.
+
+       It is also the depth this needs. Theirs is the PRODUCT of two
+       sines over a 12x8 mesh, a surface curving both ways at once with
+       the texture shimmering across it; four bands can only lean
+       against each other, and at their nominal 1% of the finished card
+       that would be a third of a pixel. Where you feel it is out at the
+       sides of the ring, where a sheet is edge on and depth is
+       sideways movement. */
+    var WAVE_K = 0.01;
+    function setWaveAmp(){
+      gal.style.setProperty('--waveA', (CARD_W * WAVE_K).toFixed(2) + 'px');
+    }
+
     /* Lay a card's strips out for the current card size and the photo's
        own proportions. Runs when the image lands AND on resize: cards are
        only rebuilt when the ring COUNT changes, so a plain resize would
@@ -2118,6 +2288,28 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
         img.src = projectSrc(i);
         a.appendChild(img);
 
+        /* This sheet's own clock for the idle wave: a period near
+           eleven seconds (K95 run theirs at 0.55 rad/s, which is 11.4)
+           with a little jitter, and a starting phase. Seeded, not
+           Math.random, so a card breathes the same way on every visit. */
+        var wavePeriod = 9.6 + rnd(i + 53) * 3.6;
+        var wavePhase  = rnd(i + 71);
+        a.style.setProperty('--wavePeriod', wavePeriod.toFixed(2) + 's');
+
+        /* ONE animated element for the whole sheet, not one per band.
+           It began as one per band, so the wave could travel down the
+           print the way theirs does. Measured: 144 elements running a
+           main-thread animation cost 30% of the frame rate, against 7%
+           for 36 of them, and what those extra 108 buy is a three pixel
+           difference between the top of a sheet and its bottom. The
+           sheet floats as one piece instead. It is what a phone was
+           getting anyway, where the mesh is 1x1 and there is only ever
+           one band to animate. */
+        var wave = document.createElement('span');
+        wave.className = 'card__wave';
+        wave.style.animationDelay = (-wavePhase * wavePeriod).toFixed(2) + 's';
+        a.appendChild(wave);
+
         for (var b = 0; b < BANDS; b++) {
           var band = document.createElement('span');
           band.className = 'card__band';
@@ -2126,6 +2318,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
           var yn = ((b + 0.5) / BANDS - 0.5) * 2;
           band.style.setProperty('--archY', (1 - yn * yn).toFixed(4));
           band.style.setProperty('--tanY',  (-2 * yn).toFixed(4));
+
           for (var s = 0; s < STRIPS; s++) {
             var strip = document.createElement('span');
             strip.className = 'card__strip';
@@ -2140,7 +2333,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
             strip.style.setProperty('--tanX', (-2 * xn).toFixed(4));
             band.appendChild(strip);
           }
-          a.appendChild(band);
+          wave.appendChild(band);
         }
         sizeStrips(a);
         gal.appendChild(a);
@@ -2150,7 +2343,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
            composition rather than a different shuffle each reload */
         cards.push({ el:a, ang:0, y:0, hov:0, m:0, m0:0,
                      ringAng:0, ringY:0, spiAng:0, spiY:0, mDelay:0,
-                     enter:0, eDelay: 380 + rnd(i + 31) * 820,
+                     enter:0, opStr:'', eDelay: 380 + rnd(i + 31) * 820,
                      phase: rnd(i + 7) * TAU,
                      /* which client this card is, so the mark can read
                         the colour of whichever one is nearest the lens */
@@ -2158,6 +2351,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
       }
     }
     buildCards();
+    setWaveAmp();
 
     /* ---- hover read-out ----------------------------------------------
        Delegated to the gallery, so cards rebuilt at a breakpoint keep it.
@@ -2411,7 +2605,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
       return cur + (tgt - cur) * (1 - Math.exp(-rate * DT));
     }
     var R_LAYOUT = 3.71,   /* was .06, cards easing to their slots   */
-        R_HOVER  = 9.05,   /* was .14                                  */
+        R_HOVER  = 8.00,   /* theirs exactly: 1 - exp(-8t)             */
         R_SLOW   = 6.32,   /* K95's .1, the hover slow-down easing    */
         R_BENDH  = 5.00,   /* was .08, K95's own lag on this axis    */
         R_BENDV  = 7.67,   /* was .12                                  */
@@ -2425,7 +2619,6 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
      frame is the mark's own value rather than a lurch out of black. */
   var reflR = 106, reflG = 94, reflB = 7;
     var gold = document.getElementById('rrGold');
-    var mx = 0, my = 0, mxTo = 0, myTo = 0;
     var visible = false, raf = 0;
 
     /* 1 = one stage length of scroll, and it keeps counting past that,
@@ -2441,7 +2634,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
          on a 402x874 phone with an 86px bar that is a 2.3% shift in
          progress landing as a 17 degree jerk in the rotation, out of
          nowhere, mid scroll. VH is fixed by measure(). */
-      var span = stage.offsetHeight - VH;
+      var span = STAGE_H - VH;
       if (span <= 0) return 0;
       return virtualScroll() / span;
     }
@@ -2457,6 +2650,17 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
       return y - half;
     }
 
+    /* Only write it when it has actually moved. With the depth fade
+       gone a card's opacity is 1 from the moment it has arrived until
+       the day it recycles, so this was 36 identical assignments a
+       frame; an identical value is still a style write the engine has
+       to take. The transform is not guarded, that one really does
+       change every frame. */
+    function setOpacity(c, v){
+      var s = v.toFixed(3);
+      if (s !== c.opStr) { c.opStr = s; c.el.style.opacity = s; }
+    }
+
     function render(now){
       var Te = travel;                       /* orbit angle, radians  */
       /* rows climb with the SCROLL, not the spin, separate quantities
@@ -2466,7 +2670,14 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
       /* K95 drifts the wall at .09x the card rotation */
       var wallRot = Te * 0.09;
       tunnel.style.transform = 'rotateY(' + (wallRot * 57.2958) + 'deg)';
-      world.style.transform  = 'rotateX(' + (my * 3) + 'deg) rotateY(' + (mx * 4) + 'deg)';
+      /* The world itself does NOT move. This used to lean the entire
+         scene up to 4 degrees toward the pointer, and K95 have nothing
+         of the kind: read their mousemove and all it does is set the
+         raycaster's NDC and a uniform for the focus shader. Their
+         cylinder turns about one axis and one only, which is most of
+         why it reads as an object being turned rather than a page
+         reacting to you. A scene that tips whenever the hand moves
+         cannot settle, and everything drawn in it inherits the wobble. */
 
       /* Fade only the panels swinging up to the lens, the ones out at
          the sides have to stay lit or the wall stops short of the
@@ -2502,17 +2713,34 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
            the decimal point the bigger it gets, so the rotation starts
            stepping instead of turning. Modulo costs nothing and the
            rendered result is identical. */
-        var spinRaw = Te * 1.4 * 57.2958;
+        /* -2, not 1.4. Their centrepiece is one line in the frame
+           loop, `_.rotation.y = -Te * 2`: it turns twice as fast as the
+           ring and AGAINST it. Counter-rotation is what separates the
+           mark from the work orbiting it, at 1.4 the same way the two
+           drifted together and the middle of the frame went soft. */
+        var spinRaw = Te * -2 * 57.2958;
         var spin = spinRaw % 360;
 
-        /* Tilt runs on the CLOCK, not on Te. Coupled to travel it sped
-           up and slowed down with the scroll, so a hard flick made the
-           mark wobble on two axes at once and read as unstable rather
-           than as heavy. On time it is a slow steady breath underneath
-           whatever the scroll is doing, the spin reacts, the tilt
-           does not, and the difference between them is what makes the
-           object feel like it has its own weight. */
-        var tilt = -6 + Math.sin(now * 0.00022) * 4;
+        /* The second axis: a full turn over the top, so the mark tumbles
+           rather than only spinning about its upright.
+
+           On the CLOCK, not on Te, for the same reason the old lean was:
+           two axes both driven by the scroll made a hard flick read as a
+           wobble rather than as weight. This turns steadily underneath
+           whatever the scroll is doing.
+
+           EASED, not linear, and that is the part worth keeping. A flat
+           plate shows cos(pitch) x cos(spin) of its face and the spin
+           already carries it edge-on twice a turn, so a second axis
+           turning at a constant rate leaves the mark a sliver 37% of the
+           time. Subtracting k.sin(2.phi) keeps the same 14 second turn
+           but redistributes it: the sweep runs at 0.2x while the face is
+           square to the reader and 1.8x through the edge. Same rotation,
+           the thin part taken at speed, and 30% instead of 37%. k must
+           stay under .5 or the angle stops being monotonic and the mark
+           would rock back on itself instead of turning. */
+        var phi = (now * 0.0004488) % 6.2831853;
+        var pitch = (phi - 0.40 * Math.sin(2 * phi)) * 57.2958;
 
         /* How hard the scroll is being driven, smoothed and signed. The
            mark leans into the direction of travel and swells slightly,
@@ -2534,7 +2762,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
 
         mark.style.transform =
           'rotateZ(' + roll.toFixed(2) + 'deg)' +
-          ' rotateX(' + tilt.toFixed(2) + 'deg)' +
+          ' rotateX(' + pitch.toFixed(2) + 'deg)' +
           ' rotateY(' + spin.toFixed(2) + 'deg)' +
           ' scale(' + swell.toFixed(4) + ')';
 
@@ -2572,8 +2800,14 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
          are bending, pure waste once they have stopped. An exponential
          never actually reaches zero, so it is snapped there: at this
          threshold the bow is four hundredths of a pixel deep. */
-      if (Math.abs(bendH) < 5e-4) bendH = 0;
-      if (Math.abs(bendV) < 5e-4) bendV = 0;
+      /* 2e-3 rather than 5e-4. What this threshold is really asking is
+         "how deep is the bow", and 2e-3 of a card is four tenths of a
+         pixel of depth: the last stretch of the ease is invisible, and
+         every frame of it was costing a style pass over the whole
+         gallery. Measured on this page, that pass walks ~1150 elements
+         and is the single most expensive thing in the frame. */
+      if (Math.abs(bendH) < 2e-3) bendH = 0;
+      if (Math.abs(bendV) < 2e-3) bendV = 0;
       if (bendH !== lastBendH || bendV !== lastBendV) {
         lastBendH = bendH; lastBendV = bendV;
 
@@ -2640,7 +2874,8 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
         var ang = c.ang + Te;
         var y   = wrapY(c.y + lift) + Math.sin(now * 0.0006 + c.phase) * U * 0.06;
         var deg = ang * 57.2958;
-        /* z of the card in world space decides how much it fades */
+        /* z of the card in world space; the reflection pick below is
+           the only thing left reading it, the fade that used to is gone */
         var zw  = Math.cos(ang);
         /* Whoever is squarest to the lens is what the mark reflects.
            Free: zw is already computed for the fade, and the vertical
@@ -2649,13 +2884,18 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
            of the frame. */
         var refl = zw - Math.abs(y) / (U * 9);
         if (refl > reflBest) { reflBest = refl; reflPi = c.pi; }
-        /* Smoothstep, not a straight ramp. A linear dimmer reads as a
-           dimmer, the far side of the ring visibly counts itself down.
-           Easing both ends lets a print hold its value while it is
-           worth looking at and give it up softly on the way round,
-           which is what aerial perspective actually does. */
-        var d   = (zw + 1) / 2;                      /* 0 back, 1 front */
-        var op  = 0.28 + 0.72 * (d * d * (3 - 2 * d));
+        /* NO depth fade. An eased dimmer used to take the far side of
+           the ring down to 0.28, aerial perspective, on the argument
+           that distance should cost a print some presence. Side by side
+           with K95 that is exactly what reads wrong: most of the ring
+           sat behind the mark as a pale wash, and a washed photograph
+           does not read as far away, it reads as out of focus. They
+           carry every panel on the cylinder at full strength and let
+           perspective and scale carry the depth, so the work stays work
+           the whole way round. The two fades that remain are the ones
+           doing a job: the recycle fade below, which happens off
+           screen, and the entrance. */
+        var op  = 1;
         /* Cards recycle at ±STACK/2. On a wide screen that boundary is
            well off the top and bottom of the frame, but a tall phone can
            see it, and a card would blink from the foot of the ring to the
@@ -2667,9 +2907,10 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
           op *= edge * edge * (3 - 2 * edge);   /* eased out, not clipped */
         }
 
-        /* the hovered print steps forward and clears the haze off itself */
+        /* the hovered print steps forward. It used to clear the haze
+           off itself as well; there is no haze left to clear, so the
+           lift is the scale down in the transform and nothing else. */
         c.hov = ease(c.hov, c.el === hoverEl ? 1 : 0, R_HOVER);
-        if (c.hov > 0.001) op = Math.min(1, op + c.hov * 0.45);
 
         /* --- the entrance ----------------------------------------
            K95 bring each panel up on its own delay, 840ms plus up to
@@ -2694,7 +2935,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
             c.enter = 1 - Math.pow(1 - er, 3);
           }
         }
-        if (c.enter <= 0.001) { c.el.style.opacity = '0'; continue; }
+        if (c.enter <= 0.001) { setOpacity(c, 0); continue; }
         op *= c.enter;
 
         c.el.style.transform =
@@ -2705,7 +2946,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
              print settling the last few percent as it fades up */
           ' scale(' + (cardScale * (1 + c.hov * 0.08)
                        * (0.86 + 0.14 * c.enter) / CARD_K).toFixed(4) + ')';
-        c.el.style.opacity = op.toFixed(3);
+        setOpacity(c, op);
       }
 
       /* --- what the mark is reflecting -----------------------------
@@ -2728,21 +2969,40 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
          reaching for, except now it is on the object instead of
          behind it. One custom-property write per frame, and the
          browser re-renders the gradient off it. */
-      if (reflPi >= 0) {
+      if (reflPi >= 0 && reflStop) {
         var want = MARK_REFLECT[reflPi] || '#6a5e07';
         reflR = ease(reflR, parseInt(want.substr(1, 2), 16), R_REFL);
         reflG = ease(reflG, parseInt(want.substr(3, 2), 16), R_REFL);
         reflB = ease(reflB, parseInt(want.substr(5, 2), 16), R_REFL);
-        var faceOn = Math.abs(Math.cos(Te * 1.4));      /* 1 face-on, 0 edge-on */
+        /* 2, matching the spin. This read 1.4 because that is what the
+           mark used to turn at; the fade has to sit on the SAME angle or
+           the reflection dims while the face is square to you. */
+        var faceOn = Math.abs(Math.cos(Te * 2));        /* 1 face-on, 0 edge-on */
         var mixK = 0.62 * faceOn;                       /* how much room, how much metal */
-        document.documentElement.style.setProperty('--rr-refl',
-          'rgb(' + Math.round(106 + (reflR - 106) * mixK) + ','
-                 + Math.round(94  + (reflG - 94)  * mixK) + ','
-                 + Math.round(7   + (reflB - 7)   * mixK) + ')');
+        var rgb = 'rgb(' + Math.round(106 + (reflR - 106) * mixK) + ','
+                         + Math.round(94  + (reflG - 94)  * mixK) + ','
+                         + Math.round(7   + (reflB - 7)   * mixK) + ')';
+        /* ON THE GRADIENT STOP, not on <html>.
+           This was one line and it was the most expensive line on the
+           page. Custom properties INHERIT, so setting one on the root
+           element marks the whole document for style recalculation: 36
+           cards and their 600-odd tiles, 40 mark slices, 46 wall panels,
+           the nav, all of it, on every single frame, so that ONE <stop>
+           could change colour. The property is only ever read by
+           `#rrGold .rr-refl`, so it belongs on that stop and the
+           invalidation stops there.
+           Guarded as well: the ease settles whenever the same print
+           stays nearest the lens, and an identical string is still a
+           write the engine has to take. */
+        if (rgb !== lastRefl) { lastRefl = rgb; reflStop.style.setProperty('--rr-refl', rgb); }
       }
 
       if (hoverEl) placeInfo();
     }
+
+    /* the single <stop> the reflection colour is read by */
+    var reflStop = document.querySelector('#rrGold .rr-refl');
+    var lastRefl = '';
 
     var lastNow = 0;
     function frame(now){
@@ -2751,7 +3011,10 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
          seconds on the frame it returns, and every eased value in the
          scene would arrive at its target in that single frame, the
          whole gallery snapping into place as you switch back to it. */
-      DT = lastNow ? Math.min((now - lastNow) / 1000, 1 / 30) : 1 / 60;
+      /* .05, their cap. Ours was 1/30, which quietly slows the whole
+         scene on any machine that cannot hold 30fps: every eased value
+         is told less time passed than really did. */
+      DT = lastNow ? Math.min((now - lastNow) / 1000, 0.05) : 1 / 60;
       lastNow = now;
 
       /* Hovering a print eases the whole scene to 30% speed, K95's
@@ -2790,16 +3053,14 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
       var scrollV = (flowNow - lastFlow) * per60; lastFlow = flowNow;
       bendH = ease(bendH, clamp(spinVel * 0.1, -0.25, 0.25), R_BENDH);
       bendV = ease(bendV, clamp(scrollV * 8, -0.15, 0.15), R_BENDV);
-      mx = ease(mx, mxTo, R_LAYOUT);
-      my = ease(my, myTo, R_LAYOUT);
       render(now || performance.now());
       raf = visible ? requestAnimationFrame(frame) : 0;
     }
 
     if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       window.addEventListener('mousemove', function(e){
-        mxTo = (e.clientX / window.innerWidth  - 0.5) * 2;
-        myTo = (e.clientY / window.innerHeight - 0.5) * -2;
+        /* only where the pointer IS, for the hover plate; nothing here
+           steers the scene any more */
         pointerX = e.clientX; pointerY = e.clientY;
       }, { passive:true });
     }
@@ -2823,7 +3084,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
         if (info) info.classList.remove('is-visible');
       }
     }, { passive:true });
-    var swipeY = null;
+    var swipeY = null, lastSwipeD = 0;
     window.addEventListener('touchstart', function(e){
       swipeY = e.touches[0].clientY;
     }, { passive:true });
@@ -2831,9 +3092,20 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
       if (swipeY === null || !visible) return;
       var d = swipeY - e.touches[0].clientY;
       swipeY = e.touches[0].clientY;
-      spinVel = clamp(spinVel + d * 0.006, -2, 2);
+      lastSwipeD = d;
+      spinVel = clamp(spinVel + d * 0.007, -2, 2);   /* their Ln */
     }, { passive:true });
-    window.addEventListener('touchend', function(){ swipeY = null; }, { passive:true });
+    /* THE FLICK. Letting go is its own event in their build: on touchend
+       they replay the last delta at 3.5x into both the spin and the
+       vertical, so a swipe leaves the ring travelling instead of
+       stopping with your finger. Without it a phone can only ever push
+       the scene as fast as a thumb moves. */
+    window.addEventListener('touchend', function(){
+      if (swipeY !== null && visible && lastSwipeD) {
+        spinVel = clamp(spinVel + lastSwipeD * 0.007 * 3.5, -2, 2);
+      }
+      swipeY = null; lastSwipeD = 0;
+    }, { passive:true });
 
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function(es){
@@ -2872,7 +3144,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
       window.clearTimeout(rsz);
       rsz = window.setTimeout(function(){
         var was = COUNT;
-        measure(); buildWall(); buildLogo();
+        measure(); setWaveAmp(); buildWall(); buildLogo();
         /* turning a phone on its side crosses the breakpoint and changes how
            many cards a ring carries, that needs a rebuild, not a resize */
         if (COUNT !== was) buildCards();
