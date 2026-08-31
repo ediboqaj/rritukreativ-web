@@ -1692,6 +1692,26 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
       w.classList.add('is-cover');
       window.setTimeout(function(){ location.href = href; }, 700);
     };
+
+    /* back/forward: the browser can hand this page back from the bfcache
+       exactly as it was left, which is mid-departure, with the sheet
+       covering everything. No script re-runs on a bfcache restore, so
+       nothing lifts it and the page reads as bare background. pageshow
+       is the one event that still fires, so uncover from there, on the
+       same double-rAF-plus-timer the arrival path uses. */
+    window.addEventListener('pageshow', function(ev){
+      if (!ev.persisted || !w) return;
+      document.documentElement.classList.remove('wipe-in');
+      var shown = false;
+      var reveal = function(){
+        if (shown) return;
+        shown = true;
+        w.classList.remove('is-cover');
+        w.classList.add('is-enter');
+      };
+      requestAnimationFrame(function(){ requestAnimationFrame(reveal); });
+      window.setTimeout(reveal, 120);
+    });
   })();
 
   (function intro(){

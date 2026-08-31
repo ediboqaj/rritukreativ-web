@@ -605,7 +605,7 @@ function buildFooter(){
     +     '<li><a href="' + SITE_ROOT + 'contacts/"><span data-roll>Contact</span></a></li>'
     +   '</ul></div>'
     +   '<div class="fcol" data-reveal="up"><p class="label">Studio</p>'
-    +     '<p>Rruga Shembull 12<br>1001 Tiranë, AL<br>+355 69 000 0000</p></div>'
+    +     '<p>54 Rexhai Surroi<br>Prizren 20000, Kosovo<br>+383 49 370 057</p></div>'
     +   '<div class="fcol" data-reveal="up"><p class="label">Social</p><ul>'
     +     socialLinks()
     +   '</ul></div>'
@@ -1591,10 +1591,37 @@ function initPongHero(){
     }
   }
 
-  function loop(){
+  /* FIXED TIMESTEP.
+     This used to call update() once per animation frame, and update()
+     moves the ball a whole `speed` per call, so the rally ran at
+     whatever the panel refreshes at: 2.4x too fast on a 144Hz desktop,
+     4x on a 240Hz one, and the type was cleared before anyone had read
+     it. The mark layer had the same bug and was fixed by scaling its
+     lerps by dt, but that cure does not work here. Every collision rule
+     in update() is written around a step of exactly `speed`: the radius
+     is derived from it so the ball can never skip a cell of the type,
+     and the paddle and wall reflections assume about one step of
+     overlap. A step that changes size frame to frame brings back both
+     the tunnelling and the sticky-ball cases the comments above spent
+     so long removing.
+
+     So keep the step fixed at 60Hz and let an accumulator decide how
+     many steps a frame has earned. 60Hz runs exactly as it always did,
+     and every faster panel now matches it. */
+  var STEP = 1000 / 60, acc = 0, last = 0;
+
+  function loop(now){
     raf = 0;
     if (!visible) return;
-    update(); draw(true);
+    if (!last) last = now;
+    acc += now - last;
+    last = now;
+    /* Never pay back a long gap all at once. A hidden tab or a stalled
+       main thread would otherwise return owing hundreds of steps and
+       teleport the ball across the type, clearing it in one frame. */
+    if (acc > STEP * 4) acc = STEP * 4;
+    while (acc >= STEP){ update(); acc -= STEP; }
+    draw(true);
     raf = requestAnimationFrame(loop);
   }
 
@@ -1613,7 +1640,9 @@ function initPongHero(){
     new IntersectionObserver(function(es){
       visible = es[0].isIntersecting;
       heroLive(visible);
-      if (visible && !raf && !reduce) raf = requestAnimationFrame(loop);
+      /* last=0 so the first frame back measures a fresh dt instead of
+         the whole time the hero spent scrolled past */
+      if (visible && !raf && !reduce){ last = 0; raf = requestAnimationFrame(loop); }
     }, { rootMargin:'0px' }).observe(host);
   }
 
@@ -2186,7 +2215,7 @@ function initMotion(){
   var cursor = document.getElementById('cursor');
   var cursorLabel = document.getElementById('cursorLabel');
   if (cursor && window.matchMedia('(hover: hover)').matches){
-    var tx = 0, ty = 0, cx = 0, cy = 0, raf = null;
+    var tx = 0, ty = 0, cx = 0, cy = 0, raf = null, cLast = 0;
     window.addEventListener('mousemove', function(e){
       tx = e.clientX; ty = e.clientY;
       cursor.classList.add('is-visible');
@@ -2197,11 +2226,22 @@ function initMotion(){
        shadows it for the WHOLE function, including onScroll below.
        Reading loop.block there then threw on every page and took the
        rest of site.js with it. */
-    var chase = function(){
-      cx += (tx - cx) * 0.2;
-      cy += (ty - cy) * 0.2;
+    var chase = function(now){
+      var dt = cLast ? Math.min((now - cLast) / 1000, 1 / 30) : 1 / 60;
+      cLast = now;
+      /* In seconds, not in frames. This closed a flat .2 of the gap per
+         FRAME, so the dot trailed the pointer half as far on a 144Hz
+         panel as on a 60Hz one. Rate is the old factor converted:
+         -60*ln(1-.2), same conversion the mark layer uses. */
+      var k = 1 - Math.exp(-13.389 * dt);
+      cx += (tx - cx) * k;
+      cy += (ty - cy) * k;
       cursor.style.transform = 'translate(' + cx.toFixed(2) + 'px,' + cy.toFixed(2) + 'px)';
-      raf = (Math.abs(tx - cx) > 0.1 || Math.abs(ty - cy) > 0.1) ? requestAnimationFrame(chase) : null;
+      if (Math.abs(tx - cx) > 0.1 || Math.abs(ty - cy) > 0.1){
+        raf = requestAnimationFrame(chase);
+      } else {
+        raf = null; cLast = 0;    /* next flick measures a fresh dt */
+      }
     };
     document.addEventListener('mouseleave', function(){ cursor.classList.remove('is-visible'); });
     document.addEventListener('mouseover', function(e){
@@ -2302,6 +2342,26 @@ function initMotion(){
     wipe.style.transition = '';
     wipe.classList.add('is-in');
     window.setTimeout(function(){ location.href = href; }, 700);
+  });
+
+  /* back/forward: the browser can hand this page back from the bfcache
+     exactly as it was left, which is mid-departure, with the sheet
+     covering everything at z-index 1150. Nothing re-runs on a bfcache
+     restore, so nothing lifts it and the page reads as bare background.
+     pageshow is the one event that still fires, so uncover from there,
+     on the same double-rAF-plus-timer the arrival path uses. */
+  window.addEventListener('pageshow', function(ev){
+    if (!ev.persisted || !wipe) return;
+    document.documentElement.classList.remove('wipe-in');
+    var shown = false;
+    var reveal = function(){
+      if (shown) return;
+      shown = true;
+      wipe.classList.remove('is-in');
+      wipe.classList.add('is-out');
+    };
+    requestAnimationFrame(function(){ requestAnimationFrame(reveal); });
+    window.setTimeout(reveal, 120);
   });
 }
 
