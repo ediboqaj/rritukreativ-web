@@ -905,6 +905,20 @@ body.is-focusing .card-info{ opacity:0; }
   button:hover .roll .char-bot{ transform:translateY(0); }
 }
 
+
+/* ---- touch targets, see the note in assets/css/site.css -------------
+   The home page carries its own copy of the bar and the menu, so it
+   needs its own copy of this. Measured at 402x874: the brand link is
+   23px tall and each social link in the menu is 23. */
+@media (hover:none),(pointer:coarse){
+  .nav__logo{ padding-block:11px; margin-block:-11px; }
+  .mobile-menu__social-link{ padding-block:11px; margin-block:-11px; }
+  .nav__menu-btn{ padding-block:12px; }
+  /* Rings / Spiral. 39px, docked at the bottom of a phone where the
+     thumb actually lands, and the only control on the whole page. */
+  .mode{ padding-block:13px; }
+}
+
 /* ============================================================
    INTRO
    K95's cold open, mechanism for mechanism. A sheet of paper

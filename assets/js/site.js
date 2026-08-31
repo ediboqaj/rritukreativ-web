@@ -590,8 +590,8 @@ function buildFooter(){
     '<footer class="footer">'
     + '<div class="footer__cta wrap">'
     +   '<p class="footer__kick label" data-reveal="up"><span class="dot"></span>Have a project in mind?</p>'
-    +   '<a class="footer__mail" href="mailto:hello@rritukreativ.com" data-reveal="up">'
-    +     '<span class="footer__mail-text">hello@rritukreativ.com</span>'
+    +   '<a class="footer__mail" href="mailto:hello@rritukreativ.studio" data-reveal="up">'
+    +     '<span class="footer__mail-text">hello@rritukreativ.studio</span>'
     +     '<svg class="footer__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
     +       '<path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" '
     +             'stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -617,9 +617,6 @@ function buildFooter(){
     +   '<p class="label">© 2026 Rritu Kreativ Studio</p>'
     +   '<p class="label">Brand &amp; digital design</p>'
     +   '<p class="label">NIPT 00000000000</p>'
-    + '</div>'
-    + '<div class="footer__mark" aria-hidden="true" data-reveal="up">'
-    +   '<svg viewBox="0 0 1000 517"><path fill-rule="evenodd" fill="#e6e415" d="' + MARK_D + '"/></svg>'
     + '</div>'
     + '</footer>';
 }
@@ -2502,7 +2499,7 @@ function initStudioIndex(){
    nothing signed up for and sends nothing to a third party. Fill in
    CONTACT_ENDPOINT and it POSTs there instead; nothing else changes.
    ========================================================== */
-var CONTACT_TO = 'hello@rritukreativ.com';
+var CONTACT_TO = 'hello@rritukreativ.studio';
 var CONTACT_ENDPOINT = '';        /* e.g. 'https://formspree.io/f/xxxxxxxx' */
 
 function initContact(){

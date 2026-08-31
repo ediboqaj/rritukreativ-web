@@ -732,6 +732,25 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
 @media (max-width:900px){
   .work-tag{ padding:9px 16px 9px 13px; gap:9px; }
 }
+/* On a phone this pill was the width of the SCREEN and 89px tall, laid
+   across the middle of the grid, hanging 12px off the right edge and
+   hiding two of the prints it was there to name. The cause is the
+   category line: a project carrying five of them sets "Branding, Web
+   Design, Video, Content Creation, Social Media", which wraps to three
+   lines and drags the pill out to full width.
+
+   Capped, and both lines kept to one. The name is what identifies the
+   work and it survives whole at this width; the categories trail off,
+   which is the right thing to lose, and the full list is on the project
+   page one tap away. min-width:0 on the text column because a flex item
+   will not shrink below its content otherwise, and the ellipsis would
+   never appear. */
+@media (max-width:768px){
+  .work-tag{ max-width:min(320px, calc(100vw - 32px)); }
+  .work-tag > span{ min-width:0; }
+  .work-tag__title,
+  .work-tag__cat{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+}
 
 /* One shared preview for the whole list, K95 ships a single <img> here
    too, not one per row. Pinned to the right edge rather than tracking the
@@ -983,6 +1002,7 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
 @media (prefers-reduced-motion:reduce){
   .lost-links a,.lost-card__media img{ transition:none; }
 }
+
 
 /* ---- process steps -------------------------------------------------
    An accordion, so the section is a scannable list of five until you
@@ -1356,6 +1376,7 @@ textarea.field__input{ resize:vertical; min-height:110px; }
   position:relative; z-index:10;
   margin-top:var(--space-high);
   border-top:1px solid var(--color-line);
+  padding-bottom:56px;
 }
 .footer__cta{ padding-top:var(--space-medium); }
 .footer__kick{ display:flex; align-items:center; gap:10px; margin:0 0 22px; opacity:.6; }
@@ -1453,15 +1474,6 @@ textarea.field__input{ resize:vertical; min-height:110px; }
   display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px 24px;
 }
 .footer__legal .label{ margin:0; opacity:.55; }
-/* Sized from its HEIGHT, not the page width: the mark is roughly 2:1, so
-   width:100% made it ~800px tall on a desktop, a full screen of logo.
-   Capping the height keeps it a sign-off at any viewport. */
-.footer__mark{ padding:var(--space-medium) var(--margin) 56px; }
-.footer__mark svg{
-  display:block; margin:0 auto;
-  width:auto; height:clamp(52px,7vw,116px);
-  opacity:.9;
-}
 
 /* ============================================================
    REDUCED MOTION
@@ -1718,3 +1730,62 @@ body.lightbox-open{ overflow:hidden; }
    IntersectionObserver the hero already runs for its own render loop, so
    this costs nothing extra. */
 body.hero-live .mark-layer{ opacity:0; }
+
+
+/* ---- touch targets --------------------------------------------------
+   AT THE END OF THE FILE ON PURPOSE. These are single-class selectors
+   competing with other single-class selectors, so the cascade is decided
+   on source order, and a `padding` shorthand further down the file beats
+   a `padding-block` further up. The first version of this block sat in
+   the middle and half of it was quietly overridden.
+
+   Measured on a real 402x874 phone with a coarse pointer, not guessed:
+   the brand link in the bar is 23px tall, the social links in the menu
+   23, the footer links 23, the grid/list switch 34, the mail link 35,
+   the Menu button 42, the chips 43. WCAG 2.5.8 sets 24x24 CSS px as the
+   MINIMUM and both platform guidelines ask for 44, so several of these
+   fail even the floor. A 23px target is the one you tap twice on a
+   moving bus.
+
+   Two different techniques, on purpose:
+
+   Where the target sits alone in its own space (the brand link, the
+   mail links, the social row) the padding is cancelled by an equal
+   negative margin: the reach grows, the layout does not move a pixel.
+
+   Where targets are STACKED, the footer columns, that trick would be
+   wrong. Those links are 23px on a 33px pitch, so a 45px hit box would
+   overlap its neighbour and hand taps to the wrong link. There the link
+   is made a block and actually takes the room, which is what a list of
+   links on a phone should do anyway.
+
+   Coarse pointers only. A mouse hits a 23px link perfectly well, and
+   the desktop layout is untouched. */
+@media (hover:none),(pointer:coarse){
+  .nav__logo{ padding-block:11px; margin-block:-11px; }
+  .mobile-menu__social-link{ padding-block:11px; margin-block:-11px; }
+  .contact-mail{ padding-block:8px; margin-block:-8px; }
+  .footer__mail{ padding-block:5px; margin-block:-5px; }
+  /* stacked: these take the space rather than borrowing it */
+  .fcol ul li a{ display:block; padding-block:11px; }
+  /* and these are visibly pills, so they grow for real: a 34px pill
+     reads as small as it taps */
+  .nav__menu-btn{ padding-block:12px; }
+  .chip{ padding-block:11px; }
+  .nav--works .view-btn{ padding-block:13px; }
+  /* the contact rail: the socials are stacked, so they take the room;
+     the phone number is a lone link on its own line and only needs the
+     reach, nothing else on those lines is tappable */
+  .rail-block ul li a{ display:block; padding-block:11px; }
+  .rail-block p a{ padding-block:11px; margin-block:-11px; }
+  /* The client marquee. Its names are real links to real projects, and
+     at 25px they were the smallest targets left on the site. The items
+     grow by 10 top and bottom and the strip gives back the same 10, so
+     the footer's ticker is exactly the height it was and only the reach
+     changed. */
+  .ticker__item{ padding-block:10px; }
+  .footer__ticker{ padding-block:4px; }
+  /* Close, on a photograph filling the screen. 40px, and the one
+     control you cannot afford to miss with a thumb. */
+  .lightbox__close{ padding-block:12px; }
+}
