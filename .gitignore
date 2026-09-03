@@ -48,3 +48,10 @@ __pycache__/
 # no later delete would shrink it. Keep the originals backed up somewhere
 # that is built for them.
 assets/img/work/*/_source/
+
+# Video assets rendered out of the site for social posts. Another pile of
+# binaries the site never serves: ~90MB of transparent PNG frames, and a
+# re-render replaces every one of them. Same reasoning as the photography
+# above — committing them once would sit in the history forever. The
+# renderer is reproducible, the frames are not worth keeping.
+export/

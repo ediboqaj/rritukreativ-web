@@ -616,7 +616,6 @@ function buildFooter(){
     + '<div class="footer__legal">'
     +   '<p class="label">© 2026 Rritu Kreativ Studio</p>'
     +   '<p class="label">Brand &amp; digital design</p>'
-    +   '<p class="label">NIPT 00000000000</p>'
     + '</div>'
     + '</footer>';
 }
@@ -1105,6 +1104,74 @@ function initWorks(){
   /* now that applyFilter exists, copies laid down later can inherit the
      category the reader is on */
   afterRebuild = function(){ applyFilter(activeFilter); };
+
+  /* ---- the float: prints lift toward you with the scroll -----------
+     K95's works grid runs every image through a vertex shader with one
+     uniform, uBendV, that follows scroll velocity, so a flick brings the
+     whole grid toward the lens and it eases back as the scroll dies.
+     Their drive, line for line: a velocity accumulator fed by the raw
+     scroll delta, E += dy * .0034 clamped to ±1.6, and a follower b
+     that closes on E at a frame-normalised rate, u = clamp(dt/140, .08,
+     .22), while E itself decays by 8% a frame. The follower is what the
+     prints ride; the decay is why they keep floating for a moment after
+     the thumb has left the glass.
+
+     Written straight onto each card as an inline transform, not as a
+     custom property on <main>. That was the first version, one write a
+     frame for the whole page, and it measured 32% of a phone's frame
+     budget against 8% at rest: an inherited property dirties every
+     descendant, the thousand-odd nodes of three grid copies, to move
+     thirty-three cards. Thirty-three inline writes dirty thirty-three
+     elements. Only the view that is showing gets them; the other is
+     display:none and would take the write for nothing. Guarded on
+     change, quantised to half a pixel, cleared at rest so the cards
+     drop their layers, and the loop stops once both values have
+     settled. The decay is normalised to 60Hz: as written it was a
+     per-frame number, and a 144Hz panel would have killed the float
+     2.4x sooner. */
+  if (!reduce){
+    var fE = 0, fB = 0, fY = window.scrollY, fT = 0, fRaf = 0, fLast = '', fHost = null;
+    var fWrite = function(host, t){
+      var els = host.getElementsByClassName(host === list ? 'work-row' : 'work-card');
+      for (var i = 0; i < els.length; i++) els[i].style.transform = t;
+    };
+    var fStep = function(now){
+      var dt = fT ? Math.min(now - fT, 40) : 16.7;
+      fT = now;
+      var u = Math.max(0.08, Math.min(0.22, dt / 140));
+      fB += (fE - fB) * u;
+      fE *= Math.pow(0.92, dt / 16.7);
+      if (Math.abs(fE) < 0.001) fE = 0;
+      if (Math.abs(fB) < 0.001) fB = 0;
+      /* 34px of lift and 3 degrees of lean per unit: at the ±1.6 cap
+         that is 54px toward an 1100px lens, a print about 5% larger,
+         and a lean of just under 5 degrees */
+      var lift = Math.round(fB * 34 * 2) / 2;
+      var tilt = Math.round(fB * -3 * 10) / 10;
+      var key = lift + '|' + tilt;
+      var host = (list && list.classList.contains('is-on')) ? list : grid;
+      /* the view was switched mid-float: the one that went dark keeps
+         whatever it was last given, so put it back to rest */
+      if (fHost && fHost !== host) fWrite(fHost, '');
+      fHost = host;
+      if (key !== fLast){
+        fLast = key;
+        fWrite(host, (lift === 0 && tilt === 0) ? ''
+          : 'perspective(1100px) translateZ(' + lift + 'px) rotateX(' + tilt + 'deg)');
+      }
+      if (fE !== 0 || fB !== 0) fRaf = requestAnimationFrame(fStep);
+      else { fRaf = 0; fT = 0; }
+    };
+    window.addEventListener('scroll', function(){
+      var y = window.scrollY, d = y - fY;
+      fY = y;
+      /* wrapLoop throws the page a whole copy up or down to keep the
+         reader in the middle one; that is a seam, not a scroll */
+      if (Math.abs(d) > window.innerHeight) return;
+      fE = Math.max(-1.6, Math.min(1.6, fE + d * 0.0034));
+      if (!fRaf) fRaf = requestAnimationFrame(fStep);
+    }, { passive:true });
+  }
 }
 
 /* ==========================================================
@@ -1853,6 +1920,15 @@ function initLightbox(){
   });
   box.querySelector('.lightbox__scrim').addEventListener('click', close);
   box.querySelector('.lightbox__close').addEventListener('click', close);
+
+  /* An image left open when you navigate away comes back open: the
+     bfcache restores this page exactly as it was, and nothing re-runs to
+     shut it. The buttons would still work, but arriving back at a
+     full-screen photograph you did not ask for is not the page anyone
+     pressed Back for. Same reasoning as the homepage's stale card. */
+  window.addEventListener('pageshow', function(){
+    if (box.classList.contains('is-open')) close();
+  });
   box.querySelector('.lightbox__nav--prev').addEventListener('click', function(){ show(at - 1); });
   box.querySelector('.lightbox__nav--next').addEventListener('click', function(){ show(at + 1); });
 
@@ -2572,7 +2648,7 @@ function initContact(){
       clockEl.textContent = t.time;
       /* the hours printed underneath, read back out of the same clock */
       var open = ['Mon','Tue','Wed','Thu','Fri'].indexOf(t.weekday) > -1 &&
-                 t.hour >= 9 && t.hour < 18;
+                 t.hour >= 9 && t.hour < 17;
       nowEl.classList.toggle('is-open', open);
       stateEl.textContent = open ? 'In the studio' : 'Out of hours';
     }, false);

@@ -504,6 +504,19 @@ main{ position:relative; z-index:10; }
 .cursor.is-big .cursor__label{ opacity:1; }
 @media (hover:none),(pointer:coarse){ .cursor{ display:none; } }
 
+/* The dot REPLACES the arrow instead of trailing it, so the native cursor
+   goes. Scoped to the devices that actually get the dot: the rule above
+   drops .cursor on touch, and a screen with neither would leave nothing
+   to aim with. `*` and !important because cursor:pointer is set in
+   several places here (the mode switch, the nav button) and each would
+   otherwise win on specificity and put the arrow back. Kept in step with
+   the same block in site.css. */
+@media (hover:hover) and (pointer:fine){
+  *{ cursor:none !important; }
+  input[type="text"], input[type="email"], input[type="tel"],
+  input[type="search"], input[type="url"], textarea{ cursor:text !important; }
+}
+
 /* ============================================================
    3D SCROLL GALLERY
    A cylinder of grid panels you fly down, with project cards
@@ -2192,7 +2205,17 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
        the same code path and still moves: with a single strip the
        parabola samples at its centre, arch = 1 and tangent = 0, so the
        whole sheet slides in Z instead of curling. A depth pulse rather
-       than a bend, for a thirty-sixth of the work. */
+       than a bend, for a thirty-sixth of the work.
+
+       Tried at 1x3, so the swipe axis would curl the way K95's 12x8
+       mesh does on a phone: 85% of the frame budget against 67%, the
+       extra 216 compositor layers alone cost more than the curl was
+       worth on a 76px print. The swing a phone gets instead is a
+       rotateX on the whole card, driven by the same bendV, see TILT_K:
+       the print leans into the direction of the flick and eases back,
+       which at this size reads as the same gesture, and it rides the
+       transform that is written for every card anyway, so it costs
+       nothing. */
     var STRIPS = COARSE ? 1 : 4, BANDS = COARSE ? 1 : 4;
     var cards = [];
 
@@ -2620,7 +2643,21 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
     var wheelBusy = 0;                          /* hover holdoff, ms      */
     var lastTe = null, vel = 0;                 /* mark lean response     */
     var bendH = 0, bendV = 0, lastFlow = 0;     /* K95's uBendH / uBendV */
-    var lastBendH = NaN, lastBendV = NaN;       /* NaN so frame one writes */
+    var BEND_Q = 4;                             /* px of depth per step   */
+    /* The swipe-axis bend, scaled up on a phone. K95's clamp is the same
+       .15 on every device, but their panel fills a third of a phone
+       screen where ours is a 56x76px print, so the same fraction of a
+       sheet is a fraction of the pixels; 1.8x puts the curl of a flick
+       back at about the depth theirs shows, ten to twelve pixels. */
+    var BENDV_GAIN = COARSE ? 1.8 : 1;
+    /* degrees of card lean per unit of bendV, phones only: at the .15
+       clamp that is 9 degrees, the whole print swinging into the flick
+       where a desktop's mesh curls instead. Zero on desktop: there the
+       bend is already in the sheet, and a tilt on top of it is twice
+       the same gesture. */
+    var TILT_K = COARSE ? 60 : 0;
+    var lastBowPx = NaN, lastBowV = NaN;        /* NaN so frame one writes */
+    var lastBendWrite = 0;                      /* ms, see render()       */
     function clamp(v, lo, hi){ return v < lo ? lo : v > hi ? hi : v; }
 
     /* ---- easing, in seconds rather than in frames -------------------
@@ -2842,10 +2879,48 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
          and is the single most expensive thing in the frame. */
       if (Math.abs(bendH) < 2e-3) bendH = 0;
       if (Math.abs(bendV) < 2e-3) bendV = 0;
-      if (bendH !== lastBendH || bendV !== lastBendV) {
-        lastBendH = bendH; lastBendV = bendV;
 
-        var bowPx = -bendH * CARD_W * 0.66;
+      /* QUANTISED, and RATE-LIMITED. Traced while scrolling, this one
+         write was the whole frame: the four properties inherit through
+         every tile on every card, and each write costs a style pass
+         over the ~1000-element gallery, about 12ms on a desktop. The
+         eases fed it a new value on every frame, most of them a few
+         hundredths of a pixel apart, and the main thread sat at 100%
+         for the length of every scroll, which is the "laggy in movement"
+         a fast machine could feel and a 144Hz panel could never keep up
+         with. Measured: the bend written unconditionally, 102% of the
+         frame budget while scrolling; not written at all, 22%.
+
+         So the bow is held to 4px steps of depth, with a deadband: the
+         level only moves once the raw value is a full step away from
+         it, so a bow hovering near a boundary cannot flap between two
+         levels and pay for a write each way. translateZ is real depth
+         and the 2D scale never touches it, so at this perspective 4px
+         moves the middle of a sheet by about a pixel against its edges
+         and a single strip by a quarter of one: nothing to see on a
+         print that is turning anyway, and a scroll's worth of bend is
+         now a handful of writes instead of a hundred. And no more than
+         one write per 12ms: a 120 or 144Hz panel gets the same sixty
+         updates a second a 60Hz one does, rather than paying for the
+         style pass twice as often to move the sheet by nothing.
+
+         The snap to exactly flat always gets through, whatever the
+         clock says, or a card could sit with a residual bow after the
+         scroll had stopped. */
+      var rawBow  = -bendH * CARD_W * 0.66;
+      var rawBowV = -bendV * CARD_H * 0.5 * BENDV_GAIN;
+      var bowPx = lastBowPx, bowV = lastBowV;
+      /* `!(a < b)` rather than `a >= b`: lastBowPx starts as NaN so the
+         first frame has to fall through and write */
+      if (!(Math.abs(rawBow  - lastBowPx) < BEND_Q)) bowPx = Math.round(rawBow  / BEND_Q) * BEND_Q;
+      if (!(Math.abs(rawBowV - lastBowV)  < BEND_Q)) bowV  = Math.round(rawBowV / BEND_Q) * BEND_Q;
+      if (bendH === 0) bowPx = 0;
+      if (bendV === 0) bowV  = 0;
+      var flat = (bowPx === 0 && bowV === 0);
+      if ((bowPx !== lastBowPx || bowV !== lastBowV) &&
+          (flat || now - lastBendWrite >= 12)) {
+        lastBowPx = bowPx; lastBowV = bowV; lastBendWrite = now;
+
         gal.style.setProperty('--bend', bowPx.toFixed(2) + 'px');
         /* And the tangent, which has to be derived rather than guessed
            or the strips stand as flat plates at stepped depths instead
@@ -2861,7 +2936,6 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
            A shallower arch than the sideways one: K95 clamp this axis at
            .15 against .25, about 7% of the panel's height rather than
            16% of its width, so it ripples rather than folds. */
-        var bowV = -bendV * CARD_H * 0.5;
         gal.style.setProperty('--bendV', bowV.toFixed(2) + 'px');
         /* Sign flips against the X case: rotateX sends +y (down, in CSS)
            toward the viewer where rotateY sends +x away, so the tangent
@@ -2975,6 +3049,9 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
         c.el.style.transform =
           'rotateY(' + deg.toFixed(2) + 'deg)' +
           ' translate3d(0,' + y.toFixed(1) + 'px,' + RCm.toFixed(0) + 'px)' +
+          /* after the translate, so it turns the print about its own
+             horizontal axis where it sits on the ring, not the ring */
+          (TILT_K ? ' rotateX(' + (bendV * TILT_K).toFixed(2) + 'deg)' : '') +
           /* the 1/CARD_K that puts the supersampled sheet back to its
              finished size; the entrance rides in on the same scale, the
              print settling the last few percent as it fades up */
@@ -3250,6 +3327,30 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
          is still settling as the sheet comes up behind it, and the two
          read as one move rather than a pause between two. */
       window.setTimeout(function(){ coverAndGo(href); }, 430);
+    });
+
+    /* Back/forward hands this page back from the bfcache exactly as it was
+       left, and a card click leaves it mid-flight: the .card-fly print
+       parked over everything at z-index 1140, body.is-focusing still
+       dimming the ring and hiding .stage__ui behind it, and `flying`
+       still latched true so no later click does anything. Nothing
+       re-runs on a bfcache restore, so you come back to a photograph
+       with no controls and no way to dismiss it.
+
+       Until the wipe learned to lift itself on pageshow, the sheet was
+       covering all of this and it read as a blank purple page instead.
+       Same restore, second symptom.
+
+       Not gated on event.persisted: a fresh load has no flight to clear,
+       so this costs nothing there and also covers the restores that
+       don't set the flag. */
+    window.addEventListener('pageshow', function(){
+      flying = false;
+      document.body.classList.remove('is-focusing');
+      var stale = document.querySelectorAll('.card-fly');
+      for (var i = 0; i < stale.length; i++){
+        if (stale[i].parentNode) stale[i].parentNode.removeChild(stale[i]);
+      }
     });
 
     var modeBtns = stage.querySelectorAll('.mode');

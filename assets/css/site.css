@@ -441,6 +441,26 @@ main{ position:relative; z-index:10; }
 .cursor.is-big .cursor__label{ opacity:1; }
 @media (hover:none),(pointer:coarse){ .cursor{ display:none; } }
 
+/* The dot REPLACES the arrow instead of trailing it, so the native cursor
+   goes. Scoped to the devices that actually get the dot: the rule above
+   drops .cursor on touch, and a screen with neither would leave nothing
+   to aim with.
+
+   `*` and !important because cursor:pointer is set in a dozen places
+   (chips, buttons, the range input, zoom-in on project images, zoom-out
+   in the lightbox) and every one of those would otherwise win on
+   specificity and put the arrow back under exactly the elements you
+   most want it gone from.
+
+   Text fields keep their I-beam. Over an input the caret is real
+   information about where typing will land, and a 12px dot cannot
+   carry it. */
+@media (hover:hover) and (pointer:fine){
+  *{ cursor:none !important; }
+  input[type="text"], input[type="email"], input[type="tel"],
+  input[type="search"], input[type="url"], textarea{ cursor:text !important; }
+}
+
 /* ============================================================
    MOTION UTILITIES (same as home)
    ============================================================ */
@@ -815,6 +835,17 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
 }
 
 .work-card{ display:block; color:var(--color-white); text-decoration:none; }
+/* THE FLOAT. K95 push every print on their works grid along Z by a value
+   that follows scroll velocity: scroll and the work lifts toward you,
+   stop and it settles back over half a second, reverse and it sinks.
+   Their shader moves vertices; here initWorks() writes an inline
+   transform on each card and list row per frame while the value is
+   moving, and clears it at rest, so there is nothing for a rule here
+   to carry. perspective() goes on the element itself, not on the grid,
+   so each print scales about its own centre instead of the ones at the
+   edges sliding sideways. The small rotateX leans the print into its
+   direction of travel, which is the part that reads as a swing on a
+   phone. initWorks() does not run the float under reduced motion. */
 /* Their prints sit at slight angles, a side effect of the lens warp the
    WebGL grid runs through. Static CSS can't warp, but the cant is the
    part you read as their look, so each card gets its own small one and
