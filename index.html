@@ -9,6 +9,16 @@
      crisp on a 2x screen; the PNG is the fallback for anything that
      will not take an SVG icon. Both are built from the same traced RR
      path the footer uses, so the mark has one definition on the site. -->
+<!-- The type, preloaded ahead of the stylesheet that asks for it.
+     Discovered only after the CSS parsed, the three faces landed late
+     enough that the swap out of Helvetica reflowed the page ~370ms in:
+     on studio that moved the hero 5px and scored a layout shift of
+     0.35, which is a quarter of the way into Google's failing band.
+     Regular, medium and bold latin, which is everything above the fold;
+     latin-ext follows normally, since it only carries the accents. -->
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/poppins-400-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/poppins-500-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/poppins-700-latin.woff2" crossorigin>
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/img/favicon-180.png">
@@ -310,29 +320,15 @@ body.menu-open{ overflow:hidden; }
   text-transform:uppercase; letter-spacing:.08em;
 }
 .nav__logo b{ font-weight:700; }
-.nav__links{
-  grid-column:5 / span 5;
-  display:flex; gap:clamp(18px,2.4vw,44px);
-  margin:0; padding:0; list-style:none;
-}
-.nav__link{
-  display:inline-flex; align-items:center; gap:8px;
-  color:var(--color-white); text-decoration:none;
-  font-size:.875rem; text-transform:uppercase; letter-spacing:.06em;
-  cursor:pointer;
-}
-.nav__link-dot{
-  width:5px; height:5px; border-radius:50%;
-  background:var(--color-white);
-  opacity:0; transform:scale(.4);
-  transition:opacity .3s var(--ease), transform .3s var(--ease);
-}
-.nav__link:hover .nav__link-dot{ opacity:1; transform:scale(1); }
-
-/* The bar carries the mark and one button, nothing else, K95's
-   arrangement. Everything that was strung across it lives in the
-   overlay now. */
-.nav__links{ display:none; }
+/* No links in the bar. It carries the mark and one button, K95's own
+   arrangement, and everything else lives in the overlay, which is also
+   what keeps the bar from ever colliding with the view switch centred
+   on works. The three <li>s and the rules that dressed them used to sit
+   here under display:none; they are deleted rather than hidden, because
+   a hidden link is still a tab stop waiting to be re-enabled by accident
+   and it reads, to whoever edits the nav next, as something in use.
+   git show HEAD:assets/css/site.css has them if the bar ever wants
+   links back. */
 
 /* K95's own pill, values and all: glass over a 10px blur, a hairline
    border, fully round, 13px medium uppercase. */
@@ -368,7 +364,10 @@ body.menu-open{ overflow:hidden; }
   transition:transform .35s cubic-bezier(.4,0,.2,1);
   transition-delay:calc(var(--i,0) * 40ms);   /* a beat per letter */
 }
-.nav__btn-char:first-child{ margin-right:7px; }
+/* The gap belongs to the DOT, not to the first letter of whichever
+   word is showing: unscoped, this put 7px after the C and the button
+   read C LOSE. Only the menu phrase carries a dot. */
+.nav__btn-phrase--menu .nav__btn-char:first-child{ margin-right:7px; }
 .nav__menu-dot{
   width:6px; height:6px; border-radius:50%;
   background:var(--color-white);
@@ -403,9 +402,13 @@ body.menu-open{ overflow:hidden; }
   backdrop-filter:blur(50px) saturate(140%);
   -webkit-backdrop-filter:blur(50px) saturate(140%);
   opacity:0; pointer-events:none;
-  transition:opacity .4s ease;
+  /* visibility as well as inert: it is what keeps the links out of the
+     tab order in a browser too old for inert, and the 0s delay holds it
+     visible for the length of the fade out. */
+  visibility:hidden;
+  transition:opacity .4s ease, visibility 0s linear .4s;
 }
-.mobile-menu.is-open{ opacity:1; pointer-events:auto; }
+.mobile-menu.is-open{ opacity:1; pointer-events:auto; visibility:visible; transition:opacity .4s ease, visibility 0s; }
 .mobile-menu__links{
   position:absolute; left:0; right:0; top:50%;
   transform:translateY(-50%);
@@ -504,18 +507,19 @@ main{ position:relative; z-index:10; }
 .cursor.is-big .cursor__label{ opacity:1; }
 @media (hover:none),(pointer:coarse){ .cursor{ display:none; } }
 
-/* The dot REPLACES the arrow instead of trailing it, so the native cursor
-   goes. Scoped to the devices that actually get the dot: the rule above
-   drops .cursor on touch, and a screen with neither would leave nothing
-   to aim with. `*` and !important because cursor:pointer is set in
-   several places here (the mode switch, the nav button) and each would
-   otherwise win on specificity and put the arrow back. Kept in step with
-   the same block in site.css. */
-@media (hover:hover) and (pointer:fine){
-  *{ cursor:none !important; }
-  input[type="text"], input[type="email"], input[type="tel"],
-  input[type="search"], input[type="url"], textarea{ cursor:text !important; }
-}
+/* The native cursor stays. It was hidden here for a while so a screen
+   recording would show only the dot; on a live site that leaves a
+   visitor with no pointer at all if the script has not run yet, or has
+   failed. To hide it again for a recording, this is the whole rule:
+
+     @media (hover:hover) and (pointer:fine){
+       *{ cursor:none !important; }
+       input[type="text"], input[type="email"], input[type="tel"],
+       input[type="search"], input[type="url"], textarea{ cursor:text !important; }
+     }
+
+   The `*` and the !important are both needed: cursor:pointer is set in
+   a dozen places and every one of them would otherwise win. */
 
 /* ============================================================
    3D SCROLL GALLERY
@@ -1117,11 +1121,6 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
 <!-- ================= NAV ================= -->
 <header class="nav grid" id="nav">
   <a class="nav__logo" href="#top"><b>Rritu</b>&nbsp;Kreativ</a>
-  <ul class="nav__links">
-    <li><a class="nav__link" href="works/"><span data-roll>All works</span><span class="nav__link-dot"></span></a></li>
-    <li><a class="nav__link" href="studio/"><span data-roll>Studio</span><span class="nav__link-dot"></span></a></li>
-    <li><a class="nav__link" href="contacts/"><span data-roll>Contact</span><span class="nav__link-dot"></span></a></li>
-  </ul>
   <button class="nav__menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="mobileMenu">Menu</button>
 </header>
 
@@ -1129,6 +1128,13 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
 <nav class="mobile-menu" id="mobileMenu" aria-hidden="true"></nav>
 
 <main id="top">
+
+  <!-- The page had no <h1> at all. The gallery IS the headline, but it
+       is drawn rather than typed, so the site's most important page
+       opened with nothing that states its subject to a search engine or
+       a screen reader. Hidden rather than shown: the ring of prints is
+       still the opening statement, this only says so in words. -->
+  <h1 class="sr-only">Rritu Kreativ Studio, brand and digital design in Prizren, Kosovo</h1>
 
   <!-- ================= WORKS: 3D SCROLL GALLERY =================
        The tunnel walls and the cards are both generated in JS so the
@@ -3472,12 +3478,19 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
   function setMenu(open){
     menu.classList.toggle('is-open', open);
     menu.setAttribute('aria-hidden', String(!open));
+    /* aria-hidden alone does not remove the links from the tab order.
+       Closed, the overlay still held three menu links and three social
+       links, so tabbing from the logo went through six things nobody
+       could see, on every page. inert takes them out of the tab order,
+       the pointer path and the accessibility tree at once. */
+    if (open) menu.removeAttribute('inert'); else menu.setAttribute('inert', '');
     btn.setAttribute('aria-expanded', String(open));
     /* a class, NOT textContent, writing text here would throw away
        the two phrases the roll animates between */
     btn.classList.toggle('is-open', open);
     document.body.classList.toggle('menu-open', open);
   }
+  setMenu(false);                       /* closed, and inert from the start */
   btn.addEventListener('click', function(){ setMenu(!menu.classList.contains('is-open')); });
   /* delegated: the links are generated above, so binding each one
      would depend on this running after the build */

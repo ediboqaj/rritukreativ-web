@@ -1,0 +1,18 @@
+# Rritu Kreativ Studio
+#
+# Everything is public and everything is meant to be found: this file
+# exists to say so plainly, and to point at the sitemap, which is the
+# part a crawler actually benefits from.
+#
+# The two Disallow lines are the folders that hold no page. _source is
+# the full-resolution photography (not deployed, but named here in case
+# it ever is by accident), and /export/ the video frames.
+
+User-agent: *
+Allow: /
+Disallow: /assets/img/work/*/_source/
+Disallow: /export/
+
+# Absolute, because a sitemap reference has to be. Change the host here
+# and in sitemap.xml together if the domain turns out to be different.
+Sitemap: https://rritukreativ.studio/sitemap.xml

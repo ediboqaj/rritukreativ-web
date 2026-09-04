@@ -202,30 +202,15 @@ img{ max-width:100%; }
   text-transform:uppercase; letter-spacing:.08em;
 }
 .nav__logo b{ font-weight:700; }
-.nav__links{
-  grid-column:5 / span 5;
-  display:flex; gap:clamp(18px,2.4vw,44px);
-  margin:0; padding:0; list-style:none;
-}
-.nav__link{
-  display:inline-flex; align-items:center; gap:8px;
-  color:var(--color-white); text-decoration:none;
-  font-size:.875rem; text-transform:uppercase; letter-spacing:.06em;
-  cursor:pointer;
-}
-.nav__link-dot{
-  width:5px; height:5px; border-radius:50%;
-  background:var(--color-white);
-  opacity:0; transform:scale(.4);
-  transition:opacity .3s var(--ease), transform .3s var(--ease);
-}
-.nav__link:hover .nav__link-dot,
-.nav__link.is-current .nav__link-dot{ opacity:1; transform:scale(1); }
-/* The bar carries the mark and one button, nothing else, K95's
-   arrangement. Everything that was strung across it lives in the
-   overlay now, which also means nothing in the bar can ever collide
-   with the view switch that sits centred on works. */
-.nav__links{ display:none; }
+/* No links in the bar. It carries the mark and one button, K95's own
+   arrangement, and everything else lives in the overlay, which is also
+   what keeps the bar from ever colliding with the view switch centred
+   on works. The three <li>s and the rules that dressed them used to sit
+   here under display:none; they are deleted rather than hidden, because
+   a hidden link is still a tab stop waiting to be re-enabled by accident
+   and it reads, to whoever edits the nav next, as something in use.
+   git show HEAD:assets/css/site.css has them if the bar ever wants
+   links back. */
 
 
 /* The bar is a 12 column grid on a wide screen and a FOUR column one
@@ -274,7 +259,10 @@ img{ max-width:100%; }
   /* each letter leaves a beat after the one before it */
   transition-delay:calc(var(--i,0) * 40ms);
 }
-.nav__btn-char:first-child{ margin-right:7px; }
+/* The gap belongs to the DOT, not to the first letter of whichever
+   word is showing: unscoped, this put 7px after the C and the button
+   read C LOSE. Only the menu phrase carries a dot. */
+.nav__btn-phrase--menu .nav__btn-char:first-child{ margin-right:7px; }
 .nav__menu-dot{
   width:6px; height:6px; border-radius:50%;
   background:var(--color-white);
@@ -329,9 +317,13 @@ img{ max-width:100%; }
   backdrop-filter:blur(50px) saturate(140%);
   -webkit-backdrop-filter:blur(50px) saturate(140%);
   opacity:0; pointer-events:none;
-  transition:opacity .4s ease;
+  /* visibility as well as inert: it is what keeps the links out of the
+     tab order in a browser too old for inert, and the 0s delay holds it
+     visible for the length of the fade out. */
+  visibility:hidden;
+  transition:opacity .4s ease, visibility 0s linear .4s;
 }
-.mobile-menu.is-open{ opacity:1; pointer-events:auto; }
+.mobile-menu.is-open{ opacity:1; pointer-events:auto; visibility:visible; transition:opacity .4s ease, visibility 0s; }
 
 .mobile-menu__links{
   position:absolute; left:0; right:0; top:50%;
@@ -441,25 +433,19 @@ main{ position:relative; z-index:10; }
 .cursor.is-big .cursor__label{ opacity:1; }
 @media (hover:none),(pointer:coarse){ .cursor{ display:none; } }
 
-/* The dot REPLACES the arrow instead of trailing it, so the native cursor
-   goes. Scoped to the devices that actually get the dot: the rule above
-   drops .cursor on touch, and a screen with neither would leave nothing
-   to aim with.
+/* The native cursor stays. It was hidden here for a while so a screen
+   recording would show only the dot; on a live site that leaves a
+   visitor with no pointer at all if the script has not run yet, or has
+   failed. To hide it again for a recording, this is the whole rule:
 
-   `*` and !important because cursor:pointer is set in a dozen places
-   (chips, buttons, the range input, zoom-in on project images, zoom-out
-   in the lightbox) and every one of those would otherwise win on
-   specificity and put the arrow back under exactly the elements you
-   most want it gone from.
+     @media (hover:hover) and (pointer:fine){
+       *{ cursor:none !important; }
+       input[type="text"], input[type="email"], input[type="tel"],
+       input[type="search"], input[type="url"], textarea{ cursor:text !important; }
+     }
 
-   Text fields keep their I-beam. Over an input the caret is real
-   information about where typing will land, and a 12px dot cannot
-   carry it. */
-@media (hover:hover) and (pointer:fine){
-  *{ cursor:none !important; }
-  input[type="text"], input[type="email"], input[type="tel"],
-  input[type="search"], input[type="url"], textarea{ cursor:text !important; }
-}
+   The `*` and the !important are both needed: cursor:pointer is set in
+   a dozen places and every one of them would otherwise win. */
 
 /* ============================================================
    MOTION UTILITIES (same as home)
@@ -1370,7 +1356,29 @@ textarea.field__input{ resize:vertical; min-height:110px; }
   line-height:1.42; letter-spacing:0;
 }
 .proj-sec figure{ margin:var(--space-medium) 0 0; }
-.proj-sec img{ display:block; width:100%; background:var(--color-paper); }
+.proj-sec img{
+  display:block;
+  /* Width and height on the tag reserve the box before the bytes land,
+     so all this has to do is fit the picture to the screen and fade it
+     in once it decodes (see fadeIn() in site.js).
+
+     The cap is the point. A 1240x1550 frame at full column width came
+     out 810px tall in a 900px window, and the offset one 900px in 900:
+     photographs you can never see whole, however far you scroll. It is
+     applied to the WIDTH, worked back from the ratio the tag carries in
+     --ar, because nothing is cropped that way, and because an <img> set
+     to width:auto measures zero until it has loaded, which collapses
+     the reserved box all over again.
+
+     78vh is the hero height, so every photograph on the page answers to
+     one measure. On a phone the cap never binds: a portrait at 370px
+     wide is 462px tall, well inside it. */
+  width:min(100%, calc(78vh * var(--ar, 1.6))); height:auto;
+  margin-left:auto; margin-right:auto;
+  background:var(--color-paper);
+  transition:opacity .7s var(--ease-k95);
+}
+.proj-sec img.is-loading{ opacity:0; }
 .fig-two{
   display:grid; grid-template-columns:1fr 1fr;
   column-gap:var(--gap); row-gap:var(--gap);
@@ -1378,6 +1386,14 @@ textarea.field__input{ resize:vertical; min-height:110px; }
   padding:0 var(--margin);
 }
 .fig-two figure{ margin:0; }
+/* Once the 78vh cap bites, a photograph is narrower than the column it
+   sits in, and centred it drifts inward off the page margin. The slack
+   belongs in the middle gutter instead: the pair keeps the outer edges
+   of the page, and the offset frame stays anchored to the right margin
+   it is offset towards. */
+.fig-two figure:first-child img{ margin-left:0; margin-right:auto; }
+.fig-two figure:last-child img{ margin-left:auto; margin-right:0; }
+.fig-offset img{ margin-left:auto; margin-right:0; }
 @media (max-width:640px){ .fig-two{ grid-template-columns:1fr; } }
 .fig-offset{ margin-top:var(--space-medium); }
 .fig-offset figure{ grid-column:6 / span 7; margin:0; }
@@ -1423,6 +1439,13 @@ textarea.field__input{ resize:vertical; min-height:110px; }
   font-size:clamp(30px,4.8vw,86px);
   letter-spacing:-.01em; line-height:1.15;
   padding-bottom:.1em;
+}
+/* At the 30px floor the address plus its arrow measured 382px inside a
+   354px column on a 402px phone, so the arrow was clipped by the edge
+   of the screen. Below 520px it scales with the viewport instead: 22px
+   at 402, 20px on a 360px phone, both of which fit. */
+@media (max-width:520px){
+  .footer__mail{ font-size:clamp(17px,5.6vw,30px); }
 }
 .footer__mail-text{ transition:color .35s var(--ease-k95); }
 /* A rule that wipes in from the left, rather than the whole address
@@ -1694,8 +1717,10 @@ body.lightbox-open{ overflow:hidden; }
 .kin__item img{
   display:block; width:100%; aspect-ratio:16/10; object-fit:cover;
   background:var(--color-paper);
-  transition:transform .7s var(--ease-k95);
+  transition:transform .7s var(--ease-k95), opacity .7s var(--ease-k95);
 }
+/* same decode fade as the case-study photographs above */
+.kin__item img.is-loading{ opacity:0; }
 /* the crop, not the box, a card that changes size would push the row */
 .kin__item{ overflow:hidden; }
 .kin__item:hover img{ transform:scale(1.04); }

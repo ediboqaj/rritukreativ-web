@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Rritu Kreativ Studio.
+
+  A sitemap has to carry absolute URLs, so the host is written out
+  fifteen times below. It is taken from the address in the footer
+  (hello@rritukreativ.studio) and is the one thing here to check
+  before this goes live: if the domain is different, change it here
+  and in robots.txt, and add og:url and a canonical link to each
+  page while you are at it, since those are waiting on the same
+  answer.
+
+  The project URLs carry ?p=<slug>. That is a real, crawlable URL
+  and the slug is the folder name under assets/img/work, so a new
+  client needs one line adding here as well as an entry in the
+  PROJECTS array. No <lastmod>: an invented date is worse than
+  none, and nothing here tracks a real one yet.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://rritukreativ.studio/</loc>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://rritukreativ.studio/works/</loc>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://rritukreativ.studio/studio/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rritukreativ.studio/contacts/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rritukreativ.studio/project/?p=bauvision-sanierung</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rritukreativ.studio/project/?p=casper-go</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rritukreativ.studio/project/?p=hotel-centrum</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rritukreativ.studio/project/?p=inkfection-tattoo</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rritukreativ.studio/project/?p=nook95</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rritukreativ.studio/project/?p=restaurant-centrum</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rritukreativ.studio/project/?p=selita</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rritukreativ.studio/project/?p=sunna-collection</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rritukreativ.studio/project/?p=twinrims</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rritukreativ.studio/project/?p=utopia-rooftop</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rritukreativ.studio/project/?p=vas-office</loc>
+    <priority>0.7</priority>
+  </url>
+</urlset>

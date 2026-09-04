@@ -1250,12 +1250,43 @@ function initProject(){
      page, 01, 02, 03, 04, rather than by section, so the folder reads
      as a sequence. The layout variant decides how many a section takes,
      hence a running counter rather than an index off `k`. */
+  /* A photograph fades in as it decodes. The figure's own reveal has
+     usually finished by the time a lazy file arrives, so without this
+     the picture appears at full strength in a box that has already
+     animated. The class is added here rather than in the markup: an
+     <img> that started at opacity 0 in the stylesheet would stay
+     invisible for anyone whose load event never came. */
+  function fadeIn(root){
+    var imgs = root.querySelectorAll('img');
+    for (var i = 0; i < imgs.length; i++) (function(im){
+      if (im.complete && im.naturalWidth) return;      /* already cached */
+      im.classList.add('is-loading');
+      var done = function(){ im.classList.remove('is-loading'); };
+      im.addEventListener('load', done);
+      im.addEventListener('error', done);              /* fallback still shows */
+    })(imgs[i]);
+  }
   var shot = 0;
-  function fig(w, h, wide){
+  /* w/h are the real pixels of the file that goes in this slot, and
+     they are written onto the <img>. Without them the browser cannot
+     know a lazy photograph's height until the bytes land, so every
+     figure below the fold sat at 0px and then shoved the rest of the
+     page down as it decoded: the images are three fixed shapes per
+     slot (see the render script), so the box can be reserved exactly.
+     picsum is only the fallback, so it is asked for a half-size copy
+     of the same ratio. */
+  function fig(w, h){
     shot++;
     var file = work(q, (shot < 10 ? '0' : '') + shot + '.webp');
-    var fb = photo('kern' + q + '-' + shot, w, h);
-    return '<img src="' + file + '" data-fb="' + fb + '" alt="" loading="lazy">';
+    var fb = photo('kern' + q + '-' + shot, Math.round(w / 2), Math.round(h / 2));
+    return '<img src="' + file + '" data-fb="' + fb + '" alt=""'
+      + ' loading="lazy" decoding="async"'
+      + ' width="' + w + '" height="' + h + '"'
+      /* the stylesheet caps every photograph at 78vh, and it does it
+         by width, because an <img> with width:auto measures 0 until
+         it has loaded and the reserved box collapses again. This is
+         the shape it needs to work that out. */
+      + ' style="--ar:' + (w / h).toFixed(4) + '">';
   }
   SECTIONS.forEach(function(s, k){
     var sec = document.createElement('section');
@@ -1274,19 +1305,20 @@ function initProject(){
     var variant = ['full','two','offset'][(q + k) % 3];
     if (variant === 'full'){
       html += '<figure class="fig-full wrap" data-reveal="up">'
-        + fig(1800, 1050) + '</figure>';
+        + fig(2800, 1630) + '</figure>';
     } else if (variant === 'two'){
       html += '<div class="fig-two">'
-        + '<figure data-reveal="up">' + fig(760, 950) + '</figure>'
-        + '<figure data-reveal="up">' + fig(760, 950) + '</figure>'
+        + '<figure data-reveal="up">' + fig(1240, 1550) + '</figure>'
+        + '<figure data-reveal="up">' + fig(1240, 1550) + '</figure>'
         + '</div>';
     } else {
       html += '<div class="fig-offset grid">'
-        + '<figure data-reveal="up">' + fig(1100, 1300) + '</figure>'
+        + '<figure data-reveal="up">' + fig(1700, 2010) + '</figure>'
         + '</div>';
     }
     sec.innerHTML = html;
     wireMissing(sec);
+    fadeIn(sec);
     body.appendChild(sec);
   });
 
@@ -1338,6 +1370,7 @@ function initProject(){
               + '</a></li>';
           }).join('') + '</ul>';
       wireMissing(band);
+      fadeIn(band);
       body.appendChild(band);
     }
   }
@@ -2270,6 +2303,12 @@ function initMotion(){
     if (!btn || !menu) return;
     menu.classList.toggle('is-open', open);
     menu.setAttribute('aria-hidden', String(!open));
+    /* aria-hidden alone does not remove the links from the tab order.
+       Closed, the overlay still held three menu links and three social
+       links, so tabbing from the logo went through six things nobody
+       could see, on every page. inert takes them out of the tab order,
+       the pointer path and the accessibility tree at once. */
+    if (open) menu.removeAttribute('inert'); else menu.setAttribute('inert', '');
     btn.setAttribute('aria-expanded', String(open));
     /* a class, NOT textContent, writing text here would throw away the
        two phrases the roll animates between */
@@ -2277,6 +2316,7 @@ function initMotion(){
     document.body.classList.toggle('menu-open', open);
   }
   if (btn && menu){
+    setMenu(false);                       /* closed, and inert from the start */
     btn.addEventListener('click', function(){ setMenu(!menu.classList.contains('is-open')); });
     /* The wipe holds the old page on screen for most of a second, so a
        menu left open is a menu you watch sit there through the whole

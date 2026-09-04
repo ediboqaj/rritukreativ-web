@@ -31,7 +31,17 @@
 <meta name="twitter:description" content="Start a project with Rritu Kreativ Studio.">
 <meta name="twitter:image" content="assets/img/og/share-contact.jpg">
 <script>try{if(sessionStorage.getItem('k-wipe')==='1')document.documentElement.classList.add('wipe-in')}catch(e){}</script>
-<link rel="stylesheet" href="../assets/css/site.css?v=20f7accb">
+<!-- The type, preloaded ahead of the stylesheet that asks for it.
+     Discovered only after the CSS parsed, the three faces landed late
+     enough that the swap out of Helvetica reflowed the page ~370ms in:
+     on studio that moved the hero 5px and scored a layout shift of
+     0.35, which is a quarter of the way into Google's failing band.
+     Regular, medium and bold latin, which is everything above the fold;
+     latin-ext follows normally, since it only carries the accents. -->
+<link rel="preload" as="font" type="font/woff2" href="../assets/fonts/poppins-400-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../assets/fonts/poppins-500-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../assets/fonts/poppins-700-latin.woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/site.css?v=2deb21d1">
 </head>
 <body data-page="contacts">
 
@@ -42,11 +52,6 @@
 
 <header class="nav grid" id="nav">
   <a class="nav__logo" href="../"><b>Rritu</b>&nbsp;Kreativ</a>
-  <ul class="nav__links">
-    <li><a class="nav__link" href="../works/"><span data-roll>All works</span><span class="nav__link-dot"></span></a></li>
-    <li><a class="nav__link" href="../studio/"><span data-roll>Studio</span><span class="nav__link-dot"></span></a></li>
-    <li><a class="nav__link is-current" href="../contacts/"><span data-roll>Contact</span><span class="nav__link-dot"></span></a></li>
-  </ul>
   <button class="nav__menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="mobileMenu">Menu</button>
 </header>
 
@@ -148,6 +153,6 @@
 
 <div id="siteFooter"></div>
 <div class="cursor" id="cursor"><span class="cursor__label" id="cursorLabel"></span></div>
-<script src="../assets/js/site.js?v=124c84f7"></script>
+<script src="../assets/js/site.js?v=a5cc3500"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Studio | Rritu Kreativ Studio</title>
-<meta name="description" content="Rritu Kreativ Studio is an independent brand and digital design practice.">
+<meta name="description" content="An independent brand and digital design practice in Prizren, Kosovo. Branding, web, video, content and social media, delivered by one studio.">
 <!-- Tab icon. SVG first because it is one shape at any size and stays
      crisp on a 2x screen; the PNG is the fallback for anything that
      will not take an SVG icon. Both are built from the same traced RR
@@ -21,17 +21,27 @@
 <meta property="og:site_name" content="Rritu Kreativ Studio">
 <meta property="og:locale" content="en_GB">
 <meta property="og:title" content="Studio | Rritu Kreativ Studio">
-<meta property="og:description" content="How we work, from the first visit to the hundredth post.">
+<meta property="og:description" content="Five disciplines in one team, and how a project runs from the first site visit to ongoing support.">
 <meta property="og:image" content="assets/img/og/share-studio.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Rritu Kreativ Studio">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Studio | Rritu Kreativ Studio">
-<meta name="twitter:description" content="How we work, from the first visit to the hundredth post.">
+<meta name="twitter:description" content="Five disciplines in one team, and how a project runs from the first site visit to ongoing support.">
 <meta name="twitter:image" content="assets/img/og/share-studio.jpg">
 <script>try{if(sessionStorage.getItem('k-wipe')==='1')document.documentElement.classList.add('wipe-in')}catch(e){}</script>
-<link rel="stylesheet" href="../assets/css/site.css?v=20f7accb">
+<!-- The type, preloaded ahead of the stylesheet that asks for it.
+     Discovered only after the CSS parsed, the three faces landed late
+     enough that the swap out of Helvetica reflowed the page ~370ms in:
+     on studio that moved the hero 5px and scored a layout shift of
+     0.35, which is a quarter of the way into Google's failing band.
+     Regular, medium and bold latin, which is everything above the fold;
+     latin-ext follows normally, since it only carries the accents. -->
+<link rel="preload" as="font" type="font/woff2" href="../assets/fonts/poppins-400-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../assets/fonts/poppins-500-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../assets/fonts/poppins-700-latin.woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/site.css?v=2deb21d1">
 </head>
 <body data-page="studio">
 
@@ -42,11 +52,6 @@
 
 <header class="nav grid" id="nav">
   <a class="nav__logo" href="../"><b>Rritu</b>&nbsp;Kreativ</a>
-  <ul class="nav__links">
-    <li><a class="nav__link" href="../works/"><span data-roll>All works</span><span class="nav__link-dot"></span></a></li>
-    <li><a class="nav__link is-current" href="../studio/"><span data-roll>Studio</span><span class="nav__link-dot"></span></a></li>
-    <li><a class="nav__link" href="../contacts/"><span data-roll>Contact</span><span class="nav__link-dot"></span></a></li>
-  </ul>
   <button class="nav__menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="mobileMenu">Menu</button>
 </header>
 
@@ -69,7 +74,7 @@
   </div>
 
   <section class="wrap">
-    <p class="lede" data-reveal="words">Rritu Kreativ Studio is an independent brand and digital design practice based in Prizren. We work with the places people actually walk into: hotels and rooftops, restaurants and bars, studios and workshops. We look after the whole of a brand rather than one piece of it. Branding / Web / Video / Content / Social.</p>
+    <p class="lede" data-reveal="words">Rritu Kreativ Studio is an independent brand and digital design consultancy based in Prizren, Kosovo. We partner with hospitality and lifestyle businesses, from hotels and rooftops to restaurants, bars and workshops, and take responsibility for the brand in its entirety rather than any single component. Branding / Web / Video / Content / Social.</p>
   </section>
 
   <section class="section about grid">
@@ -107,9 +112,9 @@
       </aside>
     </div>
     <div class="about__text">
-      <p class="label section__kick" data-reveal="up">How we work</p>
-      <p class="about__p" data-reveal="words">The index beside this is the whole argument. Almost nobody who came to us bought just one thing. The hotel that wanted an identity also needed its rooms photographed, a site built, and a feed kept running long after both.</p>
-      <p class="about__p" data-reveal="words">So we are set up to answer all of it from one room. Branding, web, video, content and social sit together rather than in five separate places, which is why the sign over the door, the page that loads on a phone and the photograph someone scrolls past at midnight can be drawn by people who have stood in the room. Most of those rooms are a short walk from us, in Prizren.</p>
+      <p class="label section__kick" data-reveal="up">Approach</p>
+      <p class="about__p" data-reveal="words">The figures alongside reflect the way our clients engage us. Few briefs are limited to a single deliverable: a hotel that commissions an identity will also require photography of its rooms, a website, and the continued management of its social channels well beyond launch.</p>
+      <p class="about__p" data-reveal="words">The studio is structured accordingly. Branding, web, video, content and social media are held within one team rather than distributed across separate suppliers, so that signage, digital and photography are produced to a single standard by people with direct knowledge of the property. Most of those properties are within walking distance of our studio in Prizren.</p>
     </div>
   </section>
 
@@ -120,17 +125,17 @@
            categories in PROJECTS, so the filter on the works page and
            this list can never tell a visitor different things. The
            descriptions are copy to review. -->
-      <li class="service" data-reveal="up"><span class="service__num label">01</span><span class="service__name">Branding</span><span class="service__desc">Visual identity, logo systems and the guidelines that keep a brand coherent everywhere it appears.</span></li>
-      <li class="service" data-reveal="up"><span class="service__num label">02</span><span class="service__name">Web design</span><span class="service__desc">Sites designed and built in-house: interface, motion and a responsive build that holds up on a phone.</span></li>
-      <li class="service" data-reveal="up"><span class="service__num label">03</span><span class="service__name">Video</span><span class="service__desc">Production, editing and motion graphics, cut for the places the work will actually be watched.</span></li>
-      <li class="service" data-reveal="up"><span class="service__num label">04</span><span class="service__name">Content creation</span><span class="service__desc">Photography, art direction and copy, shot and written for a brand rather than borrowed from a library.</span></li>
-      <li class="service" data-reveal="up"><span class="service__num label">05</span><span class="service__name">Social media management</span><span class="service__desc">Planning, publishing and community management, so the feed keeps the voice the identity set.</span></li>
+      <li class="service" data-reveal="up"><span class="service__num label">01</span><span class="service__name">Branding</span><span class="service__desc">Visual identity, logotype systems and the guidelines that keep a brand consistent wherever it appears.</span></li>
+      <li class="service" data-reveal="up"><span class="service__num label">02</span><span class="service__name">Web design</span><span class="service__desc">Sites designed and built in-house: interface, motion and a responsive build that performs on a phone.</span></li>
+      <li class="service" data-reveal="up"><span class="service__num label">03</span><span class="service__name">Video</span><span class="service__desc">Production, editing and motion graphics, prepared for the platforms the work will be seen on.</span></li>
+      <li class="service" data-reveal="up"><span class="service__num label">04</span><span class="service__name">Content creation</span><span class="service__desc">Photography, art direction and copywriting produced for the brand rather than sourced from a stock library.</span></li>
+      <li class="service" data-reveal="up"><span class="service__num label">05</span><span class="service__name">Social media management</span><span class="service__desc">Planning, publishing and community management, so the channel keeps the voice the identity establishes.</span></li>
     </ul>
   </section>
 
   <section class="section wrap">
     <p class="label section__kick" data-reveal="up">Process</p>
-    <h2 class="display-title" data-reveal="words">How it works</h2>
+    <h2 class="display-title" data-reveal="words">How a project runs</h2>
     <!-- Five steps, opened one at a time. The copy is written from what
          the projects in PROJECTS actually involved: nobody bought a
          single thing, most of the work runs on after launch, and the
@@ -141,42 +146,42 @@
       <li class="step is-open" data-reveal="up">
         <h3 class="step__head"><button class="step__btn" type="button" aria-expanded="true" aria-controls="stepP1">
           <span class="step__num label">01</span>
-          <span class="step__name">We come and look</span>
+          <span class="step__name">On-site research</span>
           <span class="step__sign" aria-hidden="true"></span>
         </button></h3>
-        <div class="step__panel" id="stepP1"><div><p class="step__p">Before anything is drawn we spend time in the place. How people arrive, where they choose to sit, what the light does after eight, what the staff already call things. Most of what ends up in an identity is in the room before we get there, and the job is noticing it.</p></div></div>
+        <div class="step__panel" id="stepP1"><div><p class="step__p">Every project begins in the space itself: how guests arrive, where they choose to sit, how the light behaves after eight, the language the staff already use. Much of what belongs in an identity is present in the room before we start, and the work is recognising it.</p></div></div>
       </li>
       <li class="step" data-reveal="up">
         <h3 class="step__head"><button class="step__btn" type="button" aria-expanded="false" aria-controls="stepP2">
           <span class="step__num label">02</span>
-          <span class="step__name">We agree one direction</span>
+          <span class="step__name">A single direction</span>
           <span class="step__sign" aria-hidden="true"></span>
         </button></h3>
-        <div class="step__panel" id="stepP2"><div><p class="step__p">One route, not three to choose between. We show where the brand should sit and why, in the form it will really be seen in: a sign above a door, a menu on a table, a phone screen at midnight. This is the cheap place to change your mind, so it is where we take the time.</p></div></div>
+        <div class="step__panel" id="stepP2"><div><p class="step__p">We present one considered route rather than three to choose between, setting out where the brand should sit and why, in the form it will genuinely be seen in: a sign above a door, a menu on a table, a phone screen at midnight. Revisions cost least at this stage, so this is where we take the time.</p></div></div>
       </li>
       <li class="step" data-reveal="up">
         <h3 class="step__head"><button class="step__btn" type="button" aria-expanded="false" aria-controls="stepP3">
           <span class="step__num label">03</span>
-          <span class="step__name">We make all of it</span>
+          <span class="step__name">Production</span>
           <span class="step__sign" aria-hidden="true"></span>
         </button></h3>
-        <div class="step__panel" id="stepP3"><div><p class="step__p">Identity, the website, the photography, the video, the first weeks of posts. Making them together is the whole point: the pictures are shot for the layouts they will sit in, and the site is built around photographs that exist rather than ones we hope you will send later.</p></div></div>
+        <div class="step__panel" id="stepP3"><div><p class="step__p">Identity, website, photography, video and the first weeks of social content are produced together. That is deliberate: the images are shot for the layouts they will occupy, and the site is built around photography that exists rather than material promised later.</p></div></div>
       </li>
       <li class="step" data-reveal="up">
         <h3 class="step__head"><button class="step__btn" type="button" aria-expanded="false" aria-controls="stepP4">
           <span class="step__num label">04</span>
-          <span class="step__name">We hand it over properly</span>
+          <span class="step__name">Handover</span>
           <span class="step__sign" aria-hidden="true"></span>
         </button></h3>
-        <div class="step__panel" id="stepP4"><div><p class="step__p">Files you can open, a site you can edit yourself, and the rules written plainly enough that whoever is posting on a Saturday night can follow them without ringing anyone. A brand only holds if the people using it every day can use it.</p></div></div>
+        <div class="step__panel" id="stepP4"><div><p class="step__p">You receive editable files, a website you can maintain yourself, and guidelines written plainly enough for whoever is posting on a Saturday night to follow without calling us. A brand only holds if the people using it every day are able to use it.</p></div></div>
       </li>
       <li class="step" data-reveal="up">
         <h3 class="step__head"><button class="step__btn" type="button" aria-expanded="false" aria-controls="stepP5">
           <span class="step__num label">05</span>
-          <span class="step__name">We stay on</span>
+          <span class="step__name">Ongoing support</span>
           <span class="step__sign" aria-hidden="true"></span>
         </button></h3>
-        <div class="step__panel" id="stepP5"><div><p class="step__p">Most of what we do is ongoing. A feed planned a month ahead, new photography as the seasons and the menu change, a site that keeps getting updated. An identity nobody keeps feeding stops being one within a season, which is why so much of the index above is content and social rather than logos.</p></div></div>
+        <div class="step__panel" id="stepP5"><div><p class="step__p">Most of our work continues after launch: a content calendar planned a month ahead, new photography as the seasons and the menu change, a site that is kept current. An identity nobody maintains stops being one within a season, which is why so much of the index above is content and social rather than logos.</p></div></div>
       </li>
     </ol>
   </section>
@@ -222,6 +227,6 @@
 
 <div id="siteFooter"></div>
 <div class="cursor" id="cursor"><span class="cursor__label" id="cursorLabel"></span></div>
-<script src="../assets/js/site.js?v=124c84f7"></script>
+<script src="../assets/js/site.js?v=a5cc3500"></script>
 </body>
 </html>
