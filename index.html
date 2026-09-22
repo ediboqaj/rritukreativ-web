@@ -532,8 +532,19 @@ main{ position:relative; z-index:10; }
    so on load the pinned scene is taller than the screen and its
    bottom is under the chrome. svh is the visible height and, unlike
    dvh, does not move while you scroll. */
+/* FIXED, NOT STICKY. The scroll wraps forever (see wrapScroll), so the
+   pin was stuck at top:0 for the life of the page and sticky bought
+   nothing fixed does not, and on iOS Safari it cost the 3D. A 3D test
+   ring in a fixed box drew round on an iPhone (iOS 18.7) while this
+   gallery, in a sticky one, drew flat: every card pressed onto one
+   plane, the wall a square grid. Safari's own geometry still reported
+   the cards in depth (heights 63 to 358px), so the style was right and
+   the flattening happened where it composites a sticky layer, whose
+   position the scroll thread moves. Fixed takes that path out.
+   Nothing above it carries a transform or filter, so fixed really is
+   fixed to the viewport. */
 .stage__pin{
-  position:sticky; top:0;
+  position:fixed; top:0; left:0; right:0;
   height:100vh; height:100svh; height:100svh;
   overflow:hidden;
 }
@@ -672,6 +683,16 @@ body.is-focusing .card-info{ opacity:0; }
      from the inside. */
   backface-visibility:visible;
 }
+/* The tiles of a card that is not curling carry no transform at all, so
+   they are not compositing layers, only paint. A card curls while it is
+   in view at the front or sides of the ring, where a bend can be seen;
+   see BEND PER CARD in render(). */
+.bend-per-card .card:not(.is-curl) .card__band,
+.bend-per-card .card:not(.is-curl) .card__strip{ transform:none; }
+/* and flat, or every band is still a 3D participant the compositor has
+   to depth-sort, with or without a transform: 864 of them on a phone */
+.bend-per-card .card:not(.is-curl) .card__band{ transform-style:flat; }
+
 /* --- the idle wave ---------------------------------------------------
    K95's sheets are never still. On top of the two arches their vertex
    shader carries a slow ripple with a phase of its own per panel:
@@ -1660,6 +1681,26 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
   /* set by pageWipe(), called by the gallery's card flight */
   var coverAndGo = function(href){ location.href = href; };
 
+  /* Rebuild the 3D scene once it is really on screen; the gallery sets
+     rebuildScene (see rebuild3D there for what it does and why).
+
+     iOS Safari builds this scene flat on some loads: every card pressed
+     onto one plane, the wall a square grid. Logged on an iPhone (iOS
+     18.7) reload by reload, it came out 3D, flat, flat, flat, and a
+     rebuild brought the depth back every time; with these calls in, a
+     run of reloads came out 3D on every one. The likely trigger is the
+     intro's scroll lock (body.intro-open, overflow:hidden) coming off
+     at the moment the scene appears, so the rebuilds sit there: when
+     the lock lifts, when the intro is gone, and once after arriving
+     from another page, which has no lock but is cheap to cover. Two
+     frames' grace so Safari has finished reworking the scroll. */
+  var rebuildScene = null;
+  function settle3D(){
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      if (rebuildScene) rebuildScene();
+    }); });
+  }
+
   var ARRIVED = false;
   try {
     ARRIVED = sessionStorage.getItem('k-wipe') === '1';
@@ -1681,6 +1722,9 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
          backstops it or the page would sit covered until focused */
       requestAnimationFrame(function(){ requestAnimationFrame(lift); });
       window.setTimeout(lift, 120);
+      /* no intro and no scroll lock on this path, but the same repair
+         once the sheet has cleared, in case the fault is not the lock */
+      window.setTimeout(function(){ settle3D(); }, 1100);
     } else {
       document.documentElement.classList.remove('wipe-in');
     }
@@ -1899,6 +1943,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
               /* the page is on screen from here, holding the scroll
                  through the reveal reads as a dead site */
               document.body.classList.remove('intro-open');
+              settle3D();
               if (!box) return;
               /* reach the furthest corner from the hole's centre, +4% */
               var sx = Math.max(1, Math.max(box.cx, innerWidth  - box.cx) * 2 / box.w * 1.04);
@@ -1914,6 +1959,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
           window.setTimeout(function(){
             document.body.classList.remove('intro-open');
             el.remove();
+            settle3D();
           }, 420);   /* the sheet is empty by now; this is just cleanup */
         }, 60 + HOLE);
       }, 140);
@@ -2028,7 +2074,13 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
          Rows stay far apart because portrait sees a ~113 degree VERTICAL
          field (the price of a sane horizontal one on a 1:2.2 screen), and
          at desktop spacing four rows stack up at once into a flat grid. */
-      var cfg = wv < 500 ? { fov:70, z:7.5, r:5.2, w:1.5,  h:2.04, row:9 }
+      /* Phone cards 1.35x what they were (w 1.5, h 2.04). At the old size
+         the middle band measured 36px on a 402px screen, 9% of the width,
+         against the 14% noted above: prints you had to squint at. 2.02
+         keeps the same 0.735 shape and still leaves 1.6 units of the
+         3.63 each of the nine slots gets around the ring, so neighbours
+         on the far arc do not touch. */
+      var cfg = wv < 500 ? { fov:70, z:7.5, r:5.2, w:2.02, h:2.75, row:9 }
               : wv < 1024 ? { fov:60, z:11,  r:6.5, w:1.32, h:1.76, row:4 }
               :             { fov:50, z:13,  r:7.8, w:1.54, h:2.09, row:7 };
 
@@ -2173,26 +2225,50 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
          were nudged. The wall divides almost continuously, so it is the
          axis that can afford to follow. */
       var hSpace = wallH / Math.max(4, Math.round(wallH / vSpace));
-      /* one screen pixel of wire, measured back out to where the wall is */
-      var lw = far.toFixed(2);
+      /* THE WALL IS BUILT SMALL AND SCALED UP, by 1/WALL_K.
+
+         Each panel is a composited 3D layer, and a browser rasterises a
+         3D layer once, at its full layout size times the pixel ratio,
+         because it cannot tell which part of a rotated plane will be on
+         screen. Full size, one panel on a 402px iPhone was 160x4288px,
+         a 480x12864 texture at 3x: taller than most phone GPUs will take
+         in one piece, and thirty of them came to ~707MB. A retina Mac
+         paid ~570MB, an iPad ~611MB. That is not a budget Safari will
+         grant a page; when it runs out it drops the 3D and composites
+         the scene flat, which is the ring collapsed into one band across
+         the middle and the wall a square grid, and why it only happened
+         sometimes: it depended on what else the phone was holding.
+
+         All that texture was being spent on hairlines that the
+         perspective then shrinks by 1/far, never less than ~2.3x at the
+         screen edge and 3-4x straight ahead. So raster at 1.25/far of the
+         size: dead centre that is still 1.25 texture pixels per screen
+         pixel, at the edges it is a hair under one, on lines that are
+         one pixel of low-contrast blue. Memory goes with the square:
+         ~83MB on that iPhone, ~115MB on the Mac. */
+      var WALL_K = Math.max(0.25, Math.min(1, 1.25 / far));
+      /* one screen pixel of wire, measured back out to where the wall is,
+         then into the panel's own shrunken units */
+      var lw = (far * WALL_K).toFixed(2);
       var wire =
         'linear-gradient(90deg, rgba(0,0,40,.65) 0 ' + lw + 'px, transparent ' + lw + 'px),' +
         'linear-gradient(0deg,  rgba(0,0,40,.65) 0 ' + lw + 'px, transparent ' + lw + 'px)';
       for (var s = 0; s < SEGS; s++) {
         var seg = document.createElement('div');
         seg.className = 'seg';
-        seg.style.width  = segW + 'px';
-        seg.style.height = wallH + 'px';
-        seg.style.marginLeft = (-segW / 2) + 'px';
-        seg.style.marginTop  = (-wallH / 2) + 'px';
+        seg.style.width  = (segW * WALL_K) + 'px';
+        seg.style.height = (wallH * WALL_K) + 'px';
+        seg.style.marginLeft = (-segW * WALL_K / 2) + 'px';
+        seg.style.marginTop  = (-wallH * WALL_K / 2) + 'px';
         seg.style.backgroundImage = wire;
         /* half-tile offset keeps the wires off the panel seams,
            where they'd double up into heavy bands */
-        seg.style.backgroundSize = vSpace + 'px ' + hSpace + 'px';
-        seg.style.backgroundPosition = (vSpace / 2) + 'px ' + (hSpace / 2) + 'px';
+        seg.style.backgroundSize = (vSpace * WALL_K) + 'px ' + (hSpace * WALL_K) + 'px';
+        seg.style.backgroundPosition = (vSpace * WALL_K / 2) + 'px ' + (hSpace * WALL_K / 2) + 'px';
         /* stand the panel on the cylinder at its angle, facing the axis */
         seg.style.transform =
-          'rotateY(' + (s / SEGS * 360) + 'deg) translateZ(' + (-RW) + 'px)';
+          'rotateY(' + (s / SEGS * 360) + 'deg) translateZ(' + (-RW) + 'px)'
+          + ' scale(' + (1 / WALL_K).toFixed(4) + ')';
         tunnel.appendChild(seg);
         segEls.push({ el: seg, ang: s / SEGS * TAU, op: '' });
       }
@@ -2203,26 +2279,30 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
     /* Enough to read as a curve at card size, few enough to stay cheap:
        4x4 on a ~114x155 sheet is 28x39px a tile and the facets vanish.
 
-       A PHONE GETS 1x1, which is to say no bend at all. Measure it
-       before restoring the grid: a card there is 56x76px, so the full
-       bow is nine pixels spread over three strips nineteen wide,
-       nothing anyone can see, bought with a style recalc across 324
-       tiles on every frame of every scroll. One tile per card keeps
-       the same code path and still moves: with a single strip the
-       parabola samples at its centre, arch = 1 and tangent = 0, so the
-       whole sheet slides in Z instead of curling. A depth pulse rather
-       than a bend, for a thirty-sixth of the work.
+       A PHONE GETS THE SAME 4x4, and the bend K95 give theirs. Their
+       sheets curl when you scroll, and both ways at once, because a
+       swipe feeds the spin (the sideways arch) and the scroll (the
+       vertical one) together. 3x3 was tried first and read as three
+       flat facets on a print that passes the lens at 190px; 4x4 cost
+       the same, measured (60fps both, main thread within noise of the
+       rigid 1x1 it replaced), because of how the bend is written (BEND
+       PER CARD, in render()). A desktop has always had the same 4x4.
 
-       Tried at 1x3, so the swipe axis would curl the way K95's 12x8
-       mesh does on a phone: 85% of the frame budget against 67%, the
-       extra 216 compositor layers alone cost more than the curl was
-       worth on a 76px print. The swing a phone gets instead is a
-       rotateX on the whole card, driven by the same bendV, see TILT_K:
-       the print leans into the direction of the flick and eases back,
-       which at this size reads as the same gesture, and it rides the
-       transform that is written for every card anyway, so it costs
-       nothing. */
-    var STRIPS = COARSE ? 1 : 4, BANDS = COARSE ? 1 : 4;
+       History, for whoever weighs this again. A phone was 1x1 for a
+       long time, because every earlier phone mesh was too dear: 1x3 cost
+       85% of the frame budget against 67%. What made it dear was never
+       the tiles; it was driving them through custom properties on the
+       gallery, which re-styles every tile of every card on every frame
+       of a scroll, and gives every tile of every card a 3D transform and
+       so a compositing layer of its own, all the time. Per card
+       takes both away: the values go onto a card, and only onto the
+       cards in the front half of the ring. The rigid 1x1 board could
+       only tilt, and a tilt, however well sprung, is not a curl. */
+    var STRIPS = 4, BANDS = 4;
+    /* The bend is written onto each card, not the gallery, and only onto
+       the prints in view at the front and sides; see BEND PER CARD in
+       render(). The class switches the idle tiles flat. */
+    gal.classList.add('bend-per-card');
     var cards = [];
 
     /* How deep the idle wave runs. K95 displace 0.016 of a world unit
@@ -2408,6 +2488,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
                      ringAng:0, ringY:0, spiAng:0, spiY:0, mDelay:0,
                      enter:0, opStr:'', eDelay: 380 + rnd(i + 31) * 820,
                      phase: rnd(i + 7) * TAU,
+                     curl: false, bendGen: -1,
                      /* which client this card is, so the mark can read
                         the colour of whichever one is nearest the lens */
                      pi: i % PROJECTS.length });
@@ -2649,21 +2730,24 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
     var wheelBusy = 0;                          /* hover holdoff, ms      */
     var lastTe = null, vel = 0;                 /* mark lean response     */
     var bendH = 0, bendV = 0, lastFlow = 0;     /* K95's uBendH / uBendV */
-    var BEND_Q = 4;                             /* px of depth per step   */
-    /* The swipe-axis bend, scaled up on a phone. K95's clamp is the same
-       .15 on every device, but their panel fills a third of a phone
-       screen where ours is a 56x76px print, so the same fraction of a
-       sheet is a fraction of the pixels; 1.8x puts the curl of a flick
-       back at about the depth theirs shows, ten to twelve pixels. */
-    var BENDV_GAIN = COARSE ? 1.8 : 1;
-    /* degrees of card lean per unit of bendV, phones only: at the .15
-       clamp that is 9 degrees, the whole print swinging into the flick
-       where a desktop's mesh curls instead. Zero on desktop: there the
-       bend is already in the sheet, and a tilt on top of it is twice
-       the same gesture. */
-    var TILT_K = COARSE ? 60 : 0;
+    /* px of depth per step. It was 4 while one write re-styled every tile
+       on the page and had to be rationed, then 1 on a phone once a write
+       only reached the cards curling; and 1 still stair-stepped, since a
+       calm curl only travels 5-8px, so every step was an eighth of the
+       whole movement. A quarter pixel of depth is below anything visible
+       and still keeps a bow at rest from being rewritten every frame. */
+    var BEND_Q = 0.25;
+    /* The prints that sweep past the lens, a little smaller on phones.
+       Seen from 7.5 units out with a 5.2 unit ring, the nearest card
+       projects at 5.5x the farthest: at the size a phone card has now
+       that was 248px of a 402px screen, a photograph taking over the
+       frame as it passed. 1/(1 + .3 z^2), where z is how squarely the
+       card faces the lens (0 side-on, 1 dead ahead), leaves the band
+       across the middle exactly as it was and takes the closest pass
+       down 23%, back to about where it sat before the cards grew. */
+    var NEAR_SHRINK = COARSE ? 0.3 : 0;
     var lastBowPx = NaN, lastBowV = NaN;        /* NaN so frame one writes */
-    var lastBendWrite = 0;                      /* ms, see render()       */
+    var bendVals = ['0px', '0deg', '0px', '0deg'], bendGen = 0;
     function clamp(v, lo, hi){ return v < lo ? lo : v > hi ? hi : v; }
 
     /* ---- easing, in seconds rather than in frames -------------------
@@ -2684,8 +2768,20 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
     var R_LAYOUT = 3.71,   /* was .06, cards easing to their slots   */
         R_HOVER  = 8.00,   /* theirs exactly: 1 - exp(-8t)             */
         R_SLOW   = 6.32,   /* K95's .1, the hover slow-down easing    */
-        R_BENDH  = 5.00,   /* was .08, K95's own lag on this axis    */
-        R_BENDV  = 7.67,   /* was .12                                  */
+      /* K95 lag the sideways curl at .08 a frame, 5.00 here. With the
+         bend in quarter-pixel steps that rate followed a mouse wheel
+         notch by notch, the sheet rippling with each click, 19
+         reversals in two scrolls, measured; the 4px steps it used to
+         move in were simply too coarse to show it. The same slower
+         follow as the vertical axis, see R_BENDV. */
+        R_BENDH  = 2.60,
+      /* K95 follow the scroll with the vertical curl at .12 a frame, 7.67
+         here. On a phone a scroll's speed arrives uneven, touch by touch,
+         and at that rate the curl followed every bump: fifteen reversals
+         in two swipes, measured, the sheet shivering as it scrolled. A
+         slower follow irons the bumps out, and paper settles slowly
+         anyway; a desktop gets the same, so the two feel alike. */
+        R_BENDV  = 2.60,
         R_VEL    = 7.67,   /* was .12                                  */
       /* Slow on purpose, about a second to travel. Fast enough and
          the handovers between cards read as flicker instead of as a
@@ -2886,35 +2982,35 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
       if (Math.abs(bendH) < 2e-3) bendH = 0;
       if (Math.abs(bendV) < 2e-3) bendV = 0;
 
-      /* QUANTISED, and RATE-LIMITED. Traced while scrolling, this one
-         write was the whole frame: the four properties inherit through
-         every tile on every card, and each write costs a style pass
-         over the ~1000-element gallery, about 12ms on a desktop. The
-         eases fed it a new value on every frame, most of them a few
-         hundredths of a pixel apart, and the main thread sat at 100%
-         for the length of every scroll, which is the "laggy in movement"
-         a fast machine could feel and a 144Hz panel could never keep up
-         with. Measured: the bend written unconditionally, 102% of the
-         frame budget while scrolling; not written at all, 22%.
+      /* QUANTISED to a quarter pixel (BEND_Q). This used to be the whole
+         frame: the four values were set on the gallery and inherited
+         through every tile on every card, a style pass over ~1000
+         elements per write, 102% of the frame budget while scrolling,
+         which is why it was held to 4px steps and 60 writes a second.
+         Written per card instead (BEND PER CARD, below), a write reaches
+         only the fifteen or so prints curling, so the steps can be fine
+         enough to be invisible and every frame can have one. */
+      /* THE CURL IS CAPPED AND EASED IN. Tuned on a phone, twice:
+         with a steep curve (ceilings of 24% / 11%, tanh x2.8) an easy
+         scroll bowed the sheet 20-26px, and that was too much, it read
+         as the cards flapping rather than paper giving a little. Now a
+         ceiling of 10% of the width sideways and 5% of the height down
+         the sheet, reached gently (tanh x1.8): an ordinary scroll bows
+         a print about 8px, a hard flick about 15, and it never creases.
+         The curve's slope at zero matters as much as its ceiling: the
+         steep one turned every wobble in a thumb's speed into a visible
+         flex. See R_BENDV for the other half of that.
 
-         So the bow is held to 4px steps of depth, with a deadband: the
-         level only moves once the raw value is a full step away from
-         it, so a bow hovering near a boundary cannot flap between two
-         levels and pay for a write each way. translateZ is real depth
-         and the 2D scale never touches it, so at this perspective 4px
-         moves the middle of a sheet by about a pixel against its edges
-         and a single strip by a quarter of one: nothing to see on a
-         print that is turning anyway, and a scroll's worth of bend is
-         now a handful of writes instead of a hundred. And no more than
-         one write per 12ms: a 120 or 144Hz panel gets the same sixty
-         updates a second a 60Hz one does, rather than paying for the
-         style pass twice as often to move the sheet by nothing.
-
-         The snap to exactly flat always gets through, whatever the
-         clock says, or a card could sit with a residual bow after the
-         scroll had stopped. */
-      var rawBow  = -bendH * CARD_W * 0.66;
-      var rawBowV = -bendV * CARD_H * 0.5 * BENDV_GAIN;
+         The ceilings are fractions of the FINISHED card, CARD_W/CARD_K,
+         not of the sheet as built. The 1/CARD_K that brings a card back
+         to size is a 2D scale and never touches depth, so the same
+         fraction of the built width bows a desktop card (built at 3x)
+         half as deep again as a phone's (2x). Against the finished size
+         the two curl alike, which is the point: a desktop gets the curl
+         that was tuned on the phone. On a phone these are the 10% and 5%
+         of the built sheet it was tuned at. */
+      var rawBow  = -(CARD_W / CARD_K) * 0.20 * Math.tanh(1.8 * bendH / 0.25);
+      var rawBowV = -(CARD_H / CARD_K) * 0.10 * Math.tanh(1.8 * bendV / 0.15);
       var bowPx = lastBowPx, bowV = lastBowV;
       /* `!(a < b)` rather than `a >= b`: lastBowPx starts as NaN so the
          first frame has to fall through and write */
@@ -2922,12 +3018,10 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
       if (!(Math.abs(rawBowV - lastBowV)  < BEND_Q)) bowV  = Math.round(rawBowV / BEND_Q) * BEND_Q;
       if (bendH === 0) bowPx = 0;
       if (bendV === 0) bowV  = 0;
-      var flat = (bowPx === 0 && bowV === 0);
-      if ((bowPx !== lastBowPx || bowV !== lastBowV) &&
-          (flat || now - lastBendWrite >= 12)) {
-        lastBowPx = bowPx; lastBowV = bowV; lastBendWrite = now;
+      if (bowPx !== lastBowPx || bowV !== lastBowV) {
+        lastBowPx = bowPx; lastBowV = bowV;
 
-        gal.style.setProperty('--bend', bowPx.toFixed(2) + 'px');
+        bendVals[0] = bowPx.toFixed(2) + 'px';
         /* And the tangent, which has to be derived rather than guessed
            or the strips stand as flat plates at stepped depths instead
            of lying along the curve. Depth is z = D·(1-x²), so
@@ -2935,19 +3029,18 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
            and x spans half a card, giving tanθ = -2D·(--tanX)/CARD_W.
            Small angles, so the arctan folds into the 57.3 and the whole
            thing collapses to one coefficient. */
-        gal.style.setProperty('--bendDeg',
-          (-114.59 * bowPx / CARD_W).toFixed(3) + 'deg');
+        bendVals[1] = (-114.59 * bowPx / CARD_W).toFixed(3) + 'deg';
 
         /* The same again down the sheet, the billow you get scrolling.
            A shallower arch than the sideways one: K95 clamp this axis at
            .15 against .25, about 7% of the panel's height rather than
            16% of its width, so it ripples rather than folds. */
-        gal.style.setProperty('--bendV', bowV.toFixed(2) + 'px');
+        bendVals[2] = bowV.toFixed(2) + 'px';
         /* Sign flips against the X case: rotateX sends +y (down, in CSS)
            toward the viewer where rotateY sends +x away, so the tangent
            that keeps the bands on the curve runs the other way. */
-        gal.style.setProperty('--bendVDeg',
-          (114.59 * bowV / CARD_H).toFixed(3) + 'deg');
+        bendVals[3] = (114.59 * bowV / CARD_H).toFixed(3) + 'deg';
+        bendGen++;                     /* the cards pick these up below */
       }
 
       var spiralScale = (COARSE && VW < 768 && VH > VW) ? 0.88 : 1.26;
@@ -3052,16 +3145,53 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
         if (c.enter <= 0.001) { setOpacity(c, 0); continue; }
         op *= c.enter;
 
+        var front = zw > 0 ? zw : 0;
+
+        /* BEND PER CARD. The four bend values used to go onto the
+           gallery and every tile inherited them, which re-styled every
+           tile of every card on every frame of a scroll: what sank the
+           first phone mesh (85% of the frame budget against 67%) and held
+           a desktop to 4px steps. Written onto the card instead, and only
+           onto the cards that can show a curl. A card that is not curling
+           has its tiles at transform:none, so they are not even layers.
+           Values go on only when they have moved (bendGen).
+
+           Which cards: the front of the ring AND the sides, out to
+           zw -0.45. The sides are where paper shows most, a sheet seen
+           at an angle curls in silhouette, and K95's side prints are the
+           most bent-looking things on their screen. Past that, the far
+           arc, the prints are small and a curl there is invisible.
+
+           And only while ON SCREEN. Half the ring including rows out of
+           view was 27 cards and over 300 layers on a phone, and measured
+           38fps against 60; in front of the axis the perspective blows
+           rows apart, so the cards both near enough and in view are
+           about fifteen. The switch happens behind the sides, at the
+           edge of the glass, or with the sheet flat, so it is not seen. */
+        var kz = PERSP / Math.max(1, PERSP - RCm * zw);
+        var curl = zw > -0.45 &&
+          (Math.abs(y) - CARD_H / CARD_K) * kz < VH / 2 + 40;
+        if (curl !== c.curl) {
+          c.curl = curl; c.bendGen = -1;
+          c.el.classList.toggle('is-curl', curl);
+        }
+        if (curl && c.bendGen !== bendGen) {
+          c.bendGen = bendGen;
+          var cs = c.el.style;
+          cs.setProperty('--bend',     bendVals[0]);
+          cs.setProperty('--bendDeg',  bendVals[1]);
+          cs.setProperty('--bendV',    bendVals[2]);
+          cs.setProperty('--bendVDeg', bendVals[3]);
+        }
+        var nearK = 1 / (1 + NEAR_SHRINK * front * front);
+
         c.el.style.transform =
           'rotateY(' + deg.toFixed(2) + 'deg)' +
           ' translate3d(0,' + y.toFixed(1) + 'px,' + RCm.toFixed(0) + 'px)' +
-          /* after the translate, so it turns the print about its own
-             horizontal axis where it sits on the ring, not the ring */
-          (TILT_K ? ' rotateX(' + (bendV * TILT_K).toFixed(2) + 'deg)' : '') +
           /* the 1/CARD_K that puts the supersampled sheet back to its
              finished size; the entrance rides in on the same scale, the
              print settling the last few percent as it fades up */
-          ' scale(' + (cardScale * (1 + c.hov * 0.08)
+          ' scale(' + (cardScale * nearK * (1 + c.hov * 0.08)
                        * (0.86 + 0.14 * c.enter) / CARD_K).toFixed(4) + ')';
         setOpacity(c, op);
       }
@@ -3335,6 +3465,35 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
       window.setTimeout(function(){ coverAndGo(href); }, 430);
     });
 
+    /* REBUILD THE SCENE: take .scene out and put it straight back.
+       Re-inserted, it and everything under it get new renderers and new
+       compositing layers, which is what undoes Safari's flat build (see
+       settle3D, near the top of this script, for the evidence and for
+       when it runs). It has to be .scene: the perspective is .scene's,
+       and re-inserting .world under a scene whose own layer was built
+       wrong changed nothing, three times, on the phone that showed it.
+       The cost is one re-raster of the ring and the wall, so it runs on
+       a handful of moments, never per frame.
+
+       Two more of those moments are insurance rather than anything
+       observed: a restore from the back/forward cache, and coming back
+       to the tab after more than a second away. Both are cases where
+       Safari rebuilds layers for a page that was not on screen. */
+    function rebuild3D(){
+      var host = scene && scene.parentNode;
+      if (!host) return;
+      var next = scene.nextSibling;
+      host.removeChild(scene);
+      host.insertBefore(scene, next);
+    }
+    rebuildScene = rebuild3D;
+    var hiddenAt = document.visibilityState === 'hidden' ? Date.now() : 0;
+    document.addEventListener('visibilitychange', function(){
+      if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+      if (hiddenAt && Date.now() - hiddenAt > 1000) rebuild3D();
+      hiddenAt = 0;
+    });
+
     /* Back/forward hands this page back from the bfcache exactly as it was
        left, and a card click leaves it mid-flight: the .card-fly print
        parked over everything at z-index 1140, body.is-focusing still
@@ -3350,7 +3509,8 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
        Not gated on event.persisted: a fresh load has no flight to clear,
        so this costs nothing there and also covers the restores that
        don't set the flag. */
-    window.addEventListener('pageshow', function(){
+    window.addEventListener('pageshow', function(ev){
+      if (ev.persisted) rebuild3D();
       flying = false;
       document.body.classList.remove('is-focusing');
       var stale = document.querySelectorAll('.card-fly');
@@ -3531,5 +3691,6 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
   }
 })();
 </script>
+
 </body>
 </html>
