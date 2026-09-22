@@ -1381,6 +1381,7 @@ function initProject(){
   document.getElementById('nextTitle').textContent = PROJECTS[n].title;
 
   initLightbox();
+  initDistort();
   fitHeadlines();
 }
 
@@ -1986,6 +1987,307 @@ function initLightbox(){
     var dy = e.changedTouches[0].clientY - ty;
     if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.6) show(at - (dx > 0 ? 1 : -1));
   }, { passive:true });
+}
+
+/* ==========================================================
+   PAPER WAVE: the project photographs, redrawn on WebGL
+   K95's project pages give every photograph the same effect:
+   scroll, and the prints bulge and sink in soft bands as they
+   slide past, like paper lifting off a table, and lie flat again
+   the moment you stop. Read out of their build (the app chunk's
+   "distort canvas" and its shared-wave shader, itself a port of
+   mooh.dev's image material), and rebuilt here without the 3D
+   library they load for it.
+
+   How it works, as theirs does: one transparent canvas over the
+   page, one sheet per photograph laid exactly over its <img>
+   every frame, and the <img> set to opacity 0 underneath. The
+   <img> stays in the page: it still holds the layout, still
+   takes the click that opens the lightbox, and still carries the
+   custom cursor's "zoom". Opacity rather than visibility for
+   exactly that reason; visibility:hidden stops the clicks.
+
+   The movement. Each vertex is pushed toward the viewer by
+     sin(y * 0.0055 + t * 0.8) * speed * 7.5 px
+   where y is its height on the SCREEN, not on the photo, so the
+   crests stay put and the page slides through them. speed is
+   the scroll's, smoothed and always positive, 0 at rest and 5 at
+   a fast flick, so the whole thing only exists while you move.
+   At 5 that is 37px of depth, seen from a camera 50 degrees wide:
+   a few percent of bulge, enough to bend a straight edge. On top,
+   theirs too, a whisper of colour split and a faint violet on the
+   crests, both scaled by the same speed.
+
+   Desktop only, as theirs is: they switch it off for touch, and
+   a phone would pay a second full-screen canvas for an effect
+   that only reads under a wheel. Off for reduced motion. And off
+   entirely, photographs untouched, if WebGL is not there or goes
+   away.
+   ========================================================== */
+function initDistort(){
+  if (!document.getElementById('projHero')) return;
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var cv = document.createElement('canvas');
+  cv.className = 'distort-canvas';
+  cv.setAttribute('aria-hidden', 'true');
+  var gl = cv.getContext('webgl', { alpha:true, antialias:true, premultipliedAlpha:true });
+  if (!gl) return;
+  document.body.appendChild(cv);
+
+  var VS =
+      'attribute vec2 aPos;'
+    + 'uniform vec4 uRect;'                 /* left, top, width, height, CSS px */
+    + 'uniform vec2 uView;'
+    + 'uniform float uDist, uVel, uTime;'
+    + 'varying vec2 vUv; varying float vWave;'
+    + 'void main(){'
+    + '  vec2 p = uRect.xy + aPos * uRect.zw;'
+    + '  float s = sin((uView.y * 0.5 - p.y) * 0.0055 + uTime * 0.8);'
+    + '  float z = s * uVel * 7.5;'
+    + '  vWave = s * uVel * 0.1;'
+    + '  vec2 q = (p - uView * 0.5) * (uDist / (uDist - z)) + uView * 0.5;'
+    + '  gl_Position = vec4(q.x / uView.x * 2.0 - 1.0, 1.0 - q.y / uView.y * 2.0, 0.0, 1.0);'
+    + '  vUv = aPos;'
+    + '}';
+  var FS =
+      /* highp, not mediump: uVel is declared in both shaders, and GLSL
+         refuses to link a uniform whose precision differs between them
+         (the vertex shader's default is highp). With mediump here the
+         program never linked and the effect quietly stood down. */
+      'precision highp float;'
+    + 'uniform sampler2D uTex;'
+    + 'uniform float uVel, uBox, uImg, uAlpha;'  /* aspect of the box and of the photo */
+    + 'varying vec2 vUv; varying float vWave;'
+    /* object-fit: cover, done in the lookup so a resize never
+       needs a new texture */
+    + 'vec2 cover(vec2 uv){'
+    + '  if (uBox > uImg) uv.y = 0.5 + (uv.y - 0.5) * (uImg / uBox);'
+    + '  else uv.x = 0.5 + (uv.x - 0.5) * (uBox / uImg);'
+    + '  return uv;'
+    + '}'
+    + 'void main(){'
+    + '  vec2 uv = vUv;'
+    + '  float rv = uVel * 0.015;'
+    + '  uv.y += sin(uv.x * 10.0) * rv * 0.05;'
+    + '  float sh = rv * 0.02;'
+    + '  float r = texture2D(uTex, cover(uv + vec2(sh, 0.0))).r;'
+    + '  float g = texture2D(uTex, cover(uv)).g;'
+    + '  float b = texture2D(uTex, cover(uv - vec2(sh, 0.0))).b;'
+    + '  vec3 c = vec3(r, g, b) + vWave * 0.1 * vec3(0.2, 0.0, 0.3);'
+    + '  gl_FragColor = vec4(c * uAlpha, uAlpha);'
+    + '}';
+
+  function shader(type, src){
+    var sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null;
+  }
+  var vs = shader(gl.VERTEX_SHADER, VS), fs = shader(gl.FRAGMENT_SHADER, FS);
+  var prog = gl.createProgram();
+  if (!vs || !fs) { cv.remove(); return; }
+  gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { cv.remove(); return; }
+  gl.useProgram(prog);
+
+  /* The sheet: K95's 24 x 48. More rows than columns, since the wave
+     runs down the screen and the rows are what have to follow it. */
+  var SX = 24, SY = 48, verts = [], idx = [];
+  for (var j = 0; j <= SY; j++) for (var i = 0; i <= SX; i++) verts.push(i / SX, j / SY);
+  for (var j2 = 0; j2 < SY; j2++) for (var i2 = 0; i2 < SX; i2++) {
+    var a = j2 * (SX + 1) + i2, b = a + 1, c = a + SX + 1, d = c + 1;
+    idx.push(a, b, c, b, d, c);
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+  var aPos = gl.getAttribLocation(prog, 'aPos');
+  gl.enableVertexAttribArray(aPos);
+  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+  var nIdx = idx.length;
+
+  var U = {};
+  ['uRect', 'uView', 'uDist', 'uVel', 'uTime', 'uTex', 'uBox', 'uImg', 'uAlpha'].forEach(function(k){
+    U[k] = gl.getUniformLocation(prog, k);
+  });
+  gl.uniform1i(U.uTex, 0);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);           /* premultiplied */
+
+  /* ---- sizing ------------------------------------------------------ */
+  var DPR = 1, VW = 0, VH = 0;
+  function size(){
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    VW = window.innerWidth; VH = window.innerHeight;
+    cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR);
+    gl.viewport(0, 0, cv.width, cv.height);
+    gl.uniform2f(U.uView, VW, VH);
+    /* K95's camera: 50 degrees, standing where one unit is one pixel */
+    gl.uniform1f(U.uDist, VH / (2 * Math.tan(25 * Math.PI / 180)));
+    dirty = true;
+  }
+
+  /* ---- the photographs ---------------------------------------------- */
+  var items = [];
+  [].forEach.call(document.querySelectorAll('#projHero, #projBody .proj-sec img, #projBody .kin__item img'), function(img){
+    items.push({ img:img, tex:null, w:0, taken:false, pending:false, solid:false, alpha:0,
+                 fade0:1, fadeT:0, clip:img.closest('.kin__item'), last:'' });
+  });
+
+  /* uploads are the one heavy step, so they wait for the browser to be
+     idle; Safari has no requestIdleCallback, a short timeout stands in */
+  var idle = window.requestIdleCallback
+    ? function(fn){ window.requestIdleCallback(fn, { timeout:400 }); }
+    : function(fn){ window.setTimeout(fn, 60); };
+
+  /* Uploaded at the size it is shown, not the size of the file. A 2800px
+     case-study photograph drawn 1200px wide would be minified 2.3x by a
+     plain linear lookup, which skips texels and shimmers on every fine
+     edge; the browser's own high-quality downscale into a 2D canvas first
+     keeps the WebGL copy looking like the <img> it replaces. Redone if a
+     resize grows the photograph by more than 15%. */
+  function upload(it, rect){
+    var im = it.img, want = Math.min(im.naturalWidth, Math.round(rect.width * DPR * 1.1));
+    if (!want) return false;
+    var src = im;
+    if (want < im.naturalWidth * 0.9) {
+      var c2 = document.createElement('canvas');
+      c2.width = want; c2.height = Math.max(1, Math.round(want * im.naturalHeight / im.naturalWidth));
+      var x2 = c2.getContext('2d');
+      x2.imageSmoothingQuality = 'high';
+      x2.drawImage(im, 0, 0, c2.width, c2.height);
+      src = c2;
+    }
+    var tex = it.tex || gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    try {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+    } catch (e) { return false; }                          /* a cross-origin fallback */
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    it.tex = tex; it.w = want; it.ar = im.naturalWidth / im.naturalHeight;
+    return true;
+  }
+
+  /* how visible a photograph's surroundings are: the product of its
+     ancestors' opacity, since each figure fades in on its reveal */
+  function shown(el){
+    var o = 1;
+    for (var n = el; n && n !== document.body; n = n.parentElement) {
+      o *= +getComputedStyle(n).opacity;
+      if (o < 0.999) return o;
+    }
+    return o;
+  }
+
+  function release(){
+    items.forEach(function(it){ it.img.classList.remove('gl-hidden'); });
+    cancelAnimationFrame(raf); raf = 0;
+    cv.remove();
+  }
+  cv.addEventListener('webglcontextlost', function(e){ e.preventDefault(); release(); });
+
+  /* ---- scroll speed, K95's numbers in seconds ---------------------------
+     theirs: kick = |velocity * .25| clamped at 5 on every scroll event,
+     decaying .965 a frame, followed at .09 a frame. Per second that is
+     2.14 and 5.66, so a 120Hz screen moves exactly as a 60Hz one. */
+  var kick = 0, vel = 0, lastY = window.scrollY, lastT = 0, t0 = performance.now();
+  var raf = 0, dirty = true;
+
+  function frame(now){
+    raf = requestAnimationFrame(frame);
+    var dt = lastT ? Math.min((now - lastT) / 1000, 0.1) : 1 / 60;
+    lastT = now;
+    var y = window.scrollY, dy = y - lastY;
+    lastY = y;
+    if (Math.abs(dy) > VH) dy = 0;                          /* a jump, not a scroll */
+    if (dy) kick = Math.min(5, Math.abs(dy / (dt * 60)) * 0.25);
+    vel += (kick - vel) * (1 - Math.exp(-5.66 * dt));
+    kick *= Math.exp(-2.14 * dt);
+    if (vel < 1e-3 && kick < 1e-3) vel = kick = 0;
+
+    var any = false;
+    var rects = items.map(function(it){
+      var r = it.img.getBoundingClientRect();
+      var onScreen = r.bottom > -VH * 0.25 && r.top < VH * 1.25 && r.width > 0;
+      /* TAKEN OVER EARLY. First this waited for the photograph to be on
+         screen, fully faded in, and the page still, so the swap could
+         not be seen; which meant that on an ordinary scroll down the
+         page, nothing was ever still in time and no photograph ever
+         waved. Now the sheet is made as soon as the file has loaded,
+         in idle time, usually well before it comes into view (the
+         lazy loader fetches a screen or two ahead), and the sheet does
+         the fading itself: the figure's reveal through shown(), and
+         the photograph's own .7s load fade picked up at whatever point
+         it had reached. The swap happens while it is invisible or out
+         of sight, so there is still nothing to see. */
+      if (!it.taken && !it.pending && it.img.complete && it.img.naturalWidth && r.width > 0) {
+        it.pending = true;
+        idle(function(){
+          it.pending = false;
+          var from = +getComputedStyle(it.img).opacity;
+          if (!upload(it, it.img.getBoundingClientRect())) return;
+          it.taken = true;
+          it.fade0 = from; it.fadeT = performance.now();
+          it.img.classList.add('gl-hidden');
+          dirty = true;
+        });
+      }
+      if (it.taken && !it.solid) {
+        /* the load fade, .7s in the stylesheet, eased out */
+        var ft = Math.min(1, (now - it.fadeT) / (700 * Math.max(0.05, 1 - it.fade0)));
+        var fade = it.fade0 + (1 - it.fade0) * (1 - Math.pow(1 - ft, 3));
+        it.alpha = fade * shown(it.img.parentElement);
+        if (it.alpha >= 0.999) { it.alpha = 1; it.solid = true; }
+      }
+      if (it.taken && r.width * DPR > it.w * 1.15 && it.w < it.img.naturalWidth) upload(it, r);
+      var key = r.left.toFixed(1) + ',' + r.top.toFixed(1) + ',' + r.width.toFixed(1) + ',' + r.height.toFixed(1)
+        + ',' + (it.alpha || 0).toFixed(3);
+      if (key !== it.last) { it.last = key; dirty = true; }
+      if (it.taken && onScreen && it.alpha > 0) any = true;
+      return r;
+    });
+    if (!dirty && !vel) return;                             /* nothing has moved */
+    dirty = false;
+
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    if (!any) return;
+    gl.uniform1f(U.uVel, vel);
+    gl.uniform1f(U.uTime, (now - t0) / 1000);
+    items.forEach(function(it, k){
+      var r = rects[k];
+      if (!it.taken || !(it.alpha > 0) || r.bottom < -VH * 0.25 || r.top > VH * 1.25) return;
+      /* the thumbnails zoom on hover inside a clipping frame, and the
+         sheet has to be cut to the same frame */
+      if (it.clip) {
+        var cr = it.clip.getBoundingClientRect();
+        gl.enable(gl.SCISSOR_TEST);
+        gl.scissor(Math.round(cr.left * DPR), Math.round((VH - cr.bottom) * DPR),
+                   Math.round(cr.width * DPR), Math.round(cr.height * DPR));
+      }
+      gl.bindTexture(gl.TEXTURE_2D, it.tex);
+      gl.uniform4f(U.uRect, r.left, r.top, r.width, r.height);
+      gl.uniform1f(U.uBox, r.width / Math.max(r.height, 1));
+      gl.uniform1f(U.uImg, it.ar);
+      gl.uniform1f(U.uAlpha, it.alpha);
+      gl.drawElements(gl.TRIANGLES, nIdx, gl.UNSIGNED_SHORT, 0);
+      if (it.clip) gl.disable(gl.SCISSOR_TEST);
+    });
+  }
+
+  size();
+  var rt = 0;
+  window.addEventListener('resize', function(){
+    clearTimeout(rt);
+    rt = setTimeout(size, 120);
+  }, { passive:true });
+  raf = requestAnimationFrame(frame);
 }
 
 /* ==========================================================

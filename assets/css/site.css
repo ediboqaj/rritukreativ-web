@@ -1379,6 +1379,20 @@ textarea.field__input{ resize:vertical; min-height:110px; }
   transition:opacity .7s var(--ease-k95);
 }
 .proj-sec img.is-loading{ opacity:0; }
+
+/* The paper wave (initDistort in site.js): a canvas that redraws the
+   project photographs, just above main (z-index 10) so it sits over the
+   page, and under the top gradient (900), the nav (1000), the lightbox
+   (1040), the cursor (1100) and the wipe (1150), which all stay on top
+   of it. Never takes a click. */
+.distort-canvas{
+  position:fixed; inset:0; width:100%; height:100%;
+  z-index:12; pointer-events:none;
+}
+/* the <img> under its redrawn sheet: out of sight, still in the layout,
+   still clickable. !important over the fade-in, which would otherwise
+   ease it out over .7s with both copies showing. */
+.gl-hidden{ opacity:0 !important; transition:none !important; }
 .fig-two{
   display:grid; grid-template-columns:1fr 1fr;
   column-gap:var(--gap); row-gap:var(--gap);
