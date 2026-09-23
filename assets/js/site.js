@@ -356,8 +356,7 @@ function work(i, file){
 }
 /* .webp throughout. Same pictures, 33% fewer bytes: a project page was
    1.9MB of photographs and the works grid 4.3MB, which on a phone is
-   the difference between the work arriving and the reader leaving. The
-   .jpg files are still on disk but nothing references them. */
+   the difference between the work arriving and the reader leaving. */
 function thumb(i){ return work(i, 'thumb.webp'); }
 /* One place that builds a project link, so the URL shape is changed here
    and nowhere else. */
@@ -378,7 +377,9 @@ function photo(seed, w, h){ return 'https://picsum.photos/seed/' + seed + '/' + 
    unreachable cannot put the browser in a retry loop. */
 function onMissing(img, url){
   if (!img) return;
-  img.onerror = function(){ img.onerror = null; img.src = url; };
+  /* srcset goes too: while it is there it wins over src, and the
+     fallback would never show */
+  img.onerror = function(){ img.onerror = null; img.removeAttribute('srcset'); img.src = url; };
 }
 /* innerHTML-built images carry their fallback as data attributes and
    get wired after insertion, rather than an inline onerror string. */
@@ -706,7 +707,14 @@ function initWorks(){
       if (copy > 0) a.setAttribute('aria-hidden', 'true');
       a.innerHTML =
         '<span class="work-card__media" style="--tilt:' + tilt(i).toFixed(2) + 'deg">'
-        + '<img src="' + thumb(i) + '" data-fb="'
+        /* thumb-sm (560 wide, about half the bytes) next to thumb (840),
+           and the browser takes whichever covers the card at the screen's
+           pixel density: most phones and 1x desktops get the small one,
+           retina desktops the large. The sizes are the grid's own column
+           widths: 2 across under 900px, 3 under 1200, 4 above. */
+        + '<img src="' + thumb(i) + '" srcset="' + work(i, 'thumb-sm.webp') + ' 560w, '
+        + thumb(i) + ' 840w" sizes="(max-width:900px) calc(50vw - 15px), '
+        + '(max-width:1200px) 31vw, 23vw" data-fb="'
         + 'https://picsum.photos/seed/kern' + i + '/420/560'
         + '" alt="" loading="lazy" decoding="async"></span>';
       grid.appendChild(a);
@@ -2026,8 +2034,8 @@ function initLightbox(){
    ========================================================== */
 function initDistort(){
   if (!document.getElementById('projHero')) return;
-  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) { initDistortTouch(); return; }
 
   var cv = document.createElement('canvas');
   cv.className = 'distort-canvas';
@@ -2288,6 +2296,55 @@ function initDistort(){
     rt = setTimeout(size, 120);
   }, { passive:true });
   raf = requestAnimationFrame(frame);
+}
+
+/* PAPER WAVE ON A PHONE. The WebGL version redraws the photographs on a
+   fixed canvas every frame, and on iOS the page scrolls on its own thread
+   while that canvas is redrawn on the main one, so the photographs would
+   trail the text they sit between. K95 simply switch it off on touch.
+   Here each photograph bends itself instead: the same wave, the same
+   scroll speed, applied as a transform on the <img>, which the browser
+   moves with the page, so it can never come adrift. A photograph leans
+   toward or away from you by where it sits on the screen,
+     sin(y * 0.0055 + t * 0.8) * speed
+   so a column of them ripples as it slides past, and all of it lies
+   flat the moment the scroll stops. */
+function initDistortTouch(){
+  var imgs = [].slice.call(document.querySelectorAll('#projHero, #projBody .proj-sec img'));
+  if (!imgs.length) return;
+  var kick = 0, vel = 0, lastY = window.scrollY, lastT = 0, t0 = performance.now(), raf = 0, flat = true;
+  function frame(now){
+    var dt = lastT ? Math.min((now - lastT) / 1000, 0.1) : 1 / 60;
+    lastT = now;
+    var y = window.scrollY, dy = y - lastY;
+    lastY = y;
+    var vh = window.innerHeight;
+    if (Math.abs(dy) > vh) dy = 0;
+    if (dy) kick = Math.min(5, Math.abs(dy / (dt * 60)) * 0.25);
+    vel += (kick - vel) * (1 - Math.exp(-5.66 * dt));
+    kick *= Math.exp(-2.14 * dt);
+    if (vel < 2e-3 && kick < 2e-3) vel = kick = 0;
+    var t = (now - t0) / 1000;
+    if (vel || !flat) {
+      imgs.forEach(function(im){
+        if (!vel) { im.style.transform = ''; return; }
+        var r = im.getBoundingClientRect();
+        if (r.bottom < -vh * 0.2 || r.top > vh * 1.2) return;
+        var s = Math.sin((vh * 0.5 - (r.top + r.height / 2)) * 0.0055 + t * 0.8);
+        /* at full speed: 9 degrees of lean and a 2.5% swell, a sheet of
+           paper lifting, not a panel swinging (7 and 2% read a touch shy
+           on the phone) */
+        var deg = s * vel * 1.8, sc = 1 + Math.abs(s) * vel * 0.005;
+        im.style.transform = 'perspective(900px) rotateX(' + deg.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
+      });
+      flat = !vel;
+    }
+    raf = (vel || kick) ? requestAnimationFrame(frame) : 0;
+    if (!raf) lastT = 0;
+  }
+  window.addEventListener('scroll', function(){
+    if (!raf) raf = requestAnimationFrame(frame);
+  }, { passive:true });
 }
 
 /* ==========================================================
@@ -3065,8 +3122,48 @@ function initContact(){
     window.location.href = 'mailto:' + CONTACT_TO
       + '?subject=' + encodeURIComponent(subject)
       + '&body=' + encodeURIComponent(body);
-    say('Your mail app is opening with all of it filled in. If nothing happens, write to ' + CONTACT_TO + '.', 'good');
+    /* Many phones and office machines have no mail app set up, and then
+       the mailto opens nothing and the visitor's message is gone. So the
+       message stays in the form, and one tap copies all of it, ready to
+       paste into whatever they do write from. */
+    say('Your mail app should open with all of it filled in. ', 'good');
+    if (status){
+      var copy = document.createElement('button');
+      copy.type = 'button';
+      copy.className = 'form-copy';
+      copy.textContent = 'Nothing opened? Copy the message';
+      copy.addEventListener('click', function(){
+        var text = 'To: ' + CONTACT_TO + '\nSubject: ' + subject + '\n\n' + body;
+        copyText(text, function(ok){
+          say(ok ? 'Copied. Paste it into an email to ' : 'Write to ', 'good');
+          var a = document.createElement('a');
+          a.href = 'mailto:' + CONTACT_TO;
+          a.textContent = CONTACT_TO;
+          status.appendChild(a);
+          status.appendChild(document.createTextNode(ok ? '.' : ' and we will pick it up there.'));
+        });
+      });
+      status.appendChild(copy);
+    }
   });
+
+  function copyText(text, done){
+    if (navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, fallback);
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      done(ok);
+    }
+  }
 }
 
 /* ==========================================================

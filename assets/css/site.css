@@ -1308,6 +1308,8 @@ textarea.field__input{ resize:vertical; min-height:110px; }
 .form-status.is-good{ color:#ffd400; opacity:1; }
 .form-status.is-bad{ color:#ff9c8b; opacity:1; }
 .form-status a{ color:inherit; }
+.form-copy{ font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer;
+  text-decoration:underline; text-underline-offset:3px; }
 
 /* ---- the details rail ----------------------------------------------- */
 .rail-block{ padding:clamp(20px,2.2vw,30px) 0; border-top:1px solid var(--color-line); }
