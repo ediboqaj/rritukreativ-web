@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="750" viewBox="0 0 600 750" role="img" aria-label="Line portrait">
+  <rect width="600" height="750" fill="#2e1034"/>
+  <circle cx="300" cy="330" r="200" fill="#ffd400"/>
+  <rect x="0" y="560" width="600" height="190" fill="#2e1034"/>
+  <g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M70 750C95 610 190 565 262 548M338 548C410 565 505 610 530 750"/>
+    <path d="M264 478L262 548M336 478L338 548" />
+    <path d="M205 330C205 205 395 205 395 330C395 432 350 492 300 492C250 492 205 432 205 330z" fill="#2e1034"/>
+    <path d="M247 348q14-9 28 0M325 348q14-9 28 0"/>
+    <path d="M300 356q-14 44 4 54q-9 4-18 0"/>
+    <path d="M198 330C180 222 246 184 300 186C362 186 420 222 402 330C392 276 352 246 300 248C248 246 208 276 198 330z" fill="#2e1034"/>
+    <path d="M232 238q30-26 70-24M268 214q40-10 80 10M330 222q40 10 60 44"/>
+    <path d="M240 318l38-6M322 312l38 6" stroke-width="9"/>
+    <path d="M208 390C218 462 260 502 300 502C340 502 382 462 392 390"/>
+    <path d="M268 428q32-16 64 0M284 448q16 6 32 0"/>
+    <path d="M300 548L280 610M300 548L320 610" stroke="#ffd400"/>
+  </g>
+</svg>

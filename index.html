@@ -772,6 +772,15 @@ body.is-focusing .card-info{ opacity:0; }
 }
 .logo3d__layer svg{ display:block; width:100%; height:100%; }
 
+/* The solid mark (assets/js/mark-gl.js): a WebGL canvas standing at the
+   centre of the ring where the stack is. It fades up over the stack,
+   which fades out and is then removed. Per slice, not on .mark3d: an
+   opacity on a preserve-3d parent flattens everything under it, and the
+   stack would lie down flat for the length of the fade. */
+.mark-gl{ position:absolute; pointer-events:none; opacity:0; transition:opacity .6s ease; }
+.mark-gl.is-on{ opacity:1; }
+.mark3d.is-leaving .logo3d__layer{ opacity:0; transition:opacity .6s ease; }
+
 /* The halo that used to sit behind the mark is gone. It was doing the
    job a highlight should do, a soft yellow wash reads as a lamp behind
    a sticker, and it flattened the object it was meant to lift. The
@@ -815,15 +824,34 @@ body.is-focusing .card-info{ opacity:0; }
 .card-info__cat{ margin-top:8px; opacity:.72; }
 @media (hover:none),(pointer:coarse){ .card-info{ display:none; } }
 
-/* --- overlay UI ------------------------------------------------------ */
+/* --- overlay UI ------------------------------------------------------
+   K95's frame: the three labels across the foot, the outer two sharing
+   what the middle one leaves so it stays dead centre, and on a desktop
+   the layout switch up in the header between the logo and the menu.
+   It has to live IN the header up there, not just sit where it is: the
+   top fade (.gradient--top, z 900) and the header (z 1000) both lie
+   over the stage, so from here it would be dimmed and unclickable.
+   Moved by placeModes() in the script, and back down on a phone. */
+.nav .stage__modes{ grid-column:1 / -1; grid-row:1; justify-self:center; }
+/* all three on the one row: the switch spans it to centre itself, which
+   would otherwise push the logo and the menu down to a second */
+.nav .nav__logo,.nav .nav__menu-btn{ grid-row:1; }
 .stage__ui{
-  position:absolute; inset:auto 0 0 0;
+  position:absolute; inset:0;
   padding:0 var(--margin) var(--space-min);
-  display:flex; align-items:center; gap:24px;
+  display:grid; grid-template-columns:1fr auto 1fr; grid-template-rows:1fr auto;
+  align-items:center; column-gap:24px;
   pointer-events:none;
   z-index:5;
 }
 .stage__ui > *{ pointer-events:auto; }
+.stage__ui > p{ grid-row:2; margin:0; min-width:0; }
+.stage__ui .stage__modes{ grid-row:2; grid-column:2; }
+.stage__hint{ grid-column:1; }
+.stage__count{ grid-column:2; text-align:center; opacity:.8; }
+.stage__count a{ color:inherit; text-decoration:underline; text-underline-offset:3px; }
+.stage__copy{ grid-column:3; }
+.stage__hint-short{ display:none; }
 
 .stage__modes{
   display:inline-flex; align-items:center;
@@ -849,14 +877,17 @@ body.is-focusing .card-info{ opacity:0; }
 /* The two labels take equal shares of whatever the switch leaves, which
    is what puts the switch dead centre, and keeps it there as the words
    either side change length. */
-.stage__hint,.stage__copy{ flex:1 1 0; margin:0; min-width:0; }
 .stage__hint{ opacity:.8; }
 .stage__copy{ opacity:.55; text-align:right; }
 
 @media (max-width:768px){
   .stage{ height:420vh; }
-  /* no wrapping: three items, and the middle one has to stay centred */
-  .stage__ui{ gap:12px; }
+  /* the switch back at the foot, between the hint and the year, where
+     a thumb is; the count goes, there is no room for it beside them */
+  .stage__ui{ column-gap:12px; }
+  .stage__count{ display:none; }
+  .stage__hint-long{ display:none; }
+  .stage__hint-short{ display:inline; }
   .mode{ padding:9px 16px; }
 
   /* The two things that cost the most per frame on a phone, both of them
@@ -1175,17 +1206,19 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
       <!-- dims the ring behind a print that has been clicked; see .stage__scrim -->
       <div class="stage__scrim" aria-hidden="true"></div>
 
-      <!-- Hint left, switch centred, copyright right. The switch is the
-           only control down here, so it takes the middle; the two labels
-           either side are equal-width flex, which is what centres it,
-           no absolute positioning, so the row keeps its natural height. -->
+      <!-- K95's frame: the layout switch top centre, level with the logo
+           and the menu; along the foot, what the studio is, how much work
+           is in the ring (with the way to all of it), and the year. On a
+           phone the switch drops back to the foot, where a thumb is, with
+           the hint and the year either side of it. -->
       <div class="stage__ui">
-        <p class="stage__hint label">Scroll</p>
+        <p class="stage__hint label"><span class="stage__hint-long">Brand &amp; digital design studio</span><span class="stage__hint-short">Scroll</span></p>
+        <p class="stage__count label"><span id="stageCount">11</span> selected <a href="works/">Works</a></p>
+        <p class="stage__copy label">© 2026</p>
         <div class="stage__modes" role="group" aria-label="Gallery layout">
           <button type="button" class="mode is-active" data-mode="rings">Rings</button>
           <button type="button" class="mode" data-mode="spiral">Spiral</button>
         </div>
-        <p class="stage__copy label">© 2026</p>
       </div>
 
       <!-- readable index for keyboard + screen readers; the 3D scene is decorative -->
@@ -1237,6 +1270,22 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
     { title:'VAS Office',           cat:'Web Design' },
     { title:'INKfection Tattoo',     cat:'Branding, Video, Content Creation, Social Media' }
   ];
+  /* the foot of the stage says how much work is in the ring */
+  (function(){ var n = document.getElementById('stageCount'); if (n) n.textContent = PROJECTS.length; })();
+  /* the layout switch: in the header on a desktop, K95's place for it,
+     at the foot of the stage on a phone (see .nav .stage__modes) */
+  (function(){
+    var m = document.querySelector('.stage__modes'), nav = document.getElementById('nav');
+    var home = document.querySelector('.stage__ui');
+    if (!m || !nav || !home) return;
+    var mq = window.matchMedia('(min-width: 769px)');
+    function placeModes(){
+      var to = mq.matches ? nav : home;
+      if (m.parentNode !== to) to.appendChild(m);
+    }
+    placeModes();
+    if (mq.addEventListener) mq.addEventListener('change', placeModes); else mq.addListener(placeModes);
+  })();
 
   /* ---- what the mark reflects -------------------------------------
      One colour per client, in PROJECTS order, sampled from that
@@ -2620,6 +2669,10 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
          mark that is still small, paying desktop cost for a phone-sized
          object. What decides banding is how deep the extrusion is, and
          that comes from w. */
+      /* for the solid mark (assets/js/mark-gl.js): its size and the lens.
+         Once that has taken over, the stack is not built again. */
+      window.__markDims = { w:w, h:h, persp:PERSP };
+      if (window.__markGL) return;
       var layers = w < 380 ? 22 : 40;
       var step = depth / (layers - 1);
       for (var i = 0; i < layers; i++) {
@@ -2933,7 +2986,11 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
         var roll  = drive * 11;
         var swell = 1 + Math.abs(drive) * 0.09;
 
-        mark.style.transform =
+        /* the pose, for the solid mark to draw (assets/js/mark-gl.js);
+           once it has taken over, the stack is gone and nothing here
+           needs turning */
+        window.__markPose = { roll:roll, pitch:pitch, spin:spin, swell:swell, t:now };
+        if (!window.__markGL) mark.style.transform =
           'rotateZ(' + roll.toFixed(2) + 'deg)' +
           ' rotateX(' + pitch.toFixed(2) + 'deg)' +
           ' rotateY(' + spin.toFixed(2) + 'deg)' +
@@ -2942,7 +2999,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
         /* Turn the highlight against the spin so it sweeps across the
            face rather than riding around with it, one attribute write
            per frame on a single <linearGradient>, not per slice. */
-        if (gold) {
+        if (gold && !window.__markGL) {
           /* From spinRaw, wrapped at its OWN 360, not from the already
              wrapped `spin`. The highlight turns at 0.35 of the mark's
              rate, so a full 360 of mark is only 126 of gradient: taking
@@ -3519,7 +3576,8 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
       }
     });
 
-    var modeBtns = stage.querySelectorAll('.mode');
+    /* the whole document: on a desktop the switch lives in the header */
+    var modeBtns = document.querySelectorAll('.stage__modes .mode');
     modeBtns.forEach(function(b){
       b.addEventListener('click', function(){
         modeBtns.forEach(function(o){ o.classList.remove('is-active'); });
@@ -3692,5 +3750,16 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
 })();
 </script>
 
+<!-- The solid RR mark. Three.js is 670KB, so it waits for the page to
+     finish loading; the stacked mark carries the intro until it is ready. -->
+<script>
+  window.addEventListener('load', function(){
+    if (!document.getElementById('mark3d')) return;
+    var s = document.createElement('script');
+    s.type = 'module';
+    s.src = 'assets/js/mark-gl.js';
+    document.body.appendChild(s);
+  });
+</script>
 </body>
 </html>

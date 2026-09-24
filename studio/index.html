@@ -41,7 +41,7 @@
 <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/poppins-400-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/poppins-500-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/poppins-700-latin.woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/site.css?v=ebcd060d">
+<link rel="stylesheet" href="../assets/css/site.css?v=9c06471e">
 </head>
 <body data-page="studio">
 
@@ -186,28 +186,27 @@
     </ol>
   </section>
 
-  <section class="section wrap">
-    <p class="label section__kick" data-reveal="up">Team</p>
-    <div class="team-grid">
-      <figure class="member" data-reveal="up">
-        <img src="https://picsum.photos/seed/team1/600/750" alt="" loading="lazy" decoding="async" width="600" height="750">
-        <figcaption><span class="member__name">Alex Ferri</span><span class="member__role label">Co-founder / Creative Director</span></figcaption>
+  <!-- The team, K95's way: the section pins and the scroll walks through
+       the people one at a time (initTeamScroll in site.js builds the stage
+       from this list). The list itself stays as the plain version: without
+       JavaScript it is what shows, with it it is what a screen reader reads. -->
+  <section class="section team" id="team">
+    <h2 class="display-title wrap" data-reveal="words">Team</h2>
+    <!-- Illustrated portraits for now. When real photographs are shot,
+         save them as assets/img/team/<first-name>.webp and change the
+         .svg in each src to .webp. -->
+    <div class="team-grid wrap" id="teamList">
+      <figure class="member" data-reveal="up" data-first="Jozef" data-last="Gjonaj" data-role="CEO">
+        <img src="../assets/img/team/jozef.svg" alt="Illustrated portrait of Jozef Gjonaj" loading="lazy" decoding="async" width="600" height="750">
+        <figcaption><span class="member__name">Jozef Gjonaj</span><span class="member__role label">CEO</span></figcaption>
       </figure>
-      <figure class="member" data-reveal="up">
-        <img src="https://picsum.photos/seed/team2/600/750" alt="" loading="lazy" decoding="async" width="600" height="750">
-        <figcaption><span class="member__name">Sam Greco</span><span class="member__role label">Co-founder / Strategy</span></figcaption>
+      <figure class="member" data-reveal="up" data-first="Erëza" data-last="Haliti" data-role="Graphic Designer">
+        <img src="../assets/img/team/ereza.svg" alt="Illustrated portrait of Erëza Haliti" loading="lazy" decoding="async" width="600" height="750">
+        <figcaption><span class="member__name">Erëza Haliti</span><span class="member__role label">Graphic Designer</span></figcaption>
       </figure>
-      <figure class="member" data-reveal="up">
-        <img src="https://picsum.photos/seed/team3/600/750" alt="" loading="lazy" decoding="async" width="600" height="750">
-        <figcaption><span class="member__name">Nora Bianchi</span><span class="member__role label">Graphic Designer</span></figcaption>
-      </figure>
-      <figure class="member" data-reveal="up">
-        <img src="https://picsum.photos/seed/team4/600/750" alt="" loading="lazy" decoding="async" width="600" height="750">
-        <figcaption><span class="member__name">Iris Kalb</span><span class="member__role label">Type Designer</span></figcaption>
-      </figure>
-      <figure class="member" data-reveal="up">
-        <img src="https://picsum.photos/seed/team5/600/750" alt="" loading="lazy" decoding="async" width="600" height="750">
-        <figcaption><span class="member__name">Leo Marra</span><span class="member__role label">Developer</span></figcaption>
+      <figure class="member" data-reveal="up" data-first="Edison" data-last="Boqaj" data-role="Developer">
+        <img src="../assets/img/team/edison.svg" alt="Illustrated portrait of Edison Boqaj" loading="lazy" decoding="async" width="600" height="750">
+        <figcaption><span class="member__name">Edison Boqaj</span><span class="member__role label">Developer</span></figcaption>
       </figure>
     </div>
   </section>
@@ -227,6 +226,6 @@
 
 <div id="siteFooter"></div>
 <div class="cursor" id="cursor"><span class="cursor__label" id="cursorLabel"></span></div>
-<script src="../assets/js/site.js?v=8ab63be0"></script>
+<script src="../assets/js/site.js?v=a61b0da2"></script>
 </body>
 </html>

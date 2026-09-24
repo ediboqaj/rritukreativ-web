@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="750" viewBox="0 0 600 750" role="img" aria-label="Line portrait">
+  <rect width="600" height="750" fill="#2e1034"/>
+  <rect x="120" y="120" width="360" height="420" rx="180" fill="#ffd400"/>
+  <rect x="0" y="560" width="600" height="190" fill="#2e1034"/>
+  <g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M300 192C198 192 172 282 178 382C184 474 166 544 148 612L452 612C434 544 416 474 422 382C428 282 402 192 300 192z" fill="#2e1034" stroke="none"/>
+    <path d="M300 192C198 192 172 282 178 382C184 474 166 544 148 612M300 192C402 192 428 282 422 382C416 474 434 544 452 612"/>
+    <path d="M70 750C95 610 190 565 262 548M338 548C410 565 505 610 530 750"/>
+    <path d="M264 478L262 548M336 478L338 548" />
+    <path d="M205 330C205 205 395 205 395 330C395 432 350 492 300 492C250 492 205 432 205 330z" fill="#2e1034"/>
+    <path d="M247 348q14-9 28 0M325 348q14-9 28 0"/>
+    <path d="M300 356q-14 44 4 54q-9 4-18 0"/>
+    <path d="M208 306C246 250 312 232 396 290"/>
+    <path d="M236 206C270 240 300 260 318 262M200 400C196 470 186 520 172 580M400 400C404 470 414 520 428 580"/>
+    <path d="M276 434q24 12 48 0"/>
+    <circle cx="203" cy="398" r="11" fill="#ffd400" stroke="none"/><circle cx="397" cy="398" r="11" fill="#ffd400" stroke="none"/>
+    <path d="M262 548q38 26 76 0" stroke="#ffd400"/>
+  </g>
+</svg>

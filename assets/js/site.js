@@ -22,15 +22,17 @@ function $$(s, c){ return [].slice.call((c || document).querySelectorAll(s)); }
    and no bottom. `block` is the exact height of one copy, 0 on
    pages that do not loop.
    ========================================================== */
-var loop = { block:0 };
+var loop = { block:0, home:0 };
 
+/* Back into the home copy, [home, home + block), by whole copies. home is
+   one copy down on a desktop, and further down a phone's longer stack
+   (see measureLoop), which only wraps once the page has come to rest. */
 function wrapLoop(sm){
   var b = loop.block;
   if (!b) return;
+  var home = loop.home || b;
   var y = sm ? sm.c : window.scrollY;
-  var d = 0;
-  if (y >= 2 * b) d = -b;
-  else if (y < b) d = b;
+  var d = -b * Math.floor((y - home) / b);
   if (!d) return;
   if (sm){ sm.c += d; sm.t += d; }
   /* the scroller writes the position itself on its next line; for native
@@ -633,12 +635,18 @@ function initWorks(){
   function esc(c){
     return c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : c;
   }
-  /* split per character, the way K95's .works-list__char is, so the title
-     can lift in a wave rather than as one block */
+  /* split per character, the way K95's .works-list__char is, each letter
+     carrying how far along the title it sits as the three powers their
+     bend uses, measured against the longest title so every row bends
+     alike (see .work-row__char) */
+  var LONGEST = PROJECTS.reduce(function(m, p){ return Math.max(m, p.title.length); }, 1);
   function chars(text){
+    var g = Math.max(LONGEST - 1, 1);
     return text.split('').map(function(ch, i){
-      return '<span class="work-row__char" style="--d:' + (i * 22) + 'ms">'
-        + (ch === ' ' ? '&nbsp;' : esc(ch)) + '</span>';
+      var j = Math.min(i / g, 1);
+      return '<span class="work-row__char' + (ch === ' ' ? ' is-space' : '') + '" style="--bias:' + (j * j).toFixed(3)
+        + ';--tail:' + Math.pow(j, 1.28).toFixed(3) + ';--drag:' + Math.pow(j, 1.85).toFixed(3) + '">'
+        + (ch === ' ' ? '' : esc(ch)) + '</span>';
     }).join('');
   }
   /* deterministic per-card cant, so it is stable across reloads */
@@ -760,6 +768,9 @@ function initWorks(){
   }
   needCopies(3);
 
+  /* phones scroll natively and wrap at rest, see measureLoop */
+  var TOUCH_LOOP = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+
   /* ---- loop measurement ------------------------------------------
      One copy's height, taken between the first still-visible item of
      copy 0 and of copy 1, filtering hides the same items in every
@@ -803,8 +814,17 @@ function initWorks(){
        layout and nothing else. Measured once more afterwards, because
        adding copies cannot change the period but CAN change which
        elements the two samples land on. */
-    if (needCopies(mult * 3)) { measureLoop(); return; }
+    /* A phone lays down eleven periods, not three, and keeps the reader
+       in the sixth. Its scroll is the browser's own, and on an iPhone
+       moving the page while a flick is still gliding stops the glide
+       dead: the wrap that is invisible under a wheel landed on a phone
+       as the list lurching back to the start. So a phone wraps only
+       once the page is at rest, and needs room enough either side that
+       a long flick never runs out before it stops. */
+    var periods = TOUCH_LOOP ? 11 : 3;
+    if (needCopies(mult * periods)) { measureLoop(); return; }
     loop.block = h * mult;
+    loop.home = loop.block * Math.floor(periods / 2);
   }
   /* Only pull the position back when it has actually fallen outside the
      middle copy. Doing it unconditionally means every resize snaps the
@@ -813,7 +833,8 @@ function initWorks(){
   function recentre(force){
     if (!loop.block) return;
     var y = window.scrollY;
-    if (force || y < loop.block || y >= 2 * loop.block) window.scrollTo(0, loop.block);
+    if (force) window.scrollTo(0, loop.home);
+    else if (y < loop.home || y >= loop.home + loop.block) wrapLoop(null);
   }
   /* markNear is defined further down (it needs the name plate), so it is
      called through this rather than referenced directly */
@@ -845,8 +866,27 @@ function initWorks(){
       relayout();
     }, 200);
   }, { passive:true });
-  /* touch and keyboard scrolling never reach the wheel scroller */
-  window.addEventListener('scroll', function(){ wrapLoop(null); }, { passive:true });
+  /* Touch and keyboard scrolling never reach the wheel scroller, so they
+     wrap here. On a pointer, straight away. On touch, only once the
+     finger is up and nothing has moved for a moment, so a flick is never
+     interrupted (see measureLoop); the one exception is coming within
+     half a copy of either end of the stack, where it has to go now. */
+  var touching = false, settleT = 0;
+  function settle(){ if (!touching) wrapLoop(null); }
+  if (TOUCH_LOOP){
+    window.addEventListener('touchstart', function(){ touching = true; }, { passive:true });
+    window.addEventListener('touchend', function(){ touching = false; clearTimeout(settleT); settleT = setTimeout(settle, 180); }, { passive:true });
+    window.addEventListener('touchcancel', function(){ touching = false; }, { passive:true });
+  }
+  window.addEventListener('scroll', function(){
+    if (!TOUCH_LOOP){ wrapLoop(null); return; }
+    var b = loop.block;
+    if (!b) return;
+    var y = window.scrollY, bottom = document.documentElement.scrollHeight - window.innerHeight;
+    if (y < b * 0.5 || y > bottom - b * 0.5){ wrapLoop(null); return; }
+    clearTimeout(settleT);
+    settleT = setTimeout(settle, 180);
+  }, { passive:true });
 
   /* ---- floating name plate over the grid -------------------------- */
   var tag = document.createElement('div');
@@ -1158,11 +1198,14 @@ function initWorks(){
       var tilt = Math.round(fB * -3 * 10) / 10;
       var key = lift + '|' + tilt;
       var host = (list && list.classList.contains('is-on')) ? list : grid;
+      /* the WebGL grid does its own lifting, and the list bends its
+         letters instead (listMotion below); neither wants the float */
+      if ((host === grid && (worksGL || worksPaper)) || host === list) host = null;
       /* the view was switched mid-float: the one that went dark keeps
          whatever it was last given, so put it back to rest */
       if (fHost && fHost !== host) fWrite(fHost, '');
       fHost = host;
-      if (key !== fLast){
+      if (host && key !== fLast){
         fLast = key;
         fWrite(host, (lift === 0 && tilt === 0) ? ''
           : 'perspective(1100px) translateZ(' + lift + 'px) rotateX(' + tilt + 'deg)');
@@ -1180,6 +1223,588 @@ function initWorks(){
       if (!fRaf) fRaf = requestAnimationFrame(fStep);
     }, { passive:true });
   }
+
+  /* ---- the list: K95's letters, bent by the scroll ------------------
+     Their list, line for line. The scroll feeds a speed, E += dy * .0034
+     clamped to ±1.6 and losing 8% a 60Hz frame, and b follows it at
+     clamp(dt/140, .08, .22) a frame. Each row's curve eases (at
+     clamp(dt/150, .09, .2)) toward -16b px across, 66b px down and 34b
+     degrees round, capped at 20px, 54px and 28deg, a little less the
+     further the row is from the middle of the screen; the letters take
+     their share of it by where they sit in the title. Brightness: every
+     row at 30%, and one at full, the row under the cursor or, once the
+     list has settled, the row nearest the middle. Theirs bends for a
+     pointer only; this one bends under a thumb as well. */
+  if (list){
+    var lE = 0, lB = 0, lY = window.scrollY, lT = 0, lRaf = 0, lHover = null;
+    /* a phone too: K95 keep theirs to a pointer, the letters here bend
+       under a thumb as well */
+    var bendOn = !reduce;
+    var lKick = function(){ if (!lRaf && list.classList.contains('is-on')) lRaf = requestAnimationFrame(lStep); };
+    var lStep = function(now){
+      lRaf = 0;
+      var dt = lT ? Math.min(now - lT, 40) : 16.7;
+      lT = now;
+      var u = Math.max(0.08, Math.min(0.22, dt / 140));
+      var P = Math.max(0.09, Math.min(0.2, dt / 150));
+      lB += (lE - lB) * u;
+      lE *= Math.pow(0.92, dt / 16.7);
+      if (Math.abs(lB) < 0.001) lB = 0;
+      if (Math.abs(lE) < 0.001) lE = 0;
+      var still = Math.abs(lB) < 0.035 && Math.abs(lE) < 0.05;
+      var hov = still && lHover && !lHover.classList.contains('is-dimmed') ? lHover : null;
+      var rate = hov ? Math.max(0.12, Math.min(0.28, dt / 105)) : P;
+      var vh = window.innerHeight, mid = vh / 2, reach = vh * 0.72;
+      var rows = list.getElementsByClassName('work-row'), seen = [], best = null, bestD = Infinity;
+      for (var k = 0; k < rows.length; k++){
+        var r = rows[k].getBoundingClientRect();
+        if (r.bottom < -120 || r.top > vh + 120) continue;
+        var d = Math.abs(r.top + r.height / 2 - mid);
+        seen.push([rows[k], d]);
+        if (d < bestD && !rows[k].classList.contains('is-dimmed')){ bestD = d; best = rows[k]; }
+      }
+      var busy = lB !== 0 || lE !== 0;
+      seen.forEach(function(sd){
+        var el = sd[0], st = el._bend || (el._bend = { x:0, y:0, r:0, o:0.3, key:'' });
+        var lit = hov ? el === hov : (still && el === best);
+        var to = lit ? 1 : 0.3;
+        st.o += (to - st.o) * rate;
+        if (Math.abs(to - st.o) < 0.002) st.o = to; else busy = true;
+        if (bendOn){
+          var ot = 1 - Math.max(0, Math.min(0.18, sd[1] / reach));
+          var tx = Math.max(-20, Math.min(20, lB * -16 * ot));
+          var ty = Math.max(-54, Math.min(54, lB * 66 * ot));
+          var tr = Math.max(-28, Math.min(28, lB * 34 * ot));
+          st.x += (tx - st.x) * P; st.y += (ty - st.y) * P; st.r += (tr - st.r) * P;
+          if (Math.abs(st.x) + Math.abs(st.y) + Math.abs(st.r) < 0.01 && !lB){ st.x = st.y = st.r = 0; }
+          else busy = true;
+        }
+        var key = st.o.toFixed(3) + '|' + st.x.toFixed(2) + '|' + st.y.toFixed(2) + '|' + st.r.toFixed(3);
+        if (key !== st.key){
+          st.key = key;
+          el.style.setProperty('--row-opacity', st.o.toFixed(3));
+          if (bendOn){
+            el.style.setProperty('--row-curve-x', st.x.toFixed(2) + 'px');
+            el.style.setProperty('--row-curve-y', st.y.toFixed(2) + 'px');
+            el.style.setProperty('--row-curve-r', st.r.toFixed(3) + 'deg');
+          }
+        }
+      });
+      if (busy) lKick(); else lT = 0;
+    };
+    window.addEventListener('scroll', function(){
+      var y = window.scrollY, d = y - lY;
+      lY = y;
+      /* the loop's seam throws the page a whole copy; not a scroll */
+      if (Math.abs(d) > window.innerHeight) return;
+      lE = Math.max(-1.6, Math.min(1.6, lE + d * 0.0034));
+      lKick();
+    }, { passive:true });
+    if (fine){
+      list.addEventListener('mouseover', function(e){
+        lHover = e.target.closest ? e.target.closest('.work-row') : null;
+        lKick();
+      });
+      list.addEventListener('mouseleave', function(){ lHover = null; lKick(); });
+    }
+    /* the view switch and the category filter both come through as
+       class changes on the list or its rows */
+    new MutationObserver(lKick).observe(list, { attributes:true, subtree:true, attributeFilter:['class'] });
+    lKick();
+  }
+}
+
+/* ==========================================================
+   WORKS GRID PAPER, phone
+   The phone's half of K95's print bulge (the desktop half is
+   initWorksGL below), driven by their numbers: the scroll step in
+   their units times 13.5, clamped at ±0.34, followed at 0.12 a 60Hz
+   frame.
+
+   Drawn, not transformed. A full-screen WebGL canvas trails a phone's
+   scroll, so while the page moves each print on screen gets a small
+   2D canvas of its own, inside its card, which the browser scrolls
+   with the page like anything else. The picture is redrawn into it
+   in 48 thin bands, each band its own width, so the sheet bends in a
+   smooth curve. (Cutting the print into transformed strips was tried
+   twice: the strips tore the picture into visible steps, and growing
+   the whole print toward the camera ran it into its neighbours across
+   a phone's 10px gaps.)
+
+   The bend stays in the print's own room:
+   - the FRAME bows sideways only, the middle most and the top and
+     bottom edges not at all (1 - y*y), never by more than 80% of the
+     gap, so it never reaches a neighbour; nothing moves up or down
+   - the PICTURE bows more than its frame, up to 9% at the middle,
+     which is what reads as the sheet swelling toward you
+   Scrolling up pinches the frame instead, as the desktop sheet sinks.
+   Once the page is still the canvases go and the <img> is back.
+   ========================================================== */
+var worksPaper = false;
+function initWorksPaper(){
+  var grid = document.querySelector('.works-grid');
+  if (!grid || reduce || worksGL) return;
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  worksPaper = true;
+  var BANDS = 48, PICTURE = 0.09;
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  /* The picture to draw from: a plain Image of whatever file the <img>
+     is showing. Not the <img> itself: with srcset its naturalWidth is
+     scaled by the density the file was picked at (a 560px thumbnail
+     reports 181 on a 3x phone), and cropping by those numbers drew
+     the top-left third of the print, blown up. */
+  var pics = {};
+  function pic(img){
+    var src = img.currentSrc || img.src, p = pics[src];
+    if (!p){ p = pics[src] = new Image(); p.src = src; }
+    return p.complete && p.naturalWidth ? p : null;
+  }
+  /* one canvas per print on screen, handed back when the page settles */
+  var live = [];
+  function sheet(media){
+    if (media._sheet) return media._sheet;
+    var img = media.querySelector('img');
+    if (!img || !img.complete || !img.naturalWidth) return null;
+    var src = pic(img);
+    if (!src) return null;
+    var cv = document.createElement('canvas');
+    cv.className = 'work-card__sheet';
+    cv.setAttribute('aria-hidden', 'true');
+    media.appendChild(cv);
+    media.classList.add('is-bending');
+    var s = { cv:cv, ctx:cv.getContext('2d'), img:src, w:0, h:0, m:0 };
+    media._sheet = s;
+    live.push(media);
+    return s;
+  }
+  function dropAll(){
+    live.forEach(function(media){
+      media._sheet.cv.remove();
+      media._sheet = null;
+      media.classList.remove('is-bending');
+    });
+    live = [];
+  }
+
+  function draw(s, A, frameMax){
+    var W = s.cardW, H = s.cardH;
+    /* room either side for the bow, the canvas a little wider than the print */
+    var m = Math.ceil(W * frameMax) + 1;
+    if (s.w !== W || s.h !== H || s.m !== m){
+      s.w = W; s.h = H; s.m = m;
+      s.cv.width = Math.round((W + 2 * m) * DPR);
+      s.cv.height = Math.round(H * DPR);
+      s.cv.style.left = (-m) + 'px';
+      s.cv.style.width = (W + 2 * m) + 'px';
+      s.cv.style.height = H + 'px';
+    }
+    var ctx = s.ctx, img = s.img, nw = img.naturalWidth, nh = img.naturalHeight;
+    /* object-fit: cover, as the <img> is drawn */
+    var sc = Math.max(W / nw, H / nh), cw = W / sc, ch = H / sc;
+    var cx0 = (nw - cw) / 2, cy0 = (nh - ch) / 2;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, W + 2 * m, H);
+    var bh = H / BANDS, sbh = ch / BANDS;
+    for (var b = 0; b < BANDS; b++){
+      var yn = ((b + 0.5) / BANDS) * 2 - 1, arch = 1 - yn * yn;
+      var fw = W * (1 + A * arch * frameMax);               /* the frame's width */
+      var zoom = 1 + Math.max(0, A) * arch * PICTURE;        /* the picture in it */
+      var sw = cw / zoom;
+      ctx.drawImage(img, cx0 + (cw - sw) / 2, cy0 + b * sbh, sw, sbh,
+                    m + (W - fw) / 2, b * bh, fw, bh + 0.5);
+    }
+  }
+
+  var bend = 0, lastY = window.scrollY, lastT = 0, raf = 0;
+  function frame(now){
+    raf = 0;
+    var dt = lastT ? Math.min((now - lastT) / 1000, 0.05) : 1 / 60;
+    lastT = now;
+    var vh = window.innerHeight, unit = vh / 9.755;
+    var y = window.scrollY, dy = y - lastY;
+    lastY = y;
+    if (Math.abs(dy) > vh) dy = 0;                         /* the loop's seam */
+    var target = Math.max(-0.34, Math.min(0.34, (dy / (dt * 60)) / unit * 13.5));
+    bend += (target - bend) * (1 - Math.pow(1 - 0.12, dt * 60));
+    if (Math.abs(bend) < 0.004 && !target) bend = 0;
+    if (bend === 0 || grid.offsetParent === null){ dropAll(); lastT = 0; return; }
+    var A = bend / 0.34;                                   /* -1 .. 1 */
+    var gap = parseFloat(getComputedStyle(grid).columnGap) || 10;
+    var cards = grid.getElementsByClassName('work-card__media');
+    for (var c = 0; c < cards.length; c++){
+      var media = cards[c];
+      var r = media.getBoundingClientRect();
+      if (r.bottom < -40 || r.top > vh + 40){
+        if (media._sheet){                                 /* scrolled away: hand it back */
+          media._sheet.cv.remove(); media._sheet = null;
+          media.classList.remove('is-bending');
+          live.splice(live.indexOf(media), 1);
+        }
+        continue;
+      }
+      var s = sheet(media);
+      if (!s) continue;
+      s.cardW = media.clientWidth; s.cardH = media.clientHeight;
+      draw(s, A, Math.min(0.06, gap * 0.8 / Math.max(s.cardW, 1)));
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  window.addEventListener('scroll', function(){ if (!raf) raf = requestAnimationFrame(frame); }, { passive:true });
+}
+
+/* ==========================================================
+   WORKS GRID ON WEBGL, desktop
+   K95's works page is a three.js scene, and this is its print
+   material, read from their bundle, on the project page's sheet
+   engine. Their numbers, in their units (the camera at 10, 52
+   degrees, so the screen is 9.755 units tall):
+   - the wall: each print turns toward the middle of the screen by
+     atan2(x, 7), eased down to 0.58 of that toward the outer
+     columns, and comes forward 7(1 - cos) as it turns
+   - the bulge: the per-frame scroll step times 13.5, clamped at
+     ±0.34, followed at 0.12 a frame; every vertex comes forward by
+     that times mix(0.6, 1, 1 - y*y), y running -1 to 1 down the
+     print, so the middle of a print lifts most and scrolling back
+     up sinks it instead
+   - the swell: 0.55 more under the cursor, eased at 8 a second
+   - a print outside the chosen category goes grey and then into the
+     page colour, 0.9 of the way, easing at 0.06 a frame
+   Desktop only: on a phone the page scrolls on its own thread and a
+   fixed canvas would trail it, so there the CSS float carries on.
+   ========================================================== */
+var worksGL = false;
+function initWorksGL(){
+  var grid = document.querySelector('.works-grid');
+  if (!grid || reduce) return;
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+  var cv = document.createElement('canvas');
+  cv.className = 'distort-canvas';
+  cv.setAttribute('aria-hidden', 'true');
+  var gl = cv.getContext('webgl', { alpha:true, antialias:true, premultipliedAlpha:true });
+  if (!gl) return;
+
+  var VS =
+      'attribute vec2 aPos;'
+    + 'uniform vec4 uRect;'          /* left, top, width, height, CSS px */
+    + 'uniform vec2 uView;'
+    + 'uniform float uDist, uBend, uTurn, uPush, uShift;'
+    + 'varying vec2 vUv;'
+    + 'void main(){'
+    + '  vec2 hs = uRect.zw * 0.5;'
+    + '  vec2 l = aPos * uRect.zw - hs;'                  /* from the print\'s centre */
+    + '  float yn = aPos.y * 2.0 - 1.0;'
+    + '  float shape = mix(0.6, 1.0, 1.0 - yn * yn);'
+    + '  float cx = uRect.x + hs.x - uView.x * 0.5 + uShift;'
+    + '  float x = cx + l.x * cos(uTurn);'
+    + '  float z = uPush + l.x * sin(uTurn) + shape * uBend;'
+    + '  float y = uRect.y + hs.y - uView.y * 0.5 + l.y;'
+    + '  vec2 q = vec2(x, y) * (uDist / (uDist - z)) + uView * 0.5;'
+    + '  gl_Position = vec4(q.x / uView.x * 2.0 - 1.0, 1.0 - q.y / uView.y * 2.0, 0.0, 1.0);'
+    + '  vUv = aPos;'
+    + '}';
+  var FS =
+      'precision highp float;'
+    + 'uniform sampler2D uTex;'
+    + 'uniform float uBox, uImg, uAlpha, uWash;'
+    + 'uniform vec3 uBg;'
+    + 'varying vec2 vUv;'
+    + 'vec2 cover(vec2 uv){'
+    + '  if (uBox > uImg) uv.y = 0.5 + (uv.y - 0.5) * (uImg / uBox);'
+    + '  else uv.x = 0.5 + (uv.x - 0.5) * (uBox / uImg);'
+    + '  return uv;'
+    + '}'
+    + 'void main(){'
+    + '  vec3 c = texture2D(uTex, cover(vUv)).rgb;'
+    + '  float t = clamp(uWash, 0.0, 1.0);'
+    + '  vec3 g = vec3(dot(c, vec3(0.2126, 0.7152, 0.0722)));'
+    + '  c = mix(mix(c, g, t), uBg, t);'
+    + '  gl_FragColor = vec4(c * uAlpha, uAlpha);'
+    + '}';
+
+  function shader(type, src){
+    var sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null;
+  }
+  var vs = shader(gl.VERTEX_SHADER, VS), fs = shader(gl.FRAGMENT_SHADER, FS);
+  if (!vs || !fs) return;
+  var prog = gl.createProgram();
+  gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+  gl.useProgram(prog);
+  /* inside <main>, not after it: <main> is its own layer at z-index 10,
+     so a canvas at 12 on <body> sat over the category filter that
+     floats inside it at 70 */
+  (grid.closest('main') || document.body).appendChild(cv);
+  worksGL = true;
+  grid.classList.add('is-gl');
+
+  /* K95's print is a 1 x 12 plane: the bulge only runs down it */
+  var SX = 2, SY = 12, verts = [], idx = [];
+  for (var j = 0; j <= SY; j++) for (var i = 0; i <= SX; i++) verts.push(i / SX, j / SY);
+  for (var j2 = 0; j2 < SY; j2++) for (var i2 = 0; i2 < SX; i2++) {
+    var a = j2 * (SX + 1) + i2, b = a + 1, c = a + SX + 1, d = c + 1;
+    idx.push(a, b, c, b, d, c);
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+  var aPos = gl.getAttribLocation(prog, 'aPos');
+  gl.enableVertexAttribArray(aPos);
+  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+  var nIdx = idx.length;
+
+  var U = {};
+  ['uRect', 'uView', 'uDist', 'uBend', 'uTurn', 'uPush', 'uShift', 'uTex', 'uBox', 'uImg', 'uAlpha', 'uWash', 'uBg']
+    .forEach(function(k){ U[k] = gl.getUniformLocation(prog, k); });
+  gl.uniform1i(U.uTex, 0);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+  /* the page colour, for the wash */
+  (function(){
+    var m = /#?([0-9a-f]{6})/i.exec(getComputedStyle(document.documentElement).getPropertyValue('--color-bg')) || [0, '431b4d'];
+    var n = parseInt(m[1], 16);
+    gl.uniform3f(U.uBg, (n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255);
+  })();
+
+  var DPR = 1, VW = 0, VH = 0, UNIT = 1, dirty = true;
+  function size(){
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    VW = window.innerWidth; VH = window.innerHeight;
+    cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR);
+    gl.viewport(0, 0, cv.width, cv.height);
+    gl.uniform2f(U.uView, VW, VH);
+    UNIT = VH / (2 * Math.tan(26 * Math.PI / 180) * 10);   /* px per K95 unit */
+    gl.uniform1f(U.uDist, 10 * UNIT);                        /* their camera, at 10 */
+    dirty = true;
+  }
+
+  /* one texture per photograph, however many copies the loop lays down */
+  var texes = {};
+  function texFor(img, w){
+    var src = img.currentSrc || img.src, t = texes[src];
+    if (t && t.w >= Math.min(img.naturalWidth, w * DPR)) return t;
+    var want = Math.min(img.naturalWidth, Math.round(w * DPR * 1.1)), from = img;
+    if (!want) return null;
+    if (want < img.naturalWidth * 0.9){
+      var c2 = document.createElement('canvas');
+      c2.width = want; c2.height = Math.max(1, Math.round(want * img.naturalHeight / img.naturalWidth));
+      var x2 = c2.getContext('2d');
+      x2.imageSmoothingQuality = 'high';
+      x2.drawImage(img, 0, 0, c2.width, c2.height);
+      from = c2;
+    }
+    var tex = t ? t.tex : gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, from); }
+    catch (e) { return null; }                               /* the picsum fallback, cross-origin */
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    texes[src] = t = { tex:tex, w:want, ar:img.naturalWidth / img.naturalHeight };
+    return t;
+  }
+
+  /* the prints, re-read whenever the loop lays down or drops a copy */
+  var items = [];
+  function collect(){
+    var old = items;
+    items = $$('.work-card', grid).map(function(card){
+      for (var k = 0; k < old.length; k++) if (old[k].card === card) return old[k];
+      return { card:card, img:card.querySelector('img'), media:card.querySelector('.work-card__media'),
+               t:null, taken:false, alpha:0, fade0:1, fadeT:0, solid:false, hover:0, wash:0 };
+    });
+    dirty = true;
+  }
+  collect();
+  if ('MutationObserver' in window) new MutationObserver(collect).observe(grid, { childList:true });
+
+  var hovered = null;
+  grid.addEventListener('mouseover', function(e){
+    var c = e.target.closest && e.target.closest('.work-card');
+    hovered = c && grid.contains(c) ? c : null;
+    kick();
+  });
+  grid.addEventListener('mouseleave', function(){ hovered = null; kick(); });
+
+  function shown(el){
+    var o = 1;
+    for (var n = el; n && n !== document.body; n = n.parentElement){
+      o *= +getComputedStyle(n).opacity;
+      if (o < 0.999) return o;
+    }
+    return o;
+  }
+  var idle = window.requestIdleCallback
+    ? function(fn){ window.requestIdleCallback(fn, { timeout:400 }); }
+    : function(fn){ window.setTimeout(fn, 60); };
+
+  function release(){
+    items.forEach(function(it){
+      if (it.img) it.img.classList.remove('gl-hidden');
+      if (it.media) it.media.classList.remove('is-gl-taken');
+    });
+    grid.classList.remove('is-gl');
+    worksGL = false;
+    cancelAnimationFrame(raf); raf = 0;
+    cv.remove();
+  }
+  cv.addEventListener('webglcontextlost', function(e){ e.preventDefault(); release(); });
+
+  /* the wall, per print: its turn, how far it comes forward, and the
+     sideways correction that keeps its centre where the page put it
+     (K95 size their grid to fit the curve; the page's grid is fixed,
+     so the curve is fitted to it instead) */
+  var span = 1, cardW = 0, fitKey = '', fit = 1;
+  function wall(cx, g){
+    var R0 = Math.atan2(cx, 7 * UNIT);
+    var k = Math.max(0, Math.min(1, Math.abs(cx) / Math.max(span, 1)));
+    var u = Math.max(0, Math.min(1, (k - 0.22) / 0.78)), s = u * u * (3 - 2 * u);
+    var R = R0 * (1 + (0.58 - 1) * s) * g;
+    var push = 7 * UNIT * (1 - Math.cos(R));
+    var D = 10 * UNIT;
+    return { turn:R, push:push, shift:cx * ((D - push) / D) - cx };
+  }
+  /* K95 shrink their prints until the curved wall's outer edge clears
+     the screen by 84px, and their gaps are wider than the prints, so
+     turning never closes one. The page's grid keeps its prints the size
+     it laid them out, four across with narrow gaps and nearly edge to
+     edge, so the curve gives way instead: as much of K95's turn as keeps
+     the outer edges 24px in from the screen's and every gap at least 60%
+     of its width. (Held to their 84px it came to almost nothing, and
+     at full strength the outer prints all but touched their neighbours.) */
+  var colX = [];
+  function refit(){
+    var key = colX.join(',') + '|' + cardW.toFixed(0) + '|' + VW + '|' + VH;
+    if (key === fitKey || colX.length < 2) return;
+    fitKey = key;
+    var D = 10 * UNIT, hw = cardW / 2;
+    var gap0 = (colX[1] - colX[0]) - cardW;
+    function ok(g){
+      var L = [], R = [];
+      colX.forEach(function(cx){
+        var w = wall(cx, g);
+        [-hw, hw].forEach(function(l, e){
+          var x = (cx + w.shift + l * Math.cos(w.turn)) * D / (D - w.push - l * Math.sin(w.turn));
+          (e ? R : L).push(x);
+        });
+      });
+      if (Math.max(Math.abs(L[0]), Math.abs(R[R.length - 1])) > VW / 2 - 24) return false;
+      for (var i = 1; i < colX.length; i++) if (L[i] - R[i - 1] < gap0 * 0.6) return false;
+      return true;
+    }
+    if (ok(1)) { fit = 1; return; }
+    var lo = 0, hi = 1;
+    for (var n = 0; n < 20; n++){ var m = (lo + hi) / 2; if (ok(m)) lo = m; else hi = m; }
+    fit = lo;
+  }
+
+  /* the scroll: K95 step their own smoothed scroll and feed the step
+     in; the page's smooth wheel already does the smoothing, so the
+     step is simply how far the page moved this frame */
+  var lastY = window.scrollY, bend = 0, raf = 0, lastT = 0, t0 = performance.now();
+  function frame(now){
+    raf = 0;
+    var dt = lastT ? Math.min((now - lastT) / 1000, 0.05) : 1 / 60;
+    lastT = now;
+    var y = window.scrollY, dy = y - lastY;
+    lastY = y;
+    if (Math.abs(dy) > VH) dy = 0;                          /* the loop's seam */
+    var step = (dy / (dt * 60)) / UNIT;                     /* units per 60Hz frame */
+    var target = Math.max(-0.34, Math.min(0.34, step * 13.5));
+    bend += (target - bend) * (1 - Math.pow(1 - 0.12, dt * 60));
+    if (Math.abs(bend) < 5e-4 && target === 0) bend = 0;
+    var ease8 = 1 - Math.exp(-8 * dt), easeWash = 1 - Math.pow(1 - 0.06, dt * 60);
+    var moving = bend !== 0;
+
+    var gridOn = grid.offsetParent !== null;
+    var rects = [];
+    var cols = {};
+    items.forEach(function(it, k){
+      var r = gridOn && it.img ? it.img.getBoundingClientRect() : null;
+      rects[k] = r;
+      if (!r || !r.width) return;
+      cols[Math.round(r.left + r.width / 2)] = true;
+      cardW = r.width;
+      if (!it.taken && !it.pending && it.img.complete && it.img.naturalWidth){
+        it.pending = true;
+        idle(function(){
+          it.pending = false;
+          var from = +getComputedStyle(it.img).opacity;
+          var t = texFor(it.img, it.img.getBoundingClientRect().width);
+          if (!t) return;
+          it.t = t; it.taken = true;
+          it.fade0 = from; it.fadeT = performance.now();
+          it.img.classList.add('gl-hidden');
+          it.media.classList.add('is-gl-taken');
+          it.wash = it.card.classList.contains('is-dimmed') ? 0.9 : 0;
+          dirty = true; kick();
+        });
+      }
+      if (!it.taken) return;
+      if (!it.solid){
+        var ft = Math.min(1, (now - it.fadeT) / (700 * Math.max(0.05, 1 - it.fade0)));
+        it.alpha = (it.fade0 + (1 - it.fade0) * (1 - Math.pow(1 - ft, 3))) * shown(it.media);
+        if (it.alpha >= 0.999){ it.alpha = 1; it.solid = true; }
+        moving = true;
+      }
+      var dim = it.card.classList.contains('is-dimmed');
+      var hv = (!dim && it.card === hovered) ? 0.55 : 0;
+      if (Math.abs(hv - it.hover) > 1e-4){ it.hover += (hv - it.hover) * ease8; moving = true; } else it.hover = hv;
+      var wt = dim ? 0.9 : 0;
+      if (Math.abs(wt - it.wash) > 1e-3){ it.wash += (wt - it.wash) * easeWash; moving = true; } else it.wash = wt;
+    });
+    /* half the distance between the outer columns' centres */
+    var xs = Object.keys(cols).map(Number);
+    if (xs.length > 1){
+      span = (Math.max.apply(null, xs) - Math.min.apply(null, xs)) / 2;
+      colX = xs.map(function(x){ return x - VW / 2; }).sort(function(p, q){ return p - q; });
+      refit();
+    }
+
+    /* gridOn: the list view hides the grid, and the canvas has to be
+       cleared of it */
+    var key = y + '|' + bend.toFixed(4) + '|' + VW + 'x' + VH + '|' + gridOn + '|' + items.length;
+    if (dirty || moving || key !== frame.key){
+      frame.key = key; dirty = false;
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      items.forEach(function(it, k){
+        var r = rects[k];
+        if (!r || !it.taken || !(it.alpha > 0) || r.bottom < -VH * 0.2 || r.top > VH * 1.2) return;
+        var w = wall(r.left + r.width / 2 - VW / 2, fit);
+        gl.bindTexture(gl.TEXTURE_2D, it.t.tex);
+        gl.uniform4f(U.uRect, r.left, r.top, r.width, r.height);
+        gl.uniform1f(U.uBend, (bend + it.hover) * UNIT);
+        gl.uniform1f(U.uTurn, w.turn);
+        gl.uniform1f(U.uPush, w.push);
+        gl.uniform1f(U.uShift, w.shift);
+        gl.uniform1f(U.uBox, r.width / Math.max(r.height, 1));
+        gl.uniform1f(U.uImg, it.t.ar);
+        gl.uniform1f(U.uAlpha, it.alpha);
+        gl.uniform1f(U.uWash, it.wash);
+        gl.drawElements(gl.TRIANGLES, nIdx, gl.UNSIGNED_SHORT, 0);
+      });
+    }
+    if (moving || items.some(function(it){ return it.pending; })) kick();
+  }
+  function kick(){ if (!raf) raf = requestAnimationFrame(frame); }
+
+  size();
+  var rt = 0;
+  window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(function(){ size(); kick(); }, 120); }, { passive:true });
+  window.addEventListener('scroll', kick, { passive:true });
+  /* a lazy print arriving is a print to take over */
+  grid.addEventListener('load', kick, true);
+  /* the category filter and the view switch change what is drawn */
+  new MutationObserver(kick).observe(grid, { attributes:true, subtree:true, attributeFilter:['class'] });
+  kick();
 }
 
 /* ==========================================================
@@ -2870,6 +3495,209 @@ function init404(){
    rest of the page around while someone is reading, and on a phone that
    means the line you were on walks off the screen.
    ========================================================== */
+/* ==========================================================
+   STUDIO: THE TEAM, PINNED
+   K95's studio team, from their bundle, numbers and all. The stage
+   sticks for a stretch of scroll and the scroll walks through the
+   people. Desktop: the pin runs max(1.5, 0.62 per person) screens,
+   the first 12% of it held still; the current portrait is 1.14x,
+   one away 0.9x, two away 0.74x, each scaled from its top edge, and
+   the strip slides so the current one sits at the middle of the
+   screen, the progress eased over about 0.12s. Phone, portrait: 1.5
+   screens a person, names in 90px rows, each portrait opening under
+   its name over the first half of its stretch and closing over the
+   second while the column steps up a row.
+   ========================================================== */
+function initTeamScroll(){
+  var sec = document.getElementById('team');
+  var list = document.getElementById('teamList');
+  if (!sec || !list) return;
+  var people = $$('.member', list).map(function(f){
+    var img = f.querySelector('img');
+    return { first:f.dataset.first || '', last:f.dataset.last || '', role:f.dataset.role || '',
+             src:img ? img.getAttribute('src') : '' };
+  });
+  var n = people.length;
+  if (n < 2) return;
+
+  function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+  function pic(p){ return p.src ? '<img src="' + esc(p.src) + '" alt="" decoding="async">' : ''; }
+
+  var pin = document.createElement('div');
+  pin.className = 'team-pin';
+  pin.setAttribute('aria-hidden', 'true');
+  pin.innerHTML = '<div class="team-stage">'
+    + '<div class="team-desk">'
+    +   '<ul class="team-desk__names">' + people.map(function(p){ return '<li class="team-desk__name">' + esc(p.first) + '</li>'; }).join('') + '</ul>'
+    +   '<p class="team-desk__surname"></p>'
+    +   '<div class="team-desk__photo"><div class="team-desk__viewport"><div class="team-desk__track">'
+    +     people.map(function(p, i){
+            var g = Math.max(152, 236 - i * 12);
+            /* the grey shade is for a missing photo only: behind a photo it
+               bleeds through the anti-aliased edge of the scaled frame */
+            return '<article class="team-desk__card"' + (p.src ? '' : ' style="--card-bg:rgb(' + g + ',' + g + ',' + g + ')"') + '>'
+              + '<figure class="team-desk__media">' + pic(p) + '</figure></article>';
+          }).join('')
+    +   '</div></div></div>'
+    +   '<p class="team-desk__role"></p>'
+    + '</div>'
+    + '<ul class="team-mob">' + people.map(function(p){
+        return '<li class="team-mob__item"><div class="team-mob__head">'
+          + '<p class="team-mob__row"><span>' + esc(p.first) + '</span><span>' + esc(p.last) + '</span></p>'
+          + '<p class="team-mob__role">' + esc(p.role) + '</p></div>'
+          + '<div class="team-mob__wrap"><figure class="team-mob__fig">' + pic(p) + '</figure></div></li>';
+      }).join('') + '</ul>'
+    + '</div>';
+  list.parentNode.insertBefore(pin, list.nextSibling);
+  sec.classList.add('team--live');
+
+  var stage = $('.team-stage', pin);
+  var names = $$('.team-desk__name', pin), namesUl = $('.team-desk__names', pin);
+  var surname = $('.team-desk__surname', pin), role = $('.team-desk__role', pin);
+  var vp = $('.team-desk__viewport', pin), track = $('.team-desk__track', pin);
+  var cards = $$('.team-desk__card', pin), medias = $$('.team-desk__media', pin);
+  var mob = $('.team-mob', pin), mobWraps = $$('.team-mob__wrap', pin), mobFigs = $$('.team-mob__fig', pin);
+  var PHONE = '(max-width: 767px) and (orientation: portrait)';
+  var ROW = 90, GAP = 15, HOLD = 0.12;
+
+  var phone = false, vh = 0, len = 1, baseH = 0, figH = 0, nameOff = [], listShift = 0;
+  var eased = -1, active = -1, lastKey = '';
+
+  function lerp(a, b, t){ return a + (b - a) * t; }
+  function size(i, q){ var d = Math.abs(i - q); return d <= 1 ? lerp(1.14, 0.9, d) : d <= 2 ? lerp(0.9, 0.74, d - 1) : 0.74; }
+  function zoom(i, q){ var d = Math.abs(i - q); return d <= 1 ? lerp(1.04, 1.07, d) : d <= 2 ? lerp(1.07, 1.1, d - 1) : 1.1; }
+
+  /* the current person's surname and role: the old text leaves, the
+     new one arrives, in the same grid cell */
+  function swap(el, text){
+    var old = $$('span', el);
+    old.forEach(function(s){
+      if (s.classList.contains('is-off')) { s.remove(); return; }
+      s.classList.add('is-off');
+      setTimeout(function(){ s.remove(); }, 460);
+    });
+    var s = document.createElement('span');
+    s.className = 'is-off';
+    s.textContent = text;
+    el.appendChild(s);
+    s.getBoundingClientRect();
+    s.classList.remove('is-off');
+  }
+  function setActive(i){
+    if (i === active) return;
+    active = i;
+    names.forEach(function(li, k){ li.classList.toggle('is-active', k === i); });
+    swap(surname, people[i].last || people[i].first);
+    swap(role, people[i].role);
+    /* surname and role line up with the lit name */
+    var y = nameOff[i] + listShift;
+    surname.style.transform = role.style.transform = 'translate3d(0,' + y.toFixed(1) + 'px,0)';
+  }
+
+  function measure(){
+    phone = window.matchMedia(PHONE).matches;
+    vh = window.innerHeight;
+    len = phone ? n * vh * 1.5 : vh * Math.max(1.5, n * 0.62);
+    pin.style.height = (stage.offsetHeight + len) + 'px';
+    if (phone){
+      var w = Math.min(stage.offsetWidth * 0.75, 265);
+      figH = Math.round(w * 4 / 3);
+      mobFigs.forEach(function(f){ f.style.height = figH + 'px'; });
+    } else {
+      baseH = vp.clientWidth * 4 / 3;
+      track.style.setProperty('--base-h', baseH.toFixed(1) + 'px');
+      var mid = namesUl.offsetHeight / 2;
+      nameOff = names.map(function(li){ return li.offsetTop + li.offsetHeight / 2 - mid; });
+      listShift = window.innerWidth >= 1025 ? vh * 0.1 : 0;
+      namesUl.style.transform = 'translate3d(0,' + listShift.toFixed(1) + 'px,0)';
+      var a = active; active = -1; setActive(a < 0 ? 0 : a);
+    }
+    lastKey = '';
+  }
+
+  function progress(){
+    return Math.max(0, Math.min(1, -pin.getBoundingClientRect().top / len));
+  }
+
+  function drawDesk(r){
+    var o = n - 1;
+    var q = Math.max(0, Math.min(1, (r - HOLD) / (1 - HOLD))) * o;
+    var tops = [], mids = [], b = 0;
+    for (var i = 0; i < n; i++){
+      var k = baseH * size(i, q);
+      tops[i] = b + GAP * i;
+      mids[i] = tops[i] + k / 2;
+      b += k;
+    }
+    var l = Math.floor(q), a = Math.min(l + 1, o);
+    var t = lerp(mids[l], mids[a], q - l);
+    track.style.transform = 'translate3d(0,' + (vp.clientHeight / 2 - t).toFixed(2) + 'px,0)';
+    for (var j = 0; j < n; j++){
+      cards[j].style.transform = 'translate3d(0,' + tops[j].toFixed(2) + 'px,0)';
+      medias[j].style.transform = 'scale(' + size(j, q).toFixed(3) + ')';
+      var im = medias[j].firstChild;
+      if (im) im.style.transform = 'scale(' + zoom(j, q).toFixed(3) + ')';
+    }
+    setActive(q >= o - 0.02 ? o : Math.round(q));
+  }
+
+  function drawPhone(k){
+    /* K95 hangs the open row at 40% of the screen and has ten people
+       below it; with three the column ran up under the nav and left the
+       lower half empty, so the open row (name and portrait) is centred,
+       and the column stops stepping once the last person is up */
+    var T = vh * 0.5 - figH / 2;
+    var seg = Math.min(Math.floor(k * n), n - 1);
+    var A = Math.max(0, Math.min(1, (k - seg / n) * n));
+    var u = Math.min(n - 1, seg + (A > 0.5 ? (A - 0.5) * 2 : 0));
+    mob.style.transform = 'translate3d(0,' + (T - ROW / 2 - u * ROW).toFixed(2) + 'px,0)';
+    mobWraps.forEach(function(wrap, i){
+      var g = Math.max(0, Math.min(1, (k - i / n) * n));
+      var open = g < 0.5 ? g * 2 : (1 - g) * 2;
+      wrap.style.height = Math.round(open * figH) + 'px';
+    });
+  }
+
+  var raf = 0, last = 0, near = false;
+  function frame(now){
+    raf = 0;
+    var dt = last ? Math.min((now - last) / 1000, 0.1) : 1 / 60;
+    last = now;
+    var r = progress();
+    if (phone || eased < 0) eased = r;
+    else eased += (r - eased) * (1 - Math.exp(-dt / 0.12));
+    if (Math.abs(r - eased) < 0.0005) eased = r;
+    var key = eased.toFixed(4);
+    if (key !== lastKey){
+      lastKey = key;
+      if (phone) drawPhone(eased); else drawDesk(eased);
+    }
+    if (near || eased !== r) raf = requestAnimationFrame(frame);
+    else last = 0;
+  }
+  function kick(){ if (!raf) raf = requestAnimationFrame(frame); }
+
+  measure();
+  frame(performance.now());
+  if ('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){
+      near = es[0].isIntersecting;
+      if (near) kick();
+    }, { rootMargin:'200px 0px' }).observe(pin);
+  } else { near = true; kick(); }
+  window.addEventListener('scroll', kick, { passive:true });
+
+  /* a phone's toolbar changes the height on every scroll direction
+     change; only a real change of shape re-measures */
+  var sw = window.innerWidth, sh = window.innerHeight;
+  window.addEventListener('resize', function(){
+    if (window.innerWidth === sw && Math.abs(window.innerHeight - sh) < 120) return;
+    sw = window.innerWidth; sh = window.innerHeight;
+    measure(); kick();
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ measure(); kick(); });
+}
+
 function initStudioSteps(){
   var root = document.getElementById('studioSteps');
   if (!root) return;
@@ -3172,9 +4000,9 @@ function initContact(){
 buildFooter();
 initFooterTicker();
 var page = document.body.getAttribute('data-page');
-if (page === 'works') initWorks();
+if (page === 'works'){ initWorks(); initWorksGL(); initWorksPaper(); }
 if (page === 'project') initProject();
-if (page === 'studio'){ initPongHero(); initStudioIndex(); initStudioSteps(); }
+if (page === 'studio'){ initPongHero(); initStudioIndex(); initStudioSteps(); initTeamScroll(); }
 if (page === 'contacts') initContact();
 if (page === '404') init404();
 /* Every sub-page, not just studio, K95 carries the mark on every page.

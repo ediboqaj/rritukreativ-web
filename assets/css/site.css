@@ -632,34 +632,39 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
 /* out of the chosen category: still there, sunk into the page */
 .work-row.is-dimmed .work-row__title{ opacity:.1; }
 .work-row__link{
-  display:block;
-  padding:3px 0;
+  display:block; width:fit-content; max-width:100%;
   color:var(--color-white); text-decoration:none;
 }
+.work-row + .work-row{ margin-top:clamp(10px,1.2vw,20px); }
+/* K95's list, from their stylesheet: 3.97vw type set tight at .9, the
+   rows at 30% white and one at full, the brightness written per row by
+   initWorks() as --row-opacity (the one in the middle once the scroll
+   has settled, or the one under the cursor straight away) */
 .work-row__title{
-  display:block;
-  font-size:clamp(26px,3.6vw,54px); line-height:1.14;
-  text-transform:uppercase; letter-spacing:-.02em;
-  /* dimmed at rest, like theirs, the list reads as a set of options
-     waiting to be pointed at rather than a wall of headlines */
-  opacity:.42;
-  transition:opacity .4s var(--ease), transform .55s var(--ease-k95);
+  display:inline-flex; align-items:flex-end; white-space:nowrap;
+  font-size:clamp(2.052rem,3.9672vw,4.1952rem); line-height:.9;
+  text-transform:uppercase; letter-spacing:-.03em;
+  color:rgb(255 255 255 / var(--row-opacity,.3));
 }
-/* Touch has no hover, so the row nearest the middle of the screen is the
-   one lit, that is how their phone list always shows one name solid. */
-.work-row.is-near .work-row__title{ opacity:1; }
+@media (min-width:1024px){
+  .works-list{ padding-left:calc(var(--margin) + clamp(140px,14vw,240px)); }
+}
+@media (max-width:767px){
+  .work-row__title{ font-size:clamp(1.6416rem,6.84vw,2.736rem); }
+}
+/* The bend. Each letter carries how far along its title it sits, as
+   powers of the fraction (bias j^2, tail j^1.28, drag j^1.85, measured
+   against the longest title so every row bends the same), and the row
+   carries one curve that follows the scroll speed. So the word stays
+   planted at its first letter and its end swings down, back and round
+   like a flag when the list moves, and straightens as it stops. */
 .work-row__char{
   display:inline-block;
-  transition:transform .5s var(--ease-k95);
-  transition-delay:var(--d,0ms);
+  transform:translate3d(calc(var(--row-curve-x,0px) * var(--drag,0)), calc(var(--row-curve-y,0px) * var(--bias,0)), 0)
+            rotate(calc(var(--row-curve-r,0deg) * var(--tail,0)));
+  transform-origin:center 88%;
 }
-/* Dim the whole list, light only the row under the cursor, what makes a
-   plain list feel like it is being read rather than just listed. */
-@media (hover:hover) and (pointer:fine){
-  .works-list:hover .work-row__title{ opacity:.22; }
-  .work-row__link:hover .work-row__title{ opacity:1; transform:translateX(20px); }
-  .work-row__link:hover .work-row__char{ transform:translateY(-7px); }
-}
+.work-row__char.is-space{ width:.34em; }
 
 /* ---- floating category pill --------------------------------------
    Collapsed it shows only the category in force; clicking opens the
@@ -766,18 +771,19 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
    of the name it is meant to be illustrating. */
 .list-preview{
   position:fixed; z-index:60;
-  right:var(--margin); bottom:var(--space-min);
-  /* small, a thumbnail confirming which name you are on, not a hero
-     image competing with the type */
-  width:clamp(132px,14vw,210px); aspect-ratio:3/4; height:auto;
+  right:var(--margin); bottom:31px;
+  /* K95's size: a thumbnail confirming which name you are on, not a
+     hero image competing with the type */
+  width:min(19.84vw,294px); aspect-ratio:3/4; height:auto;
   overflow:hidden; background:var(--color-paper);
   pointer-events:none; opacity:0;
-  transform:scale(.96);
-  transform-origin:100% 100%;
-  transition:opacity .35s var(--ease), transform .55s var(--ease-k95);
+  /* theirs rises 18px as it fades in, and waits .8s to, so a fast
+     scroll through the names does not flash pictures */
+  transform:translate3d(0,18px,0);
+  transition:opacity .65s cubic-bezier(.165,.84,.44,1), transform .65s cubic-bezier(.165,.84,.44,1);
   will-change:transform,opacity;
 }
-.list-preview.is-visible{ transform:scale(1); }
+.list-preview.is-visible{ transform:translate3d(0,0,0); transition-delay:.8s; }
 @media (max-width:900px){
   .list-preview{ right:12px; bottom:16px; width:112px; }
 }
@@ -886,7 +892,7 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
 .about{ row-gap:40px; align-items:start; }
 .about__media{ grid-column:1 / span 5; margin:0; }
 .about__media img{
-  display:block; width:100%; aspect-ratio:4/5; object-fit:cover;
+  display:block; width:100%; height:auto; aspect-ratio:4/5; object-fit:cover;
   background:var(--color-paper);
 }
 /* ---- studio index card ------------------------------------------
@@ -1175,12 +1181,17 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
 }
 .member{ margin:0; }
 .member img{
-  display:block; width:100%; aspect-ratio:4/5; object-fit:cover;
+  display:block; width:100%; height:auto; aspect-ratio:4/5; object-fit:cover;
   background:var(--color-paper);
   filter:grayscale(1);
   transition:filter .5s ease;
 }
 .member:hover img{ filter:grayscale(0); }
+/* Three people: three across at every width, held to a portrait size on
+   a wide screen rather than stretched to fill it. */
+.team-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); max-width:980px; }
+@media (max-width:640px){ .team-grid{ column-gap:10px; } }
+@media (max-width:640px){ .member__name{ font-size:13px; letter-spacing:.02em; } }
 .member figcaption{ margin-top:12px; }
 .member__name{ display:block; text-transform:uppercase; letter-spacing:.04em; }
 .member__role{ display:block; opacity:.6; margin-top:4px; }
@@ -1861,3 +1872,118 @@ body.hero-live .mark-layer{ opacity:0; }
      control you cannot afford to miss with a thumb. */
   .lightbox__close{ padding-block:12px; }
 }
+
+/* ============================================================
+   STUDIO: THE TEAM, PINNED (K95's studio page, read from their
+   bundle). The stage sticks while the scroll walks through the
+   people. Desktop: first names stacked on the left, the photo
+   strip in the middle with the current portrait swollen and the
+   others shrinking away, surname and role fading across on either
+   side. Phone: the names scroll up a column and each portrait
+   opens under its name, then closes for the next. initTeamScroll
+   builds all of it from #teamList and sets the sizes.
+   ============================================================ */
+.team-pin{ display:none; position:relative; }
+.team--live .team-pin{ display:block; }
+/* the plain list stays for screen readers, out of sight */
+.team--live #teamList{
+  position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+  overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
+}
+.team-stage{ position:sticky; top:0; height:100vh; overflow:hidden; }
+
+.team-desk{
+  position:absolute; inset:0;
+  display:grid; grid-template-columns:repeat(12,1fr); column-gap:var(--gap);
+  padding:0 var(--margin); align-items:center;
+}
+.team-desk__names{
+  grid-column:1 / span 2; list-style:none; margin:0; padding:0;
+  display:flex; flex-direction:column; gap:clamp(8px,1.15vh,16px);
+  will-change:transform;
+}
+.team-desk__name{
+  font-size:clamp(20px,1.95vw,34px); line-height:1; opacity:.42;
+  transition:opacity .45s ease;
+}
+.team-desk__name.is-active{ opacity:1; }
+.team-desk__surname,.team-desk__role{ display:grid; margin:0; will-change:transform; }
+.team-desk__surname{ grid-column:3 / span 3; font-size:clamp(20px,1.95vw,34px); line-height:1; }
+.team-desk__role{
+  grid-column:11 / span 2; justify-self:end; text-align:right;
+  font-size:clamp(12px,.9vw,16px); line-height:1.3; text-transform:uppercase;
+}
+/* old and new text share one cell and cross: up out of the way, in
+   from 8px below, .44s */
+.team-desk__surname > span,.team-desk__role > span{
+  grid-area:1 / 1;
+  transition:opacity .44s var(--ease), transform .44s var(--ease);
+}
+.team-desk__surname > .is-off,.team-desk__role > .is-off{ opacity:0; transform:translate3d(0,8px,0); }
+.team-desk__photo{ grid-column:6 / span 4; position:relative; }
+.team-desk__viewport{
+  position:relative; margin:0 auto;
+  height:clamp(420px,58vh,700px); max-width:clamp(320px,34vw,500px);
+}
+.team-desk__track{ position:relative; width:100%; will-change:transform; }
+.team-desk__card{ position:absolute; left:0; top:0; width:100%; margin:0; }
+.team-desk__media{
+  margin:0; width:100%; height:var(--base-h,0); overflow:hidden;
+  transform-origin:top center; background:var(--card-bg,transparent);
+  will-change:transform;
+}
+.team-desk__media img,.team-mob__fig img{
+  display:block; width:100%; height:100%; object-fit:cover; transform-origin:top center;
+}
+
+.team-mob{ display:none; }
+@media (max-width:767px) and (orientation:portrait){
+  .team-stage{ height:100svh; }
+  .team-desk{ display:none; }
+  .team-mob{
+    display:block; position:absolute; left:0; right:0; top:0;
+    list-style:none; margin:0; padding:0 var(--margin); will-change:transform;
+  }
+  .team-mob__item{ display:flex; flex-direction:column; align-items:center; }
+  .team-mob__head{
+    width:100%; height:90px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:4px;
+    border-top:1px solid rgba(255,255,255,.12);
+  }
+  .team-mob__item:first-child .team-mob__head{ border-top:0; }
+  .team-mob__row{
+    display:flex; flex-wrap:wrap; justify-content:center; align-items:baseline;
+    gap:10px; margin:0; font-size:var(--type-25); line-height:1;
+  }
+  .team-mob__role{
+    margin:0; font-size:clamp(11px,3.2vw,13px); line-height:1.3;
+    text-transform:uppercase; opacity:.94;
+  }
+  .team-mob__wrap{ height:0; width:75%; max-width:265px; overflow:hidden; }
+  .team-mob__fig{ margin:0; width:100%; overflow:hidden; background:#d8d8d8; }
+}
+
+/* ============================================================
+   WORKS GRID ON WEBGL (desktop). initWorksGL() redraws each print
+   as a sheet on the fixed .distort-canvas: K95's curved wall, the
+   bulge that follows the scroll and the swell under the cursor.
+   The <img> stays in the page for layout, links and the cursor,
+   hidden once its sheet exists, so the tilt, frame colour, wash
+   and hover zoom that stood in for all that come off here.
+   ============================================================ */
+.works-grid.is-gl .work-card__media{ transform:none; background:transparent; transition:none; }
+/* the wash goes per print, once its sheet has taken it over */
+.works-grid.is-gl .work-card__media.is-gl-taken::after{ display:none; }
+.works-grid.is-gl .work-card__media img{ transform:none; }
+
+/* ============================================================
+   WORKS GRID PAPER, phone. While the page moves, initWorksPaper()
+   draws each print on screen into a canvas inside its card, bent in
+   48 bands (see there), and the <img> steps aside; at rest the
+   canvas goes and the <img> is back. The canvas is a little wider
+   than the print, for the bow, so the frame lets it spill.
+   ============================================================ */
+.work-card__sheet{ position:absolute; top:0; pointer-events:none; }
+.work-card__media.is-bending{ overflow:visible; background:transparent; }
+.work-card__media.is-bending img{ opacity:0; }
+.work-card.is-dimmed .work-card__sheet{ filter:grayscale(1) contrast(.72); }
