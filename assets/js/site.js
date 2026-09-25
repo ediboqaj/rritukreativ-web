@@ -35,6 +35,10 @@ function wrapLoop(sm){
   var d = -b * Math.floor((y - home) / b);
   if (!d) return;
   if (sm){ sm.c += d; sm.t += d; }
+  /* anything showing per-row or per-card state moves it to the twin the
+     reader now looks at (the list's lit name and bends, see initWorks) */
+  loop.shift = d;
+  window.dispatchEvent(new Event('loopwrap'));
   /* the scroller writes the position itself on its next line; for native
      scrolling nobody else will, so do it here */
   if (!sm) window.scrollTo(0, y + d);
@@ -724,7 +728,11 @@ function initWorks(){
         + thumb(i) + ' 840w" sizes="(max-width:900px) calc(50vw - 15px), '
         + '(max-width:1200px) 31vw, 23vw" data-fb="'
         + 'https://picsum.photos/seed/kern' + i + '/420/560'
-        + '" alt="" loading="lazy" decoding="async"></span>';
+        /* not lazy: the loop jumps the reader a whole copy at a time, and
+           a lazy copy they land in had no pictures yet, so the cards
+           flashed empty. Every copy is the same eleven files, so eager
+           costs nothing more over the network. */
+        + '" alt="" decoding="async"></span>';
       grid.appendChild(a);
       wireMissing(a);
 
@@ -814,14 +822,19 @@ function initWorks(){
        layout and nothing else. Measured once more afterwards, because
        adding copies cannot change the period but CAN change which
        elements the two samples land on. */
-    /* A phone lays down eleven periods, not three, and keeps the reader
-       in the sixth. Its scroll is the browser's own, and on an iPhone
+    /* A phone lays down more periods than three, and keeps the reader
+       in the middle one. Its scroll is the browser's own, and on an iPhone
        moving the page while a flick is still gliding stops the glide
        dead: the wrap that is invisible under a wheel landed on a phone
        as the list lurching back to the start. So a phone wraps only
        once the page is at rest, and needs room enough either side that
        a long flick never runs out before it stops. */
-    var periods = TOUCH_LOOP ? 11 : 3;
+    /* ...but capped at about ten copies. The list's copy is short, so
+       its period is two copies, and eleven periods made 264 rows and
+       3,344 letters, which a phone could only scroll at 30fps; 120 rows
+       holds 60. Kept odd so the home period sits in the middle. */
+    var periods = TOUCH_LOOP ? Math.max(3, Math.min(11, Math.floor(10 / mult))) : 3;
+    if (periods % 2 === 0) periods--;
     if (needCopies(mult * periods)) { measureLoop(); return; }
     loop.block = h * mult;
     loop.home = loop.block * Math.floor(periods / 2);
@@ -935,20 +948,37 @@ function initWorks(){
      There is no pointer to hover with, so the centre of the viewport
      stands in for one. This is why their phone list always has exactly
      one name solid, and one card wearing the name plate. */
+  /* hooks the list loop fills in further down */
+  var listNearest = null, listRowsDirty = null;
+  var nearEl = null;
   function markNear(){
     nearRaf = 0;
     var onList = list && list.classList.contains('is-on');
-    /* skip the dimmed ones: the plate names the nearest card, and a
-       ghost from another category is not what the reader is looking at */
-    var items = $$((onList ? '.work-row' : '.work-card') + ':not(.is-dimmed)');
-    var mid = window.innerHeight / 2, best = null, bestD = Infinity;
-    for (var i = 0; i < items.length; i++){
-      var r = items[i].getBoundingClientRect();
-      if (r.bottom < 0 || r.top > window.innerHeight) continue;
-      var d = Math.abs(r.top + r.height / 2 - mid);
-      if (d < bestD){ bestD = d; best = items[i]; }
+    var best = null;
+    if (onList){
+      /* the list's own loop already knows which row is in the middle; asking
+         all of a phone's 264 rows again here, on every scroll, was half of
+         what made the list stutter */
+      best = listNearest ? listNearest() : null;
+    } else {
+      /* skip the dimmed ones: the plate names the nearest card, and a
+         ghost from another category is not what the reader is looking at */
+      var items = grid.getElementsByClassName('work-card');
+      var mid = window.innerHeight / 2, bestD = Infinity;
+      for (var i = 0; i < items.length; i++){
+        if (items[i].classList.contains('is-dimmed')) continue;
+        var r = items[i].getBoundingClientRect();
+        if (r.bottom < 0 || r.top > window.innerHeight) continue;
+        var d = Math.abs(r.top + r.height / 2 - mid);
+        if (d < bestD){ bestD = d; best = items[i]; }
+      }
     }
-    items.forEach(function(el){ el.classList.toggle('is-near', el === best); });
+    /* two elements change, not every item on the page */
+    if (best !== nearEl){
+      if (nearEl) nearEl.classList.remove('is-near');
+      if (best) best.classList.add('is-near');
+      nearEl = best;
+    }
 
     if (onList){
       tag.classList.remove('is-visible');
@@ -1237,9 +1267,67 @@ function initWorks(){
      pointer only; this one bends under a thumb as well. */
   if (list){
     var lE = 0, lB = 0, lY = window.scrollY, lT = 0, lRaf = 0, lHover = null;
+    /* every row's place in the list, read in one pass and kept until the
+       list changes shape; lBest is the row nearest the middle, for the
+       preview (markNear) */
+    var rowPos = null, lBest = null, bentRows = [], lGen = 0;
+    var measureRows = function(){
+      var first = null;
+      rowPos = [].map.call(list.getElementsByClassName('work-row'), function(el){
+        if (!first) first = el;
+        return { el:el, top:el.offsetTop - first.offsetTop, h:el.offsetHeight };
+      });
+      rowPos.forEach(function(rp, i){ rp.el._ri = i; });
+    };
+    /* THE WRAP. The loop has just moved the page a whole number of copies
+       and the reader is now looking at identical rows in another copy; but
+       the lit name and the bends live on the rows they were written to, so
+       the twins came up dim and straight and eased back, a flicker at
+       every wrap (mid-scroll, on a desktop). Hand each row's state to its
+       twin, and put the row it came from back to rest. */
+    var lSeen = [];
+    window.addEventListener('loopwrap', function(){
+      if (!rowPos || !rowPos.length || !loop.shift || !list.classList.contains('is-on')) return;
+      /* how many rows one shift is: the row that far down the list */
+      var d = Math.abs(loop.shift), lo = 0, hi = rowPos.length - 1;
+      while (lo < hi){ var md = (lo + hi) >> 1; if (rowPos[md].top < d - 1) lo = md + 1; else hi = md; }
+      var step = loop.shift > 0 ? lo : -lo;
+      lSeen.forEach(function(el){
+        var twin = rowPos[el._ri + step];
+        if (!twin || !el._bend) return;
+        twin = twin.el;
+        var b = el._bend;
+        twin._bend = { x:b.x, y:b.y, r:b.r, o:b.o, key:b.key };
+        twin._gen = lGen;
+        /* copied as written, not recomputed: the page has not moved yet
+           when this runs, so nothing here can go by position */
+        twin.style.setProperty('--row-opacity', b.o.toFixed(3));
+        if (fine){
+          ['--row-curve-x', '--row-curve-y', '--row-curve-r'].forEach(function(p){
+            var v = el.style.getPropertyValue(p);
+            if (v) twin.style.setProperty(p, v); else twin.style.removeProperty(p);
+          });
+        } else {
+          var tt = twin._title || (twin._title = twin.querySelector('.work-row__title'));
+          if (tt) tt.style.transform = el._title ? el._title.style.transform : '';
+        }
+        if (el._isBent && !twin._isBent){ twin._isBent = true; twin.classList.add('is-bent'); bentRows.push(twin); }
+        el._bend = { x:0, y:0, r:0, o:0.3, key:'' };
+        el.style.setProperty('--row-opacity', '0.300');
+        el.style.removeProperty('--row-curve-x'); el.style.removeProperty('--row-curve-y'); el.style.removeProperty('--row-curve-r');
+        if (el._title) el._title.style.transform = '';
+        if (el._isBent){ el._isBent = false; el.classList.remove('is-bent'); }
+      });
+      if (lBest && rowPos[lBest._ri + step]) lBest = rowPos[lBest._ri + step].el;
+      lSeen = [];
+      lKick();
+    });
+    listRowsDirty = function(){ rowPos = null; };
     /* a phone too: K95 keep theirs to a pointer, the letters here bend
        under a thumb as well */
     var bendOn = !reduce;
+    /* on touch, the whole name bends as one piece (see .is-whole) */
+    if (!fine) list.classList.add('is-whole');
     var lKick = function(){ if (!lRaf && list.classList.contains('is-on')) lRaf = requestAnimationFrame(lStep); };
     var lStep = function(now){
       lRaf = 0;
@@ -1255,17 +1343,34 @@ function initWorks(){
       var hov = still && lHover && !lHover.classList.contains('is-dimmed') ? lHover : null;
       var rate = hov ? Math.max(0.12, Math.min(0.28, dt / 105)) : P;
       var vh = window.innerHeight, mid = vh / 2, reach = vh * 0.72;
-      var rows = list.getElementsByClassName('work-row'), seen = [], best = null, bestD = Infinity;
-      for (var k = 0; k < rows.length; k++){
-        var r = rows[k].getBoundingClientRect();
-        if (r.bottom < -120 || r.top > vh + 120) continue;
-        var d = Math.abs(r.top + r.height / 2 - mid);
-        seen.push([rows[k], d]);
-        if (d < bestD && !rows[k].classList.contains('is-dimmed')){ bestD = d; best = rows[k]; }
+      /* Only the rows on screen, found from positions measured once. This
+         used to ask every row where it was, every frame, straight after
+         writing the last frame's curves: each question forced the browser
+         to restyle every letter first. With a phone's stack of copies that
+         is 264 rows and 3,344 letters, and it ran at 180ms a frame. Now
+         one row is asked, the first, and the rest are worked out. */
+      if (!rowPos) measureRows();
+      var seen = [], best = null, bestD = Infinity;
+      if (rowPos.length){
+        var base = rowPos[0].el.getBoundingClientRect().top - rowPos[0].top;
+        /* the first row that could be on screen, by halving */
+        var lo = 0, hi = rowPos.length - 1, want = -120 - base;
+        while (lo < hi){ var md = (lo + hi) >> 1; if (rowPos[md].top + rowPos[md].h < want) lo = md + 1; else hi = md; }
+        for (var k = lo; k < rowPos.length; k++){
+          var rp = rowPos[k], top = base + rp.top;
+          if (top > vh + 120) break;
+          var d = Math.abs(top + rp.h / 2 - mid);
+          seen.push([rp.el, d]);
+          if (d < bestD && !rp.el.classList.contains('is-dimmed')){ bestD = d; best = rp.el; }
+        }
       }
+      lBest = best;
       var busy = lB !== 0 || lE !== 0;
+      lGen++;
+      lSeen = seen.map(function(sd){ return sd[0]; });
       seen.forEach(function(sd){
         var el = sd[0], st = el._bend || (el._bend = { x:0, y:0, r:0, o:0.3, key:'' });
+        el._gen = lGen;
         var lit = hov ? el === hov : (still && el === best);
         var to = lit ? 1 : 0.3;
         st.o += (to - st.o) * rate;
@@ -1283,12 +1388,36 @@ function initWorks(){
         if (key !== st.key){
           st.key = key;
           el.style.setProperty('--row-opacity', st.o.toFixed(3));
-          if (bendOn){
+          if (bendOn && fine){
             el.style.setProperty('--row-curve-x', st.x.toFixed(2) + 'px');
             el.style.setProperty('--row-curve-y', st.y.toFixed(2) + 'px');
             el.style.setProperty('--row-curve-r', st.r.toFixed(3) + 'deg');
+          } else if (bendOn){
+            /* touch: straight onto the name, one transform, no custom
+               properties for fifteen letters to inherit and restyle */
+            var ttl = el._title || (el._title = el.querySelector('.work-row__title'));
+            if (ttl) ttl.style.transform = (st.x || st.y || st.r)
+              ? 'translate(' + (st.x * 0.3).toFixed(2) + 'px,' + (st.y * 0.35).toFixed(2) + 'px) rotate(' + (st.r * 0.4).toFixed(3) + 'deg)'
+              : '';
           }
         }
+        /* the letters carry a transform only while their row is bending */
+        var isBent = bendOn && !!(st.x || st.y || st.r);
+        if (isBent !== !!el._isBent){
+          el._isBent = isBent;
+          el.classList.toggle('is-bent', isBent);
+          if (isBent) bentRows.push(el);
+        }
+      });
+      /* rows that slid off screen mid-bend go back to flat, once */
+      bentRows = bentRows.filter(function(el){
+        if (!el._isBent) return false;
+        if (el._gen === lGen) return true;
+        el._isBent = false;
+        el.classList.remove('is-bent');
+        if (el._bend){ el._bend.x = el._bend.y = el._bend.r = 0; el._bend.key = ''; }
+        if (el._title) el._title.style.transform = '';
+        return false;
       });
       if (busy) lKick(); else lT = 0;
     };
@@ -1310,6 +1439,11 @@ function initWorks(){
     /* the view switch and the category filter both come through as
        class changes on the list or its rows */
     new MutationObserver(lKick).observe(list, { attributes:true, subtree:true, attributeFilter:['class'] });
+    /* rows laid down or taken away, or the page reshaped: measure again */
+    new MutationObserver(function(){ rowPos = null; lKick(); }).observe(list, { childList:true });
+    window.addEventListener('resize', function(){ rowPos = null; }, { passive:true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ rowPos = null; lKick(); });
+    listNearest = function(){ return lBest; };
     lKick();
   }
 }
@@ -1419,16 +1553,25 @@ function initWorksPaper(){
   var bend = 0, lastY = window.scrollY, lastT = 0, raf = 0;
   function frame(now){
     raf = 0;
+    /* In the list view, out before anything else. Reading scrollY, like
+       offsetParent, makes the browser bring layout up to date first, and
+       straight after the list has restyled its rows that was a full
+       layout of every row, every frame: what made the list stutter. */
+    if (grid.classList.contains('is-off')){ dropAll(); lastT = 0; bend = 0; lastY = -1; return; }
     var dt = lastT ? Math.min((now - lastT) / 1000, 0.05) : 1 / 60;
     lastT = now;
     var vh = window.innerHeight, unit = vh / 9.755;
+    if (lastY < 0) lastY = window.scrollY;                 /* back from the list */
     var y = window.scrollY, dy = y - lastY;
     lastY = y;
     if (Math.abs(dy) > vh) dy = 0;                         /* the loop's seam */
     var target = Math.max(-0.34, Math.min(0.34, (dy / (dt * 60)) / unit * 13.5));
     bend += (target - bend) * (1 - Math.pow(1 - 0.12, dt * 60));
     if (Math.abs(bend) < 0.004 && !target) bend = 0;
-    if (bend === 0 || grid.offsetParent === null){ dropAll(); lastT = 0; return; }
+    /* the class, not offsetParent: asking offsetParent forces a layout,
+       and in the list view, right after the list has written its curves,
+       that was a full layout of every row on every scroll frame */
+    if (bend === 0){ dropAll(); lastT = 0; return; }
     var A = bend / 0.34;                                   /* -1 .. 1 */
     var gap = parseFloat(getComputedStyle(grid).columnGap) || 10;
     var cards = grid.getElementsByClassName('work-card__media');
@@ -1723,7 +1866,7 @@ function initWorksGL(){
     var ease8 = 1 - Math.exp(-8 * dt), easeWash = 1 - Math.pow(1 - 0.06, dt * 60);
     var moving = bend !== 0;
 
-    var gridOn = grid.offsetParent !== null;
+    var gridOn = !grid.classList.contains('is-off');       /* no forced layout, see initWorksPaper */
     var rects = [];
     var cols = {};
     items.forEach(function(it, k){
@@ -3861,9 +4004,16 @@ function initStudioIndex(){
    hands it to the visitor's own client, which works on a static host with
    nothing signed up for and sends nothing to a third party. Fill in
    CONTACT_ENDPOINT and it POSTs there instead; nothing else changes.
+
+   Sent through FormSubmit (formsubmit.co): no account, the address is
+   the endpoint. The FIRST message ever sent does not arrive; FormSubmit
+   emails CONTACT_TO an activation link instead, and every message after
+   that click is delivered. Once activated, FormSubmit also offers a
+   random alias for the address (in that same email); putting the alias
+   in place of the address below keeps the address out of the page.
    ========================================================== */
 var CONTACT_TO = 'hello@rritukreativ.studio';
-var CONTACT_ENDPOINT = '';        /* e.g. 'https://formspree.io/f/xxxxxxxx' */
+var CONTACT_ENDPOINT = 'https://formsubmit.co/ajax/' + CONTACT_TO;
 
 function initContact(){
   /* --- local time, and whether anyone is in --------------------------- */
@@ -3935,14 +4085,26 @@ function initContact(){
       window.fetch(CONTACT_ENDPOINT, {
         method:'POST',
         headers:{ 'Content-Type':'application/json', 'Accept':'application/json' },
-        body:JSON.stringify({ name:name, email:email, message:message, services:picked.join(', '), subject:subject })
+        /* FormSubmit's own fields: the subject line, its tidy table
+           layout, and replies going to the sender, not to FormSubmit */
+        body:JSON.stringify({ name:name, email:email, services:picked.join(', ') || '(none picked)', message:message,
+                              _subject:subject, _template:'table', _replyto:email })
       }).then(function(r){
         if (!r.ok) throw new Error(r.status);
+        return r.json();
+      }).then(function(data){
+        /* it answers 200 even when it has not sent, before activation for
+           one, and says so in the body */
+        if (!data || !(data.success === true || data.success === 'true')) throw new Error(data && data.message);
         form.reset();
         chips.forEach(function(c){ c.setAttribute('aria-pressed', 'false'); });
         say('Thank you. We have it, and we will come back to you.', 'good');
-      }).catch(function(){
-        say('That did not send. Write to ' + CONTACT_TO + ' and we will pick it up there.', 'bad');
+      }).catch(function(err){
+        /* FormSubmit says why in words (not activated yet, not opened from
+           a web server, ...); shown with the fallback so the reason can be
+           read on a phone too, where there is no console */
+        var why = err && err.message && !/^\d+$/.test(err.message) ? ' (' + err.message + ')' : '';
+        say('That did not send' + why + '. Write to ' + CONTACT_TO + ' and we will pick it up there.', 'bad');
       }).then(function(){ if (btn) btn.disabled = false; });
       return;
     }

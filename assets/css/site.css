@@ -658,9 +658,15 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
    carries one curve that follows the scroll speed. So the word stays
    planted at its first letter and its end swings down, back and round
    like a flag when the list moves, and straightens as it stops. */
-.work-row__char{
-  display:inline-block;
-  transform:translate3d(calc(var(--row-curve-x,0px) * var(--drag,0)), calc(var(--row-curve-y,0px) * var(--bias,0)), 0)
+/* translate(), not translate3d(): a 3D transform puts every letter on a
+   compositing layer of its own, and a phone's stack of list copies is
+   3,344 letters. That many layers was the bulk of a 170ms frame. */
+.work-row__char{ display:inline-block; }
+/* Only on the rows the list loop marks as bending, the few on screen
+   while the page moves: a transform on every letter of every copy, even
+   an idle one, was 3,344 transforms for the browser to track each frame. */
+.work-row.is-bent .work-row__char{
+  transform:translate(calc(var(--row-curve-x,0px) * var(--drag,0)), calc(var(--row-curve-y,0px) * var(--bias,0)))
             rotate(calc(var(--row-curve-r,0deg) * var(--tail,0)));
   transform-origin:center 88%;
 }
@@ -1987,3 +1993,17 @@ body.hero-live .mark-layer{ opacity:0; }
 .work-card__media.is-bending{ overflow:visible; background:transparent; }
 .work-card__media.is-bending img{ opacity:0; }
 .work-card.is-dimmed .work-card__sheet{ filter:grayscale(1) contrast(.72); }
+
+/* The list's bend on a phone. Letter by letter, the bend repaints every
+   letter of every visible row on every frame, and on a phone's CPU that
+   tripled the frame time: K95 switch theirs off on touch for the same
+   reason. Here a phone gets it as one piece instead: the whole name tips
+   and droops from its first letter, a transform the GPU moves without
+   repainting anything. initWorks() sets .is-whole on touch. */
+.works-list.is-whole .work-row.is-bent .work-row__char{ transform:none; }
+/* the transform itself is written straight onto the name by the list
+   loop, so no custom property runs down through its letters */
+.works-list.is-whole .work-row.is-bent .work-row__title{
+  will-change:transform;
+  transform-origin:0 88%;
+}
