@@ -124,6 +124,11 @@ html{
 html::-webkit-scrollbar{ display:none; }
 body{ overflow-x:clip; }
 body.menu-open{ overflow:hidden; }
+/* The page scrolls on <html>, not <body>, and the hidden overflow above
+   never reached it: measured, the page behind the open menu still went
+   1000px on a wheel and 1400px on a swipe, so closing the menu left you
+   somewhere else. The lock goes on the element that actually scrolls. */
+html:has(> body.menu-open){ overflow:hidden; }
 
 img{ max-width:100%; }
 

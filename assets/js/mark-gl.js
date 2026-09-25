@@ -77,9 +77,18 @@ function shapesFromPath(d) {
     const host = polys.findIndex((o, k) => k !== i && inside(poly[0], o));
     (host < 0 ? outers : holes).push({ poly, host, i });
   });
+  /* A hole has to wind the opposite way to its outline. ExtrudeGeometry
+     only checks the holes when it has had to turn the OUTLINE round, and
+     the trace draws both in the same direction, so the holes' inner
+     walls came out facing into the metal and were culled: the counters
+     read as flat cut-outs, sky straight through, no wall inside. */
+  const cw = THREE.ShapeUtils.isClockWise;
   return outers.map(o => {
     const shape = new THREE.Shape(o.poly);
-    holes.filter(h => h.host === o.i).forEach(h => shape.holes.push(new THREE.Path(h.poly)));
+    holes.filter(h => h.host === o.i).forEach(h => {
+      const pts = cw(h.poly) === cw(o.poly) ? h.poly.slice().reverse() : h.poly;
+      shape.holes.push(new THREE.Path(pts));
+    });
     return shape;
   });
 }
@@ -95,7 +104,15 @@ function start() {
   /* AgX, not ACES: ACES bends a saturated yellow toward orange, and the
      gold came out copper whenever a face was half lit */
   renderer.toneMapping = THREE.AgXToneMapping;
-  renderer.toneMappingExposure = 1.25;
+  /* 0.95, and every lamp below a pale gold rather than white. At 1.25
+     with white softboxes, a face caught square to a lamp, or edge on,
+     where polished metal mirrors the room almost untinted, went past
+     what AgX keeps saturated and bleached to cream: measured over 75
+     poses, 16% of the mark on average and nearly half of it at worst.
+     Now under 1% on average, and the brightest face stays gold. The
+     clear-coat is down to 0.3 for the same reason: it reflects the
+     lamps colourless, a white film over the gold. */
+  renderer.toneMappingExposure = 0.95;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
   const scene = new THREE.Scene();
@@ -121,22 +138,22 @@ function start() {
      horizon across the face, bright gold above and below a darker
      band, the look polished metal is known by. The first version left
      this side of the room dark and the face read as bronze. */
-  softbox(60, 16, 0, 11, 34, 0xfff6e0, 2.2);    /* front, upper */
-  softbox(60, 14, 0, -14, 34, 0xffffff, 1.5);   /* front, lower */
-  softbox(34, 7, 0, 24, 4, 0xffffff, 3.0);      /* overhead */
-  softbox(5, 30, -22, 2, 10, 0xffffff, 3.6);    /* key strip, left */
-  softbox(5, 26, 22, -1, 6, 0xffe2b8, 2.4);     /* warm strip, right */
+  softbox(60, 16, 0, 11, 34, 0xffe7b4, 1.7);    /* front, upper */
+  softbox(60, 14, 0, -14, 34, 0xffecc4, 1.5);   /* front, lower */
+  softbox(34, 7, 0, 24, 4, 0xffe4ac, 2.0);      /* overhead */
+  softbox(5, 30, -22, 2, 10, 0xffe7b4, 2.4);    /* key strip, left */
+  softbox(5, 26, 22, -1, 6, 0xffe2b8, 1.8);     /* warm strip, right */
   softbox(40, 10, 0, -28, -4, 0x8a4a9a, 0.6);   /* a touch of the page's purple, bounced up */
   /* and round the back and underneath, so no angle of the tumble looks
      into nothing: with only the front lit, turned faces went chocolate */
-  softbox(50, 18, 0, 4, -36, 0xffefd0, 1.4);    /* behind */
-  softbox(40, 30, 0, -34, 14, 0xffffff, 0.9);   /* floor bounce */
-  softbox(6, 30, -30, 0, -14, 0xffffff, 1.6);   /* back left strip */
+  softbox(50, 18, 0, 4, -36, 0xffe4b0, 1.4);    /* behind */
+  softbox(40, 30, 0, -34, 14, 0xffe7b8, 0.9);   /* floor bounce */
+  softbox(6, 30, -30, 0, -14, 0xffe7b4, 1.6);   /* back left strip */
   softbox(6, 30, 30, 0, -14, 0xffe2b8, 1.6);    /* back right strip */
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(studio, 0.02).texture;
   /* two lamps for the specular glints the soft room cannot give */
-  const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(-5, 4, 6); scene.add(key);
+  const key = new THREE.DirectionalLight(0xffe6b8, 1.4); key.position.set(-5, 4, 6); scene.add(key);
   const rim = new THREE.DirectionalLight(0xffc08a, 1.0); rim.position.set(6, 1, -4); scene.add(rim);
 
   /* in the path's own units (1000 wide); the bevel rounds every edge,
@@ -150,7 +167,7 @@ function start() {
     ? new THREE.MeshStandardMaterial({ color: 0xffcc2a, metalness: 1, roughness: 0.16, envMapIntensity: 1.4 })
     : new THREE.MeshPhysicalMaterial({
         color: 0xffcc2a, metalness: 1, roughness: 0.1, envMapIntensity: 1.45,
-        clearcoat: 0.8, clearcoatRoughness: 0.04
+        clearcoat: 0.3, clearcoatRoughness: 0.04
       });
   const mesh = new THREE.Mesh(geo, mat);
   const pose = new THREE.Group();

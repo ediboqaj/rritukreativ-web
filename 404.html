@@ -2,6 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- A host answers a missing address with this file AT that address:
+     /works/old-page/ comes back as this page, not as /404.html. Every
+     path below is relative, so without this they resolved under the
+     broken address, /works/old-page/assets/css/site.css and so on: the
+     page arrived unstyled, with no script, and every link on it led to
+     another missing page. The base pins them to the site root. If the
+     site is ever served from a subfolder, this is the one line to
+     change, to that folder. -->
+<base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Page not found | Rritu Kreativ Studio</title>
 <meta name="description" content="That page does not exist. The work, the studio and the way to reach us are all still here.">
@@ -26,7 +35,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/poppins-400-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/poppins-500-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/poppins-700-latin.woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=f1aed4ad">
+<link rel="stylesheet" href="assets/css/site.css?v=90c6f469">
 </head>
 <body data-page="404">
 
@@ -71,6 +80,6 @@
 
 <div id="siteFooter"></div>
 <div class="cursor" id="cursor"><span class="cursor__label" id="cursorLabel"></span></div>
-<script src="assets/js/site.js?v=b5778eb8"></script>
+<script src="assets/js/site.js?v=b76b6a7e"></script>
 </body>
 </html>

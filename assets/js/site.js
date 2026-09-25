@@ -375,7 +375,7 @@ function indexOfProject(raw){
   }
   var n = parseInt(raw, 10);
   if (!isNaN(n)) return ((n % PROJECTS.length) + PROJECTS.length) % PROJECTS.length;
-  return 0;
+  return -1;
 }
 function photo(seed, w, h){ return 'https://picsum.photos/seed/' + seed + '/' + w + '/' + h; }
 
@@ -606,7 +606,7 @@ function buildFooter(){
     + '</div>'
     + '<div class="footer__cols grid">'
     +   '<div class="fcol" data-reveal="up"><p class="label">Menu</p><ul>'
-    +     '<li><a href="' + SITE_ROOT + '"><span data-roll>Home</span></a></li>'
+    +     '<li><a href="' + (SITE_ROOT || './') + '"><span data-roll>Home</span></a></li>'
     +     '<li><a href="' + SITE_ROOT + 'works/"><span data-roll>All works</span></a></li>'
     +     '<li><a href="' + SITE_ROOT + 'studio/"><span data-roll>Studio</span></a></li>'
     +     '<li><a href="' + SITE_ROOT + 'contacts/"><span data-roll>Contact</span></a></li>'
@@ -2093,10 +2093,13 @@ function initProject(){
      ever shared. A slug is tied to the client instead.
 
      Old numeric links still resolve, so anything already sent out keeps
-     working; anything unrecognised falls back to the first project
-     rather than a blank page. */
+     working. Anything unrecognised, a typo or a client since removed,
+     goes to all works. It used to fall back to the first project, which
+     put Hotel Centrum's case study under whatever name the link carried,
+     and a wrong client is worse than a list to choose from. */
   var raw = new URLSearchParams(location.search).get('p') || '';
   var q = indexOfProject(raw);
+  if (q < 0){ location.replace(SITE_ROOT + 'works/'); return; }
   var p = PROJECTS[q];
 
   document.title = p.title + ' | Rritu Kreativ Studio';

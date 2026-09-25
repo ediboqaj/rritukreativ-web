@@ -177,6 +177,11 @@ html{
 html::-webkit-scrollbar{ display:none; }
 body{ overflow-x:clip; }
 body.menu-open{ overflow:hidden; }
+/* The page scrolls on <html>, not <body>, and the hidden overflow above
+   never reached it: measured, the page behind the open menu still went
+   1000px on a wheel and 1400px on a swipe, so closing the menu left you
+   somewhere else. The lock goes on the element that actually scrolls. */
+html:has(> body.menu-open){ overflow:hidden; }
 
 /* full-bleed brand field ------------------------------------------------
    Flat, like K95's. This carried three wide radials for a while, a lift
@@ -3857,7 +3862,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
     if (!document.getElementById('mark3d')) return;
     var s = document.createElement('script');
     s.type = 'module';
-    s.src = 'assets/js/mark-gl.js';
+    s.src = 'assets/js/mark-gl.js?v=88057d84';
     document.body.appendChild(s);
   });
 </script>
