@@ -1351,19 +1351,18 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
      a near pass at 3x pixel density does not reach the full file, hence
      the -sm cut, which also lightens the eleven images the intro waits
      on before it will play. */
-  function projectSrc(i){
-    var p = PROJECTS[i % PROJECTS.length];
-    return cardFile(p, Math.floor(i / PROJECTS.length) % CARD_VARIANTS);
+  function projectSrc(pi, v){
+    return cardFile(PROJECTS[pi], v % CARD_VARIANTS);
   }
   /* Down the ladder on each failure: the client's FIRST card crop (a
      client who only ever gets one photo should repeat their own work,
      never show stock among real work), then picsum while a folder is
      still empty, then a flat swatch. The handler stays bound and walks
      the list, so no URL is ever retried. */
-  function fallbackSrc(img, i){
-    var p = PROJECTS[i % PROJECTS.length];
+  function fallbackSrc(img, i, pi, v){
+    var p = PROJECTS[pi];
     var chain = [];
-    if (Math.floor(i / PROJECTS.length) % CARD_VARIANTS !== 0) chain.push(cardFile(p, 0));
+    if (v % CARD_VARIANTS !== 0) chain.push(cardFile(p, 0));
     chain.push('https://picsum.photos/seed/kern' + i + '/420/560');
     chain.push(placeholder(i));
     var k = 0;
@@ -2441,16 +2440,117 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
         }
       }
     }
+    /* WHICH CLIENT SITS IN WHICH SEAT. Card i used to show client
+       i % 11, and with nine seats to a row that brings each client back
+       one row down and a card and a half across: the diagonal
+       neighbour, so the same client's photographs kept turning up side
+       by side. Instead the clients are dealt: start from that order,
+       then swap seats wherever it pushes the closest pair of same-client
+       cards further apart, until no swap helps. Distance is measured on
+       the cylinder itself (arc round the ring, row spacing up it, both
+       wrapping), in rings AND in spiral, the nearer of the two counting,
+       so neither layout puts a client next to itself. Each axis is
+       weighed by how much of it the screen shows: a portrait phone sees
+       two or three rows at once but only a few seats across, so there a
+       row apart is close and a seat apart is not. Swaps keep every
+       client's count, and the result is fixed for a given ring and
+       screen shape, so it is the same composition on every visit.
+
+       v picks the crop (projectSrc). A client comes round four to six
+       times on two or three crops, so some photograph shows twice, and
+       those repeats are kept apart first: dealing clients alone left a
+       phone showing the identical picture two rows apart, both on
+       screen at once. */
+    var dealt = {};
+    function dealClients(){
+      var N = PROJECTS.length, C = COUNT, short = Math.min(VW, VH);
+      var key = PER + 'x' + ROWS + '|' + (RC / ROWSP).toFixed(3) + '|' + (VW / VH).toFixed(2);
+      if (dealt[key]) return dealt[key];
+      /* rows at three quarters: the far rows sit deeper and smaller on
+         screen than the seats beside a card, measured best at .75 */
+      var arc = TAU * RC / PER * short / VW, rowsp = ROWSP * short / VH * 0.75, i, k, a, b;
+      function near(ax, ay, bx, by){
+        var dx = Math.abs(ax - bx) % PER, dy = Math.abs(ay - by) % ROWS;
+        dx = Math.min(dx, PER - dx); dy = Math.min(dy, ROWS - dy);
+        return Math.hypot(dx * arc, dy * rowsp);
+      }
+      var D = [];
+      for (i = 0; i < C; i++){
+        var ri = Math.floor(i / PER), ji = i % PER;
+        D[i] = [];
+        for (k = 0; k < C; k++){
+          var rk = Math.floor(k / PER), jk = k % PER;
+          D[i][k] = Math.min(near(ji + ri * .5, ri, jk + rk * .5, rk),          /* rings  */
+                             near(ji, ri + ji / PER, jk, rk + jk / PER));      /* spiral */
+        }
+      }
+      /* What is dealt is the PHOTOGRAPH, a client and a crop, since the
+         identical picture twice is the worst of it. The same client in
+         another crop is milder, so it counts as half as far again as it
+         really is. A swap search stops at the first arrangement no single
+         swap improves, and where that is depends on where it began, so it
+         runs from four starting orders (the old i % N one, then the same
+         walked in strides of 3, 5, 7) and keeps the best. */
+      var ph, top = null, topS = null, seatsOf = [];
+      /* the closest pair that clash, and how many pairs tie at it; only
+         cards of one client can clash, so only those pairs are looked at */
+      function worst(){
+        var m = 1e9, n = 0;
+        for (var c = 0; c < N; c++){
+          var l = seatsOf[c];
+          for (var x = 0; x < l.length; x++) for (var y = x + 1; y < l.length; y++){
+            var p = l[x], q = l[y], d = ph[p] === ph[q] ? D[p][q] : D[p][q] * 1.5;
+            if (d < m - 1e-6) { m = d; n = 1; } else if (d < m + 1e-6) n++;
+          }
+        }
+        return [m, n];
+      }
+      function moveSeat(seat, from, to){
+        seatsOf[from].splice(seatsOf[from].indexOf(seat), 1);
+        seatsOf[to].push(seat);
+      }
+      for (var start = 0; start < 4; start++){
+        ph = [];
+        for (i = 0; i < N; i++) seatsOf[i] = [];
+        for (i = 0; i < C; i++){
+          var o = (i * (start * 2 + 1)) % C;
+          ph.push(o % N + N * (Math.floor(o / N) % CARD_VARIANTS));
+          seatsOf[ph[i] % N].push(i);
+        }
+        var best = worst(), more = true;
+        while (more){
+          more = false;
+          for (a = 0; a < C; a++) for (b = a + 1; b < C; b++){
+            if (ph[a] === ph[b]) continue;
+            var ca = ph[a] % N, cb = ph[b] % N, t = ph[a];
+            ph[a] = ph[b]; ph[b] = t;
+            if (ca !== cb){ moveSeat(a, ca, cb); moveSeat(b, cb, ca); }
+            var s = worst();
+            if (s[0] > best[0] + 1e-6 || (s[0] > best[0] - 1e-6 && s[1] < best[1])) { best = s; more = true; }
+            else {
+              t = ph[a]; ph[a] = ph[b]; ph[b] = t;
+              if (ca !== cb){ moveSeat(a, cb, ca); moveSeat(b, ca, cb); }
+            }
+          }
+        }
+        if (!topS || best[0] > topS[0] + 1e-6 || (best[0] > topS[0] - 1e-6 && best[1] < topS[1])) { topS = best; top = ph; }
+      }
+      ph = top;
+      var pi = [], v = [];
+      for (i = 0; i < C; i++){ pi.push(ph[i] % N); v.push(Math.floor(ph[i] / N)); }
+      return (dealt[key] = { pi:pi, v:v });
+    }
     function buildCards(){
       gal.innerHTML = '';
       cards = [];
+      var deal = dealClients();
       for (var i = 0; i < COUNT; i++) {
-        var proj = PROJECTS[i % PROJECTS.length];
+        var proj = PROJECTS[deal.pi[i]];
         var a = document.createElement('a');
         a.className = 'card';
         /* real destination: the ring repeats the 13 projects, and every
            copy of a project opens the same detail page */
-        a.href = 'project/?p=' + slug(PROJECTS[i % PROJECTS.length].title);
+        a.href = 'project/?p=' + slug(proj.title);
         /* the read-out panel is the hover affordance here, so no big cursor */
         a.dataset.title = proj.title;
         a.dataset.cat = proj.cat;
@@ -2474,10 +2574,10 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
         /* onload fires again on each fallback, so the strips re-cover
            themselves against whatever finally arrived */
         (function(im, k, host){
-          fallbackSrc(im, k);
+          fallbackSrc(im, k, deal.pi[k], deal.v[k]);
           im.onload = function(){ sizeStrips(host); };
         })(img, i, a);
-        img.src = projectSrc(i);
+        img.src = projectSrc(deal.pi[i], deal.v[i]);
         a.appendChild(img);
 
         /* This sheet's own clock for the idle wave: a period near
@@ -2540,7 +2640,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
                      curl: false, bendGen: -1,
                      /* which client this card is, so the mark can read
                         the colour of whichever one is nearest the lens */
-                     pi: i % PROJECTS.length });
+                     pi: deal.pi[i] });
       }
     }
     buildCards();

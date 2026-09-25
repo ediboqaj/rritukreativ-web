@@ -1449,6 +1449,136 @@ function initWorks(){
 }
 
 /* ==========================================================
+   WORKS BACKDROP
+   The wire cylinder K95 stand their works grid inside, the same
+   wall the homepage ring turns in. Their numbers, from the works
+   scene: a camera at z 10 with a 52 degree vertical field, inside a
+   cylinder of 80 vertical wires and 16 rings, radius 34 and 44 tall
+   (30 wide, 22 rings and taller on a portrait screen), and a
+   backdrop that darkens by up to 38% toward the sides.
+
+   The rings drift AGAINST the work, 0.18 of its travel, eased at
+   0.08 a frame and wrapped on the ring spacing, so there is always
+   depth under the scroll without the wall ever running out.
+
+   Drawn on a 2D canvas: the cylinder's axis is vertical and the
+   camera level, so the wires are straight vertical lines and only
+   the rings need projecting, as curves that bow away from the
+   middle the way theirs do. It only redraws while the wall moves.
+
+   Their project pages stand in the same wall, with its own settings
+   (ThreeBackgroundGrid, mounted on /projects/ only): radius 30 at any
+   shape of screen, no darkening, and a drift of 0.003 units for every
+   pixel scrolled rather than a share of the work's travel. `project`
+   picks those.
+   ========================================================== */
+function initWorksBackdrop(project){
+  var bg = document.querySelector('.app-bg');
+  if (!bg) return;
+  var cv = document.createElement('canvas');
+  cv.className = 'works-backdrop';
+  cv.setAttribute('aria-hidden', 'true');
+  bg.parentNode.insertBefore(cv, bg.nextSibling);
+  var ctx = cv.getContext('2d');
+  var CAMZ = 10, FOV = 52, WIRES = 80, RING_SEG = 200;
+  var W, H, DPR, f, R, HALF, RINGS, step, shade = null;
+
+  function size(){
+    W = window.innerWidth; H = window.innerHeight;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    f = (H / 2) / Math.tan(FOV * Math.PI / 360);
+    var tall = H > W;
+    R = tall || project ? 30 : 34;
+    HALF = tall ? Math.max(30, 22 * Math.min(H / W, 2.2)) : 22;
+    RINGS = tall ? 22 : 16;
+    step = HALF * 2 / RINGS;
+    /* the side darkening, worked out per pixel on a small grid and
+       stretched: their shader, smoothstep(.18,.95,|dir.x|) * .38 */
+    if (project) return;
+    shade = document.createElement('canvas');
+    var sw = 64, sh = 40;
+    shade.width = sw; shade.height = sh;
+    var sc = shade.getContext('2d'), im = sc.createImageData(sw, sh);
+    for (var y = 0; y < sh; y++) for (var x = 0; x < sw; x++){
+      var px = ((x + .5) / sw - .5) * W, py = ((y + .5) / sh - .5) * H;
+      var dx = Math.abs(px) / Math.hypot(px, py, f);
+      var t = Math.max(0, Math.min(1, (dx - .18) / .77));
+      im.data[(y * sw + x) * 4 + 3] = Math.round(t * t * (3 - 2 * t) * .38 * 255);   /* black, that much */
+    }
+    sc.putImageData(im, 0, 0);
+  }
+
+  /* the ring offset, in world units, wrapped to half a ring spacing */
+  var off = 0, target = 0;
+  function wrap(v){
+    var h = step / 2;
+    while (v > h) v -= step;
+    while (v < -h) v += step;
+    return v;
+  }
+
+  function draw(){
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.imageSmoothingEnabled = true;
+    if (shade) ctx.drawImage(shade, 0, 0, cv.width, cv.height);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    var cx = W / 2, cy = H / 2, k, a, d, x;
+    /* one device pixel, as a WebGL line is */
+    ctx.lineWidth = 1 / DPR;
+    ctx.strokeStyle = 'rgba(0,0,40,.5)';
+    ctx.beginPath();
+    for (k = 0; k < WIRES; k++){
+      a = k / WIRES * Math.PI * 2;
+      d = CAMZ - Math.sin(a) * R;
+      if (d < 1) continue;
+      x = cx + f * Math.cos(a) * R / d;
+      if (x < -2 || x > W + 2) continue;
+      x = Math.round(x * DPR) / DPR + .5 / DPR;
+      ctx.moveTo(x, cy - f * (HALF + off) / d);
+      ctx.lineTo(x, cy + f * (HALF - off) / d);
+    }
+    for (var r = 0; r <= RINGS; r++){
+      var Y = -HALF + r * step + off, pen = false;
+      for (var s = 0; s <= RING_SEG; s++){
+        a = s / RING_SEG * Math.PI * 2;
+        d = CAMZ - Math.sin(a) * R;
+        x = cx + f * Math.cos(a) * R / d;
+        if (d < 1 || x < -W || x > W * 2){ pen = false; continue; }
+        var y = cy - f * Y / d;
+        if (pen) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+        pen = true;
+      }
+    }
+    ctx.stroke();
+  }
+
+  size(); draw();
+  window.addEventListener('resize', function(){ size(); draw(); }, { passive:true });
+  if (reduce) return;
+
+  /* page pixels to their world units: the work sits at z 0, ten units
+     from the lens, where the screen is 2*10*tan(26) = 9.755 units tall */
+  var lastY = window.scrollY, raf = 0, synced = false;
+  window.addEventListener('loopwrap', function(){ lastY += loop.shift || 0; }, { passive:true });
+  function frame(){
+    raf = 0;
+    var y = window.scrollY, dy = y - lastY;
+    lastY = y;
+    if (Math.abs(dy) > H) dy = 0;                      /* a seam the event missed */
+    target -= project ? dy * .003 : dy * (2 * CAMZ * Math.tan(FOV * Math.PI / 360)) / H * .18;
+    var gap = target - off;
+    if (Math.abs(gap) > 1e-4){ off += gap * .08; raf = requestAnimationFrame(frame); }
+    else off = target;
+    /* both kept small, so neither drifts into huge numbers on a long visit */
+    var w = wrap(off); target += w - off; off = w;
+    draw();
+  }
+  window.addEventListener('scroll', function(){ if (!raf) raf = requestAnimationFrame(frame); }, { passive:true });
+}
+
+/* ==========================================================
    WORKS GRID PAPER, phone
    The phone's half of K95's print bulge (the desktop half is
    initWorksGL below), driven by their numbers: the scroll step in
@@ -2088,7 +2218,11 @@ function initProject(){
         + '<figure data-reveal="up">' + fig(1240, 1550) + '</figure>'
         + '</div>';
     } else {
-      html += '<div class="fig-offset grid">'
+      /* the text goes in the columns the portrait leaves empty, as K95
+         set theirs, rather than above it with half the page blank */
+      sec.classList.add('proj-sec--side');
+      html = '<div class="fig-offset grid">'
+        + html.replace('proj-sec__text wrap', 'proj-sec__text')
         + '<figure data-reveal="up">' + fig(1700, 2010) + '</figure>'
         + '</div>';
     }
@@ -3133,6 +3267,56 @@ function initSiteMark(){
   layer.appendChild(mark);
   document.body.appendChild(layer);
 
+  /* Ramer-Douglas-Peucker, the same pass mark-gl.js runs before it
+     extrudes the homepage mark, for a different reason. The trace has
+     small stair-steps along its straight runs, a few units up then a few
+     along. The homepage needs them gone because its bevel turns each one
+     into a ridge; here there is no bevel, but there are fifty-one copies
+     of the outline stacked in depth and every step is repeated down all
+     of them, so a run that should read as one clean edge reads as a
+     chewed one. That raggedness is most of what keeps this looking
+     drawn rather than machined. Every point within 2.2 units of the line
+     through its neighbours goes, and 2.2 out of 1000 is a quarter of a
+     percent of the width, so nothing you can see moves; the real corners
+     sit far further off any line and stay sharp. */
+  function rdp(pts, eps){
+    var keep = new Uint8Array(pts.length);
+    keep[0] = keep[pts.length - 1] = 1;
+    var stack = [[0, pts.length - 1]];
+    while (stack.length){
+      var seg = stack.pop(), a = seg[0], b = seg[1], A = pts[a], B = pts[b];
+      var dx = B[0] - A[0], dy = B[1] - A[1], len = Math.hypot(dx, dy) || 1;
+      var far = -1, best = eps;
+      for (var i = a + 1; i < b; i++){
+        var off = Math.abs(dy * (pts[i][0] - A[0]) - dx * (pts[i][1] - A[1])) / len;
+        if (off > best){ best = off; far = i; }
+      }
+      if (far > 0){ keep[far] = 1; stack.push([a, far], [far, b]); }
+    }
+    return pts.filter(function(p, i){ return keep[i]; });
+  }
+  /* MARK_D is straight segments only: "M x,y x,y ... Z" per piece. */
+  function simplifyMark(d){
+    return d.split(/M/i).map(function(s){ return s.replace(/Z/gi, '').trim(); })
+      .filter(Boolean).map(function(s){
+        var n = s.split(/[\s,]+/).map(Number), pts = [];
+        for (var i = 0; i + 1 < n.length; i += 2) pts.push([n[i], n[i + 1]]);
+        if (pts.length >= 4) {
+          /* Tolerance scaled to the piece rather than flat. Across a
+             letterform 2.2 units is a third of a percent and only ever
+             eats stair-steps, but the counters punched through them are a
+             seventh the size, and there the same 2.2 cuts the corners off
+             a circle and leaves it visibly faceted. */
+          var xs = [], ys = [];
+          for (var k = 0; k < pts.length; k++){ xs.push(pts[k][0]); ys.push(pts[k][1]); }
+          var diag = Math.hypot(Math.max.apply(null, xs) - Math.min.apply(null, xs),
+                                Math.max.apply(null, ys) - Math.min.apply(null, ys));
+          pts = rdp(pts, Math.max(0.6, Math.min(2.4, diag * 0.0035)));
+        }
+        return 'M' + pts.map(function(p){ return p[0] + ',' + p[1]; }).join(' ') + 'Z';
+      }).join('');
+  }
+
   /* one shared <defs>: 38 copies of a path this long is a lot of DOM,
      so every slice is a <use> of a single definition */
   if (!document.getElementById('rrMarkDefs')){
@@ -3145,16 +3329,55 @@ function initSiteMark(){
       /* Chrome is a mirror, so the face is really a reflection: bright sky
          on top, a hard horizon across the middle, dark ground below, then
          a second sky glint. A smooth ramp just looks like grey fill. */
+      /* The horizon stays hard, that is the whole read. What it gains is
+         structure in the long runs either side of it, which were flat
+         enough to pass for grey paint, and a stop a half percent off the
+         horizon on each side: at the sizes this paints, a step between
+         two stops 4% apart aliases into a visible stair, and a hair of
+         ramp kills that without softening the line. Cool above, warm
+         below, because the sky a mirror shows is cool and the ground
+         bounce is not. */
+      /* Range is the whole thing. The ground band used to bottom out at
+         #414659, a mid slate, and a mirror whose darkest reflection is a
+         mid slate is a grey plastic: there is nothing for the bright
+         side to be bright against. It now goes to near black under the
+         horizon and stays blown out above it, so the face carries the
+         full span from paper white to almost nothing, which is the one
+         property polished metal has that paint does not. */
       + '<linearGradient id="rrChrome" x1="0" y1="0" x2=".28" y2="1">'
       +   '<stop offset="0%" stop-color="#ffffff"/>'
-      +   '<stop offset="26%" stop-color="#e8ecf7"/>'
-      +   '<stop offset="46%" stop-color="#9aa1ba"/>'
-      +   '<stop offset="50%" stop-color="#414659"/>'
-      +   '<stop offset="54%" stop-color="#c6ccde"/>'
-      +   '<stop offset="72%" stop-color="#ffffff"/>'
-      +   '<stop offset="100%" stop-color="#a7aec2"/>'
+      +   '<stop offset="10%" stop-color="#f6f9ff"/>'
+      +   '<stop offset="20%" stop-color="#dfe6f5"/>'
+      +   '<stop offset="31%" stop-color="#aab4cc"/>'
+      +   '<stop offset="40%" stop-color="#79829c"/>'
+      +   '<stop offset="46%" stop-color="#3c4356"/>'
+      +   '<stop offset="48.8%" stop-color="#1b1f2b"/>'
+      +   '<stop offset="50%" stop-color="#101319"/>'
+      +   '<stop offset="51.4%" stop-color="#2e3446"/>'
+      +   '<stop offset="55%" stop-color="#9fa8bf"/>'
+      +   '<stop offset="60%" stop-color="#dde2ee"/>'
+      +   '<stop offset="66%" stop-color="#ffffff"/>'
+      +   '<stop offset="74%" stop-color="#f0f1f0"/>'
+      +   '<stop offset="84%" stop-color="#cfc9be"/>'
+      +   '<stop offset="93%" stop-color="#9aa0b2"/>'
+      +   '<stop offset="100%" stop-color="#6f7689"/>'
       + '</linearGradient>'
-      + '<path id="rrMarkStudio" fill-rule="evenodd" d="' + MARK_D + '"/>'
+      /* A second reflection, laid over the first and slid at its own
+         rate. One band moving across a surface is a gradient; two
+         moving at different speeds is parallax, and parallax is the
+         thing the eye uses to decide it is looking at a reflection
+         rather than at paint. Nearly all transparent, so it reads as a
+         highlight passing over the face and not as a stripe on it. */
+      + '<linearGradient id="rrSpec" x1="0" y1="0" x2="1" y2=".35">'
+      +   '<stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>'
+      +   '<stop offset="38%" stop-color="#ffffff" stop-opacity="0"/>'
+      +   '<stop offset="45%" stop-color="#ffffff" stop-opacity=".34"/>'
+      +   '<stop offset="50%" stop-color="#ffffff" stop-opacity=".60"/>'
+      +   '<stop offset="55%" stop-color="#ffffff" stop-opacity=".30"/>'
+      +   '<stop offset="62%" stop-color="#ffffff" stop-opacity="0"/>'
+      +   '<stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>'
+      + '</linearGradient>'
+      + '<path id="rrMarkStudio" fill-rule="evenodd" d="' + simplifyMark(MARK_D) + '"/>'
       + '</defs></svg>';
     document.body.appendChild(defs);
   }
@@ -3166,30 +3389,55 @@ function initSiteMark(){
      bright again down its depth. The darks take a little of the page
      purple, the way a mirror takes the colour of the room. */
   function shade(t){
-    /* symmetric, so the mark is lit from both faces and does not go dark
-       for half of every rotation */
-    var d = 1 - Math.abs(2 * t - 1);         /* 0 at either face, 1 mid-depth */
-    var v = 1 - 0.52 * d + 0.18 * Math.cos(d * Math.PI * 2.5);
-    v = Math.max(0.30, Math.min(1, v));
+    /* Symmetric, so the mark is lit from both faces and does not go dark
+       for half of every rotation. sin(pi*t), not the triangle 1-|2t-1|
+       this used to use: a triangle peaks in a corner, so the wall's
+       shading had a crease straight down the middle of the extrusion,
+       one hard line reading as a join between two slabs. sin flattens
+       out at the peak, so the bright band arrives and leaves smoothly
+       and the wall reads as a single curved surface. */
+    var d = Math.sin(Math.PI * t);           /* 0 at either face, 1 mid-depth */
+    /* Bright rim, a shadow band a third of the way in, lifting to a
+       second highlight near mid-depth. Same shape as before, retuned so
+       it no longer runs into the clamps: the old curve pinned at 1 for
+       the first and last few slices, which left a flat white band
+       hugging each face where there should be a falling edge. */
+    var v = 0.68 - 0.34 * d + 0.24 * Math.cos(d * Math.PI * 2.2);
+    v = Math.max(0.22, Math.min(1, v));
     var k = (1 - v) * 0.45;                 /* environment tint, darks only */
     return 'rgb(' + Math.round(236 * v * (1 - k) + 67 * k) + ','
                   + Math.round(240 * v * (1 - k) + 27 * k) + ','
                   + Math.round(250 * v * (1 - k) + 77 * k) + ')';
   }
 
+  var builtW = -1;
   function build(){
     /* Turned edge-on the silhouette sweeps far wider than the flat face,
        so a mark sized to look right head-on leaves the frame mid-turn.
        Smaller than a section centrepiece, too: this one is over the copy
        for the whole page, not just one moment. */
     var w = Math.min(window.innerWidth * 0.28, 340);
+    /* A phone fires resize every time the address bar shows or hides,
+       which does not change the width. Rebuilding tens of slices for it,
+       mid-scroll, was a hitch for nothing. */
+    if (Math.abs(w - builtW) < 0.5) return;
+    builtW = w;
     var h = w * ASPECT;
     var depth = w * 0.17;
-    /* the edge-on view is the hard case, side on, the slices spread
-       across the full depth with nothing overlapping them, so any gap
-       shows as banding. Phones get fewer: a third the size needs a
-       third the slices, and this is the most expensive thing here. */
-    var layers = window.innerWidth < 700 ? 20 : 38;
+    /* One slice per ~1.6px of depth, not a flat count, so the smoothness
+       holds at every viewport width instead of depending on how big the
+       mark happens to be. What sets the step is the wall's shading:
+       shade() is sampled once per slice, so a coarse step quantises the
+       gradient down the extrusion into bands you can count. At the
+       swing's widest the wall projects about 52px across, so this puts
+       roughly 1.4px between bands, which is under the threshold.
+       It used to be 1.15px, to keep the slices overlapping when the mark
+       turned edge-on; it no longer goes there, so those layers were
+       being paid for a view that never happens. */
+    var layers = Math.round(depth / 1.6) + 1;
+    layers = window.innerWidth < 700
+      ? Math.max(14, Math.min(20, layers))
+      : Math.max(24, Math.min(40, layers));
     var step = depth / (layers - 1);
     var html = '';
     for (var i = 0; i < layers; i++){
@@ -3197,8 +3445,12 @@ function initSiteMark(){
       html += '<div class="mark-slice" style="width:' + w + 'px;height:' + h
         + 'px;margin-left:' + (-w / 2) + 'px;margin-top:' + (-h / 2)
         + 'px;transform:translateZ(' + (depth / 2 - i * step).toFixed(2) + 'px)">'
-        + '<svg viewBox="0 0 1000 516.06"><use href="#rrMarkStudio" fill="'
-        + ((i === 0 || i === layers - 1) ? 'url(#rrChrome)' : shade(t)) + '"/></svg></div>';
+        + '<svg viewBox="0 0 1000 516.06">'
+        + ((i === 0 || i === layers - 1)
+            ? '<use href="#rrMarkStudio" fill="url(#rrChrome)"/>'
+              + '<use href="#rrMarkStudio" fill="url(#rrSpec)"/>'   /* the travelling highlight, faces only */
+            : '<use href="#rrMarkStudio" fill="' + shade(t) + '"/>')
+        + '</svg></div>';
     }
     mark.innerHTML = html;
   }
@@ -3280,41 +3532,152 @@ function initSiteMark(){
     return docMax > 0 ? Math.min(1, Math.max(0, window.scrollY / docMax)) : 0;
   }
 
-  var cur = null, drift = 0, raf = 0, running = false, last = 0;
+  /* ---- how it gets there --------------------------------------------
+     A critically damped spring per channel, where this used to run an
+     exponential lerp. A lerp closes a fraction of its remaining gap
+     every frame, so its speed is highest at the instant the target moves
+     and decays from there: every leg of the journey starts with a lurch
+     and ends in a crawl that never quite arrives. That profile is most
+     of what reads as unsmooth here, and no amount of retuning the rate
+     fixes it, because the shape is wrong rather than the scale.
+
+     A spring carries the velocity it already had, accelerates, then
+     eases out, and critically damped it settles without overshoot or
+     ring. Same waypoints, roughly the same timings, but it leaves and
+     arrives smoothly and it never stalls against a moving target.
+
+     Semi-implicit Euler, velocity before position, which is stable while
+     omega*dt stays well under 2: dt is clamped to 1/30 below and the
+     stiffest channel is 5, so the worst case is 0.17. */
+  function spring(s, target, omega, dt, zeta){
+    var z = zeta === undefined ? 1 : zeta;
+    s.d += (-2 * z * omega * s.d - omega * omega * (s.v - target)) * dt;
+    s.v += s.d * dt;
+  }
+
+  /* It swings now, it does not turn. A stack of flat slices has no edge
+     to show: past about 80 degrees the slices stop overlapping and the
+     mark comes apart into a comb of lines, and by 86 there is nothing
+     solid left. Measured on the real stack, not guessed. That zone is
+     80 to 100 degrees and again at 260 to 280, so a mark that turns
+     right through it spends an eighth of every revolution visibly
+     broken, and no slice count fixes it: at 90 degrees a flat plane
+     projects to a line however many of them there are. The homepage can
+     turn because it is real geometry; this is not.
+
+     So the rotation is mapped through a sine and held inside 58 degrees.
+     64 was solid too, but the last few degrees put a faint banding back
+     into the narrow strokes, and the angles either side of 50 are the
+     best the object ever looks, so there was nothing up there worth
+     reaching for. It reads better than
+     the full turn did: sine is fastest through face-on, where a flat
+     object looks flattest, and slowest at the extremes, where the most
+     wall shows and the thing looks most three-dimensional. It dwells on
+     its best angle and hurries past its worst.
+
+     SWINGS is how many out-and-back cycles the page is worth. The cap is
+     on the phase, so the fastest the mark can actually turn on screen is
+     SWING * MAX_SPIN, about 100 degrees a second. */
+  var SWINGS = 1.6, SWING = 58, MAX_SPIN = 1.7;   /* deg, and radians per second */
+  var cur = null, drift = 0, clock = 0, raf = 0, running = false, last = 0;
   function frame(now){
     now = now || performance.now();
-    /* In seconds, not in frames. The three lerps below closed a fixed
-       fraction of their gap per FRAME, so the mark crossed the page 2.4x
-       faster on a 144Hz panel than on a 60Hz one and stalled on every
-       dropped frame. Clamped, or a backgrounded tab returns with a dt of
-       seconds and the mark teleports to wherever the scroll now is.
-       Rates are the old factors converted: -60*ln(1-k). */
+    /* In seconds, not in frames, or the springs run at whatever rate the
+       panel refreshes and the mark crosses the page 2.4x faster on a
+       144Hz one than on a 60Hz one. Clamped, or a backgrounded tab
+       returns with a dt of seconds and the integrator detonates. */
     var dt = last ? Math.min((now - last) / 1000, 1 / 30) : 1 / 60;
     last = now;
-    var kPos = 1 - Math.exp(-4.354 * dt);    /* was .07 per frame */
-    var kRot = 1 - Math.exp(-5.003 * dt);    /* was .08 */
 
-    drift += 0.072 * dt;                     /* alive even when nothing scrolls */
+    clock += dt;
+    drift += 0.055 * dt;                     /* alive even when nothing scrolls */
     var p = progress(), w = sample(p);
     var tx = w.x * window.innerWidth, ty = w.y * window.innerHeight;
-    var trot = p * Math.PI * 6 + drift;      /* three turns down the page */
-    if (!cur) cur = { x:tx, y:ty, s:w.s, rot:trot };
-    cur.x   += (tx - cur.x) * kPos;
-    cur.y   += (ty - cur.y) * kPos;
-    cur.s   += (w.s - cur.s) * kPos;
-    cur.rot += (trot - cur.rot) * kRot;
-    /* Z leftmost so it is the outermost rotation, that is the diagonal
-       set on screen. X next, so the spin runs about a tilted axis and
-       you get a look at the top face instead of a flat silhouette. */
-    var roll = -15 + Math.sin(cur.rot * 0.2) * 6;
-    var tilt = -9  + Math.sin(cur.rot * 0.3) * 5;
+    var trot = p * Math.PI * 2 * SWINGS + drift;
+    if (!cur) cur = { x:{v:tx,d:0}, y:{v:ty,d:0}, s:{v:w.s,d:0}, rot:{v:trot,d:0} };
+    /* Slower, and no longer quite critically damped. A critically damped
+       spring is the fastest arrival with no overshoot, which is correct
+       and reads as efficient; a heavy object does not arrive that way.
+       At zeta .82 it goes about 1% past and eases back, a settle of a few
+       pixels at the end of a long move, and that tiny recovery is what
+       carries weight. Rotation stays at 1: a turn that overshoots reads
+       as changing its mind. */
+    spring(cur.x,   tx,   3.8, dt, 0.82);
+    spring(cur.y,   ty,   3.8, dt, 0.82);
+    spring(cur.s,   w.s,  4.2, dt, 0.88);
+    spring(cur.rot, trot, 2.9, dt);
+    if (cur.rot.d >  MAX_SPIN) cur.rot.d =  MAX_SPIN;
+    if (cur.rot.d < -MAX_SPIN) cur.rot.d = -MAX_SPIN;
+
+    /* The lean runs on its own clock now. It used to be sin(cur.rot), and
+       cur.rot is scroll-driven, so the lean surged and stalled with every
+       scroll: two motions on one input, fighting, and the lean lost. Two
+       slow periods, 20s and 27s, incommensurate so the pose never
+       visibly repeats. */
+    var roll = -15 + Math.sin(clock * 0.31) * 6;
+    var tilt = -9  + Math.sin(clock * 0.23) * 5;
+    var spin = SWING * Math.sin(cur.rot.v);
+
+    /* perspective() here rather than on .mark-layer: see the note there.
+       Z leftmost of the rotations so it is the outermost, that is the
+       diagonal set on screen. X next, so the spin runs about a tilted
+       axis and you get a look at the top face instead of a flat
+       silhouette. */
     mark.style.transform =
-      'translate3d(' + cur.x.toFixed(1) + 'px,' + cur.y.toFixed(1) + 'px,0)' +
-      ' scale(' + cur.s.toFixed(3) + ')' +
+      'translate3d(' + cur.x.v.toFixed(2) + 'px,' + cur.y.v.toFixed(2) + 'px,0)' +
+      ' perspective(1100px)' +
+      ' scale(' + cur.s.v.toFixed(4) + ')' +
       ' rotateZ(' + roll.toFixed(2) + 'deg)' +
       ' rotateX(' + tilt.toFixed(2) + 'deg)' +
-      ' rotateY(' + (cur.rot * 57.2958).toFixed(2) + 'deg)';
+      ' rotateY(' + spin.toFixed(2) + 'deg)';
+    if (grad) sweep(roll, tilt, cur.rot.v);
     raf = running ? requestAnimationFrame(frame) : 0;
+  }
+
+  /* ---- the reflection, sliding --------------------------------------
+     The face gradient is painted into the glyph, so it turned with it:
+     the reflected horizon leaned as the mark leaned, and the highlight
+     sat on the same spot of the same letter forever. That is a painted
+     gradient. A mirror shows the room, and the room does not lean.
+     Counter-rotating the gradient by the mark's own roll holds the
+     horizon level while the mark rocks, and sliding it with the spin
+     sweeps the highlight across the face as it comes round, which is the
+     one cue that reads as polished metal instead of grey fill.
+
+     Only the varying part of the pose is cancelled, not the constant -15
+     and -9: the stops were chosen against that base lean and still want
+     it. Writing to the gradient repaints the two face slices, so it is
+     skipped on touch, where the compositing is already the expensive
+     part, and written only once it has actually moved. */
+  var grad = document.getElementById('rrChrome');
+  var spec = document.getElementById('rrSpec');
+  if (window.matchMedia('(hover: none), (pointer: coarse)').matches) grad = spec = null;
+  var lastLean = 1e9, lastSlide = 1e9, lastSpec = 1e9;
+  function sweep(roll, tilt, rot){
+    var a = -(roll + 15) - (tilt + 9) * 0.35;
+    if (Math.abs(a - lastLean) > 0.25) {
+      lastLean = a;
+      grad.setAttribute('gradientTransform', 'rotate(' + a.toFixed(2) + ' .5 .5)');
+    }
+    var slide = Math.sin(rot) * 0.07;
+    if (Math.abs(slide - lastSlide) > 0.004) {
+      lastSlide = slide;
+      grad.setAttribute('y1', slide.toFixed(3));
+      grad.setAttribute('y2', (1 + slide).toFixed(3));
+    }
+    /* The second band, crossing the first: a different rate and an odd
+       phase offset, so the two never travel together and never line up
+       twice in the same place. Vector length stays 1, only its origin
+       moves, which slides the highlight across the face rather than
+       stretching it. */
+    if (spec) {
+      var sx = Math.sin(rot * 0.7 + 1.1) * 0.55;
+      if (Math.abs(sx - lastSpec) > 0.006) {
+        lastSpec = sx;
+        spec.setAttribute('x1', sx.toFixed(3));
+        spec.setAttribute('x2', (sx + 1).toFixed(3));
+      }
+    }
   }
 
   /* last=0 so the first frame after a resume measures a fresh dt rather
@@ -3327,10 +3690,24 @@ function initSiteMark(){
     if (document.visibilityState === 'hidden') stop(); else start();
   });
 
-  var rw = 0;
+  var rw = 0, vw = window.innerWidth, vh = window.innerHeight;
   window.addEventListener('resize', function(){
     window.clearTimeout(rw);
-    rw = window.setTimeout(function(){ build(); measureDoc(); cur = null; }, 200);
+    rw = window.setTimeout(function(){
+      /* cur used to be nulled here, which re-seeded it straight onto the
+         target: the mark teleported. On a phone resize fires every time
+         the address bar shows or hides, mid-scroll, so that jump was a
+         normal part of reading the page. Carrying the position across as
+         the same fraction of the new viewport leaves it where it visually
+         was, and the springs take it the rest of the way. */
+      var nw = window.innerWidth, nh = window.innerHeight;
+      if (cur && vw && vh) {
+        cur.x.v *= nw / vw; cur.x.d *= nw / vw;
+        cur.y.v *= nh / vh; cur.y.d *= nh / vh;
+      }
+      vw = nw; vh = nh;
+      build(); measureDoc();
+    }, 200);
   }, { passive:true });
 }
 
@@ -4162,8 +4539,8 @@ function initContact(){
 buildFooter();
 initFooterTicker();
 var page = document.body.getAttribute('data-page');
-if (page === 'works'){ initWorks(); initWorksGL(); initWorksPaper(); }
-if (page === 'project') initProject();
+if (page === 'works'){ initWorksBackdrop(); initWorks(); initWorksGL(); initWorksPaper(); }
+if (page === 'project'){ initWorksBackdrop(true); initProject(); }
 if (page === 'studio'){ initPongHero(); initStudioIndex(); initStudioSteps(); initTeamScroll(); }
 if (page === 'contacts') initContact();
 if (page === '404') init404();

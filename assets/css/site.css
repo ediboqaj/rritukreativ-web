@@ -129,6 +129,10 @@ img{ max-width:100%; }
 
 /* full-bleed brand field + texture */
 .app-bg{ position:fixed; inset:0; z-index:0; background:var(--color-bg); pointer-events:none; }
+/* the works page's wire cylinder (initWorksBackdrop), on the colour and
+   under everything else: later in the page at the same level, so it
+   paints over .app-bg and below the grain and main */
+.works-backdrop{ position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
 .grain{
   position:fixed; inset:0; z-index:1;
   pointer-events:none; opacity:.16; mix-blend-mode:overlay;
@@ -1143,7 +1147,15 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
      content and shows through the gaps. */
   position:fixed; inset:0; z-index:5;
   pointer-events:none;
-  perspective:1100px;
+  /* No perspective here, the same rule as the works grid above. From the
+     layer the vanishing point is pinned to the centre of the viewport,
+     and this mark travels out to a sixth and to five sixths of the
+     width: off-axis the projection shears the glyph, and the shear
+     changes as it goes, so the mark appeared to stretch and settle on
+     its own on every leg of the journey. initSiteMark() puts a
+     perspective() in the mark's own transform instead, after the
+     translate, so it is projected about its own centre and holds one
+     shape the whole way down the page. */
   overflow:hidden;
 }
 .mark-layer__mark{
@@ -1369,6 +1381,13 @@ textarea.field__input{ resize:vertical; min-height:110px; }
 }
 
 .proj-sec{ margin-top:var(--space-high); }
+/* Measured off K95's case studies (wratislavia-cantans at 1440): a
+   chapter of text sits ~110px clear of the photographs either side of
+   it, and the photographs themselves run on together, a 28px gutter
+   across and down. The chapters here were 160px apart plus 80px more
+   before their pictures, so every photograph floated in its own band. */
+.proj-sec + .proj-sec{ margin-top:110px; }
+@media (max-width:640px){ .proj-sec + .proj-sec{ margin-top:72px; } }
 .proj-sec__p{
   margin:0; max-width:62ch;
   font-size:clamp(18px,1.7vw,26px);
@@ -1378,22 +1397,16 @@ textarea.field__input{ resize:vertical; min-height:110px; }
 .proj-sec img{
   display:block;
   /* Width and height on the tag reserve the box before the bytes land,
-     so all this has to do is fit the picture to the screen and fade it
-     in once it decodes (see fadeIn() in site.js).
+     so all this has to do is fill the column and fade the picture in
+     once it decodes (see fadeIn() in site.js).
 
-     The cap is the point. A 1240x1550 frame at full column width came
-     out 810px tall in a 900px window, and the offset one 900px in 900:
-     photographs you can never see whole, however far you scroll. It is
-     applied to the WIDTH, worked back from the ratio the tag carries in
-     --ar, because nothing is cropped that way, and because an <img> set
-     to width:auto measures zero until it has loaded, which collapses
-     the reserved box all over again.
-
-     78vh is the hero height, so every photograph on the page answers to
-     one measure. On a phone the cap never binds: a portrait at 370px
-     wide is 462px tall, well inside it. */
-  width:min(100%, calc(78vh * var(--ar, 1.6))); height:auto;
-  margin-left:auto; margin-right:auto;
+     It used to be capped at 78vh, worked back to a width from --ar, so
+     a photograph could always be seen whole. On a desktop that shrank
+     every portrait: a pair came out as two narrow frames with a wide
+     slot between them, and the offset one as a strip on the right with
+     half the page empty beside it. K95 never cap theirs: a picture is
+     as wide as its column and you scroll through a tall one. */
+  width:100%; height:auto;
   background:var(--color-paper);
   transition:opacity .7s var(--ease-k95);
 }
@@ -1414,23 +1427,21 @@ textarea.field__input{ resize:vertical; min-height:110px; }
 .gl-hidden{ opacity:0 !important; transition:none !important; }
 .fig-two{
   display:grid; grid-template-columns:1fr 1fr;
-  column-gap:var(--gap); row-gap:var(--gap);
+  column-gap:var(--gap); row-gap:max(var(--gap), 10px);
   margin-top:var(--space-medium);
   padding:0 var(--margin);
 }
 .fig-two figure{ margin:0; }
-/* Once the 78vh cap bites, a photograph is narrower than the column it
-   sits in, and centred it drifts inward off the page margin. The slack
-   belongs in the middle gutter instead: the pair keeps the outer edges
-   of the page, and the offset frame stays anchored to the right margin
-   it is offset towards. */
-.fig-two figure:first-child img{ margin-left:0; margin-right:auto; }
-.fig-two figure:last-child img{ margin-left:auto; margin-right:0; }
-.fig-offset img{ margin-left:auto; margin-right:0; }
 @media (max-width:640px){ .fig-two{ grid-template-columns:1fr; } }
-.fig-offset{ margin-top:var(--space-medium); }
+/* Text in the first five columns, the portrait in the other seven, the
+   text held in view beside it while the picture scrolls past. */
+.fig-offset{ align-items:start; }
+.fig-offset .proj-sec__text{ grid-column:1 / span 5; position:sticky; top:120px; z-index:50; }
 .fig-offset figure{ grid-column:6 / span 7; margin:0; }
-@media (max-width:768px){ .fig-offset figure{ grid-column:1 / -1; } }
+@media (max-width:768px){
+  .fig-offset .proj-sec__text{ grid-column:1 / -1; position:relative; top:auto; }
+  .fig-offset figure{ grid-column:1 / -1; margin-top:var(--space-medium); }
+}
 
 .next{
   display:block;
