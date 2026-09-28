@@ -698,6 +698,42 @@ body.is-focusing .card-info{ opacity:0; }
    to depth-sort, with or without a transform: 864 of them on a phone */
 .bend-per-card .card:not(.is-curl) .card__band{ transform-style:flat; }
 
+/* THE CURL, SHADED (desktop). A bow in depth is only visible from the
+   side: a print facing you looks exactly as flat curled as not, and on
+   a desktop most of the ring faces you and never comes near the lens.
+   Paper shows its curl in its light instead, the edges turning away
+   from you going darker. So each card carries a shadow, a near-black with
+   the page's purple in it, x² across the sheet (the stops are x² at eighths) and
+   a lighter y² down it, and only its OPACITY follows the curl (--shade,
+   written with the bend, 0 at rest).
+
+   One card-sized wash, cut into the tiles exactly as the photograph is
+   (--shadeSize, --shadeAt, from sizeStrips): drawn per tile instead, the
+   overlaps between tiles came out as light seams down the print.
+
+   Painted once and never again. Driving its colour stops from the bend
+   repainted every tile of every curling card each time it moved,
+   measured at 0.4s of painting in a 2.5s scroll; as a layer of its own
+   a change of opacity is the compositor's job. Only on the curling
+   cards, the same ones that carry the bend at all. */
+.bend-shade .card.is-curl .card__strip::after{
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:
+    linear-gradient(90deg,
+      rgba(10,4,16,1) 0%, rgba(10,4,16,.5625) 12.5%, rgba(10,4,16,.25) 25%,
+      rgba(10,4,16,.0625) 37.5%, rgba(10,4,16,0) 50%, rgba(10,4,16,.0625) 62.5%,
+      rgba(10,4,16,.25) 75%, rgba(10,4,16,.5625) 87.5%, rgba(10,4,16,1) 100%),
+    linear-gradient(180deg,
+      rgba(10,4,16,.6) 0%, rgba(10,4,16,.3375) 12.5%, rgba(10,4,16,.15) 25%,
+      rgba(10,4,16,.0375) 37.5%, rgba(10,4,16,0) 50%, rgba(10,4,16,.0375) 62.5%,
+      rgba(10,4,16,.15) 75%, rgba(10,4,16,.3375) 87.5%, rgba(10,4,16,.6) 100%);
+  background-repeat:no-repeat;
+  background-size:var(--shadeSize, 100% 100%);
+  background-position:var(--shadeAt, 0 0);
+  opacity:var(--shade, 0);
+  will-change:opacity;
+}
+
 /* --- the idle wave ---------------------------------------------------
    K95's sheets are never still. On top of the two arches their vertex
    shader carries a slow ripple with a phase of its own per panel:
@@ -2356,6 +2392,8 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
        the prints in view at the front and sides; see BEND PER CARD in
        render(). The class switches the idle tiles flat. */
     gal.classList.add('bend-per-card');
+    /* Shading on the curl, desktop only; see .bend-shade. */
+    if (!COARSE) gal.classList.add('bend-shade');
     var cards = [];
 
     /* How deep the idle wave runs. K95 displace 0.016 of a world unit
@@ -2437,11 +2475,16 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
           st.style.transformOrigin = (s * sw + sw / 2 - x0).toFixed(2) + 'px 50%';
           if (url) st.style.backgroundImage = 'url("' + url + '")';
           st.style.backgroundSize = cw.toFixed(2) + 'px ' + ch.toFixed(2) + 'px';
+          st.style.setProperty('--shadeSize', CARD_W.toFixed(2) + 'px ' + CARD_H.toFixed(2) + 'px');
           /* Every tile is offset back to the ONE image origin: its own
              left, and its band's top. Miss either and the photo steps
              at that seam. */
           st.style.backgroundPosition =
             (ox - x0).toFixed(2) + 'px ' + (oy - y0).toFixed(2) + 'px';
+          /* and the curl's shading (.bend-shade) the same way, one
+             card-sized wash registered to the card's corner, so the
+             overlaps paint identical pixels and no joint shows */
+          st.style.setProperty('--shadeAt', (-x0).toFixed(2) + 'px ' + (-y0).toFixed(2) + 'px');
         }
       }
     }
@@ -2905,7 +2948,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
        down 23%, back to about where it sat before the cards grew. */
     var NEAR_SHRINK = COARSE ? 0.3 : 0;
     var lastBowPx = NaN, lastBowV = NaN;        /* NaN so frame one writes */
-    var bendVals = ['0px', '0deg', '0px', '0deg'], bendGen = 0;
+    var bendVals = ['0px', '0deg', '0px', '0deg', '0'], bendGen = 0;
     function clamp(v, lo, hi){ return v < lo ? lo : v > hi ? hi : v; }
 
     /* ---- easing, in seconds rather than in frames -------------------
@@ -3171,8 +3214,20 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
          the two curl alike, which is the point: a desktop gets the curl
          that was tuned on the phone. On a phone these are the 10% and 5%
          of the built sheet it was tuned at. */
-      var rawBow  = -(CARD_W / CARD_K) * 0.20 * Math.tanh(1.8 * bendH / 0.25);
-      var rawBowV = -(CARD_H / CARD_K) * 0.10 * Math.tanh(1.8 * bendV / 0.15);
+      /* A DESKTOP REACHES ITS CURL SOONER. The phone's numbers carried
+         over whole left an ordinary wheel scroll bowing a card 6.5px
+         deep and 3.75px down, measured: invisible, the prints read as
+         flat boards. A phone gets away with a gentle curl because its
+         cards sweep right past the lens, 190px across, where a few
+         pixels of depth show plainly in the silhouette. A desktop card
+         is 114px and never comes that close, and a bow facing you only
+         shows as perspective. So the curve is steeper there (x4.5 and
+         x5 against x1.8) and its ceiling higher (30% and 16%): the same
+         scroll now bows a card about 21px across and 15px down, and a
+         hard flick tops out near K95's own arch plus a little. The
+         phone keeps the numbers it was tuned at. */
+      var rawBow  = -(CARD_W / CARD_K) * (COARSE ? 0.20 : 0.30) * Math.tanh((COARSE ? 1.8 : 4.5) * bendH / 0.25);
+      var rawBowV = -(CARD_H / CARD_K) * (COARSE ? 0.10 : 0.16) * Math.tanh((COARSE ? 1.8 : 5.0) * bendV / 0.15);
       var bowPx = lastBowPx, bowV = lastBowV;
       /* `!(a < b)` rather than `a >= b`: lastBowPx starts as NaN so the
          first frame has to fall through and write */
@@ -3202,6 +3257,16 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
            toward the viewer where rotateY sends +x away, so the tangent
            that keeps the bands on the curve runs the other way. */
         bendVals[3] = (114.59 * bowV / CARD_H).toFixed(3) + 'deg';
+        /* How strongly the sheet's shading shows as it curls
+           (.bend-shade): the fraction of the finished card each bow runs
+           deep, x2.6 across and x3 down, the two added and capped at .6,
+           so an ordinary scroll takes a card's edges about half way to
+           the page colour. Nothing at rest. Desktop only, where it is
+           the curl's only sign on a print facing you; a phone's cards
+           pass close enough to show it in outline. */
+        var shH = COARSE ? 0 : Math.min(0.55, Math.abs(bowPx) / (CARD_W / CARD_K) * 2.6);
+        var shV = COARSE ? 0 : Math.min(0.45, Math.abs(bowV) / (CARD_H / CARD_K) * 3.0);
+        bendVals[4] = Math.min(0.6, shH + shV * 0.5).toFixed(3);
         bendGen++;                     /* the cards pick these up below */
       }
 
@@ -3344,6 +3409,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
           cs.setProperty('--bendDeg',  bendVals[1]);
           cs.setProperty('--bendV',    bendVals[2]);
           cs.setProperty('--bendVDeg', bendVals[3]);
+          cs.setProperty('--shade',    bendVals[4]);
         }
         var nearK = 1 / (1 + NEAR_SHRINK * front * front);
 

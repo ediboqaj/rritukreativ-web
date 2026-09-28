@@ -3989,27 +3989,206 @@ function initMotion(){
 }
 
 /* ==========================================================
-   404
-   Six real projects instead of a dead end. Read off PROJECTS, so the
-   page can never offer a client we no longer carry, and picked from a
-   rotating start so two people who mistype different URLs are not both
-   shown the same six.
+   404: NO SIGNAL
+   K95's error page, rebuilt from their bundle (ThreeNoSignalScene,
+   ThreeTextDistortScene, TvNoiseOverlay, CrtBulge) in the studio's
+   purple. Theirs is three WebGL canvases, a 2D grain canvas redrawn
+   pixel by pixel every frame and an SVG displacement filter over the
+   lot; here it is one fragment shader, one pass, that does all of it:
+
+   - the screen: a slow liquid warp of the colour, a thick band rolling
+     up the picture at 0.12 screens a second, inside it the lines tear
+     sideways (a wave plus a random jolt per three-pixel line, re-rolled
+     ten times a second) and the tear uncovers white streaks
+   - the text: the 404, title and copy, drawn into a texture where the
+     page laid them out, and torn by the same band as it passes, sharp
+     everywhere else, exactly as theirs is gated
+   - over both, their TV noise: most pixels a faint grey speck, one in
+     twelve black or white at full strength, and a pale line every
+     fourth row; then scanlines and a slight barrel bulge
+
+   The real text stays in the page, hidden (.lost-gl) only once the
+   canvas has drawn it. No WebGL, or anything failing, and it is simply
+   the page. Reduced motion gets one still frame, band off the text.
    ========================================================== */
-function init404(){
-  var grid = document.getElementById('lostGrid');
-  if (!grid) return;
-  var n = Math.min(6, PROJECTS.length);
-  var from = Math.floor(Math.random() * PROJECTS.length);
-  var html = '';
-  for (var k = 0; k < n; k++){
-    var i = (from + k) % PROJECTS.length;
-    html += '<a class="lost-card" href="' + projectHref(i) + '" data-cursor="Open">'
-         +   '<span class="lost-card__media"><img src="' + thumb(i) + '" alt="" loading="lazy" '
-         +     'decoding="async" width="1240" height="1550"></span>'
-         +   '<span class="lost-card__name">' + PROJECTS[i].title + '</span>'
-         + '</a>';
+function initLost(){
+  var cv = document.getElementById('lostScreen');
+  if (!cv) return;
+  var gl = cv.getContext('webgl', { alpha:false, antialias:false, premultipliedAlpha:false });
+  if (!gl) return;
+
+  var VS = 'attribute vec2 p; varying vec2 vUv;'
+    + 'void main(){ vUv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }';
+  var FS = [
+    'precision highp float;',
+    'uniform sampler2D uText;',
+    'uniform float uTime, uIntensity;',
+    'uniform vec2 uRes;',
+    'varying vec2 vUv;',
+    'float rand(vec2 c){ return fract(sin(dot(c, vec2(12.9898, 78.233))) * 43758.5453123); }',
+    'void main(){',
+    /* the barrel bulge (their CrtBulge), strongest at the corners */
+    '  vec2 c = vUv - .5;',
+    '  vec2 uv = .5 + c * (1. - .06 * dot(c, c) * 2.);',
+    /* liquid warp, their numbers */
+    '  vec2 liquid;',
+    '  liquid.x = sin(uv.y * 6. + uTime * 1.1) * .022 + sin(uv.y * 13. - uTime * .7) * .012 + sin(uv.x * 4. + uTime * .6) * .010;',
+    '  liquid.y = sin(uv.x * 5. - uTime * .9) * .016 + cos(uv.y * 9. + uTime * 1.3) * .010;',
+    '  vec2 wv = uv + liquid;',
+    /* the rolling band and the tear inside it */
+    '  float line = floor(wv.y * uRes.y / 3.);',
+    '  float t = floor(uTime * 10.);',
+    '  float jitter = (rand(vec2(line, t)) - .5) * .015;',
+    '  float bandPos = fract(wv.y * .8 - uTime * .12);',
+    '  float band = smoothstep(0., .06, bandPos) * smoothstep(.34, .12, bandPos);',
+    '  float wave = sin(wv.y * 7. - uTime * 3.) * .16 + sin(wv.y * 23. - uTime * 6.) * .05;',
+    '  float chaos = (rand(vec2(line * .37, t)) - .5) * .22;',
+    '  float bigTear = (wave + chaos) * band;',
+    /* the colour: theirs swings between two blues around #1500E1; these
+       are the same two steps either side of the studio purple #431B4D */
+    '  float x = wv.x + (jitter + bigTear) * uIntensity;',
+    '  float tone = sin(x * 6.2831 + uTime * .4) * .5 + .5;',
+    '  vec3 col = mix(vec3(.17, .055, .20), vec3(.36, .15, .42), tone);',
+    '  col *= mix(.78, 1.08, smoothstep(1.1, .18, abs(uv.y - .5)));',
+    '  float reveal = band * clamp(abs(wave + chaos) * 3.5, 0., 1.) * uIntensity;',
+    '  col = mix(col, vec3(.95, .93, .97), reveal);',
+    '  float grainFine = rand(floor(vUv * uRes * .85) + t * 2.3) - .5;',
+    '  float grainChunk = rand(floor(vUv * uRes * vec2(.18, .32)) + t * .9) - .5;',
+    '  float grain = grainFine * .55 + grainChunk * .45;',
+    '  vec3 grainTint = mix(vec3(.03, 0., .05), vec3(.55, .30, .65), grain + .5);',
+    '  grainTint = mix(grainTint, vec3(.95, .95, 1.), band * .4);',
+    '  col = mix(col, grainTint, .14 + band * .18);',
+    /* scanlines, rolling luma, the colour shimmer and their .9
+       brightness: the screen's, so they stop at the screen */
+    '  col *= .9 + .06 * sin(vUv.y * uRes.y * 1.35) + .04 * sin(vUv.y * uRes.y * .42 - uTime * 6.5);',
+    '  col += vec3(.015, .005, .03) * sin(vUv.y * 140. - uTime * 11. + grainChunk * 4.) * (.3 + band * .7);',
+    '  col *= .9;',
+    /* the text on top of the screen, as their separate canvas sits on
+       top of theirs, torn only inside the band */
+    '  float shiftX = (bigTear * uIntensity + liquid.x * band) * .6;',
+    '  float shiftY = liquid.y * band * .6;',
+    '  vec4 tx = texture2D(uText, vec2(uv.x + shiftX, 1. - (uv.y + shiftY)));',
+    '  col = mix(col, tx.rgb, tx.a);',
+    /* and their TV noise over everything, at its .18 */
+    '  float v = rand(floor(gl_FragCoord.xy) + fract(uTime * 7.3) * 91.);',
+    '  float nv = v > .92 ? 1. : v < .08 ? 0. : (70. + v * 110.) / 255.;',
+    '  float na = (v > .92 || v < .08) ? .18 : .18 * .42;',
+    '  col = mix(col, vec3(nv), na);',
+    '  col += step(mod(gl_FragCoord.y, 4.), 1.) * .03;',
+    '  gl_FragColor = vec4(clamp(col, 0., 1.), 1.);',
+    '}'
+  ].join('\n');
+
+  function shader(type, src){
+    var sh = gl.createShader(type);
+    gl.shaderSource(sh, src); gl.compileShader(sh);
+    return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null;
   }
-  grid.innerHTML = html;
+  var vs = shader(gl.VERTEX_SHADER, VS), fs = shader(gl.FRAGMENT_SHADER, FS);
+  if (!vs || !fs) return;
+  var prog = gl.createProgram();
+  gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+  gl.useProgram(prog);
+  var buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  var aP = gl.getAttribLocation(prog, 'p');
+  gl.enableVertexAttribArray(aP);
+  gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
+  var uTime = gl.getUniformLocation(prog, 'uTime'),
+      uRes = gl.getUniformLocation(prog, 'uRes'),
+      uInt = gl.getUniformLocation(prog, 'uIntensity');
+  gl.uniform1i(gl.getUniformLocation(prog, 'uText'), 0);
+  gl.uniform1f(uInt, 0.7);
+
+  var tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+  /* The three lines drawn where the page put them, in their own font,
+     size, spacing and case, wrapped the way the page wrapped them. */
+  var textCv = document.createElement('canvas'), tctx = textCv.getContext('2d');
+  var DPR = 1;
+  function drawText(){
+    var W = window.innerWidth, H = window.innerHeight;
+    textCv.width = Math.round(W * DPR); textCv.height = Math.round(H * DPR);
+    tctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    tctx.clearRect(0, 0, W, H);
+    tctx.fillStyle = '#fff';
+    tctx.shadowColor = 'rgba(0,0,0,.5)'; tctx.shadowBlur = 18 * DPR; tctx.shadowOffsetY = 2 * DPR;
+    tctx.textAlign = 'center'; tctx.textBaseline = 'alphabetic';
+    $$('[data-lost-draw]').forEach(function(el){
+      var cs = getComputedStyle(el), r = el.getBoundingClientRect();
+      var size = parseFloat(cs.fontSize), lh = parseFloat(cs.lineHeight) || size * 1.2;
+      tctx.font = cs.fontWeight + ' ' + size + 'px ' + cs.fontFamily;
+      if ('letterSpacing' in tctx) tctx.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
+      var txt = el.textContent.trim();
+      if (cs.textTransform === 'uppercase') txt = txt.toUpperCase();
+      /* wrap to the box the page gave it */
+      var words = txt.split(/\s+/), lines = [], cur = '';
+      words.forEach(function(w){
+        var next = cur ? cur + ' ' + w : w;
+        if (cur && tctx.measureText(next).width > r.width + 1){ lines.push(cur); cur = w; }
+        else cur = next;
+      });
+      if (cur) lines.push(cur);
+      var m = tctx.measureText('H'), asc = m.actualBoundingBoxAscent || size * .72;
+      var top = r.top + (r.height - lines.length * lh) / 2;
+      lines.forEach(function(ln, k){
+        /* centred in its line box the way CSS centres it */
+        var y = top + k * lh + (lh - asc) / 2 + asc;
+        tctx.fillText(ln, r.left + r.width / 2, y);
+      });
+    });
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, textCv);
+  }
+
+  function size(){
+    DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+    cv.width = Math.round(window.innerWidth * DPR);
+    cv.height = Math.round(window.innerHeight * DPR);
+    gl.viewport(0, 0, cv.width, cv.height);
+    gl.uniform2f(uRes, cv.width, cv.height);
+    drawText();
+  }
+
+  var t0 = performance.now(), raf = 0, shown = false;
+  function draw(t){
+    gl.uniform1f(uTime, t);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    if (!shown){ shown = true; document.documentElement.classList.add('lost-gl'); }
+  }
+  function frame(now){
+    raf = document.hidden ? 0 : requestAnimationFrame(frame);
+    draw((now - t0) / 1000);
+  }
+  function start(){
+    size();
+    /* the still frame is taken with the band low on the screen, below
+       the text, so nothing is torn in it */
+    if (reduce) draw(5.2); else raf = requestAnimationFrame(frame);
+  }
+  /* the text is drawn in Poppins, so it waits for Poppins */
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
+
+  var rt = 0;
+  window.addEventListener('resize', function(){
+    clearTimeout(rt);
+    rt = setTimeout(function(){ size(); if (reduce) draw(5.2); }, 120);
+  }, { passive:true });
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden && !raf && !reduce) raf = requestAnimationFrame(frame);
+  });
+  cv.addEventListener('webglcontextlost', function(e){
+    e.preventDefault();
+    cancelAnimationFrame(raf); raf = 0;
+    document.documentElement.classList.remove('lost-gl');   /* the page text comes back */
+  });
 }
 
 /* ==========================================================
@@ -4546,7 +4725,7 @@ if (page === 'works'){ initWorksBackdrop(); initWorks(); initWorksGL(); initWork
 if (page === 'project'){ initWorksBackdrop(true); initProject(); }
 if (page === 'studio'){ initPongHero(); initStudioIndex(); initStudioSteps(); initTeamScroll(); }
 if (page === 'contacts') initContact();
-if (page === '404') init404();
+if (page === '404') initLost();
 /* Every sub-page, not just studio, K95 carries the mark on every page.
    The homepage is left out on purpose: its tunnel already holds the same
    mark at the centre of the scene for the whole scroll. */
