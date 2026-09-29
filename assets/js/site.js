@@ -104,210 +104,202 @@ function wrapLoop(sm){
 var PROJECTS = [
   { title:'Hotel Centrum', group:'centrum', cat:['Branding','Web Design','Content Creation','Social Media'], year:'',
     url:'https://hotelcentrumprizren.com/',
-    intro:'The first hotel in Prizren built to international standards in the years after the '
-    + 'war, still run by the family who founded it. The history was the strongest thing it had; '
-    + 'our job was an identity equal to it, and the photography and feed that keep it in view.',
+    intro:'Hotel Centrum is a family-run hotel in the heart of Prizren, and one of the first in the'
+    + ' city built to international standards after the war. We delivered a complete brand '
+    + 'identity, a booking-focused website, and ongoing photography and social media '
+    + 'management.',
     sections:[
-      { h:'Identity',
-        t:'Warm wood, brass and a plain wordmark, drawn to sit on a key card, a door sign and a '
-        + 'phone screen without being redrawn for any of them. The old town starts at the door, '
-        + 'so it became an illustrated motif that can hold a surface on its own.' },
-      { h:'The site',
-        t:'A hotel site earns its keep at one moment, the decision to book, so everything is a '
-        + 'short route to it: the rooms, the dining room, Utopia on the roof, events and the '
-        + 'shuttle from the airport. Prizren gets its own guide alongside them, because a '
-        + 'visitor chooses the street before they choose the room.' },
-      { h:'Photography and social',
-        t:'Shot inside the building rather than staged around it: the reception desk, the '
-        + 'telephone in the corridor, a coffee before service. Available light and no gloss, '
-        + 'because the point is what a guest actually walks into. The feed then runs on '
-        + 'that same library, planned ahead and kept to a rhythm the hotel can hold all season.' }
+      { h:'The Challenge',
+        t:'The hotel had a strong heritage but no consistent identity to express it. The brand '
+        + 'needed to work across every guest touchpoint, from key cards and signage to the website '
+        + 'and social channels, and communicate both its history and its modern hospitality.' },
+      { h:'Our Approach',
+        t:'We developed a refined identity built on warm wood and brass tones and a clear wordmark,'
+        + ' supported by an illustrated motif inspired by Prizren’s old town. The website is '
+        + 'structured around one goal, direct bookings, with clear paths to the rooms, the '
+        + 'restaurant, Utopia Rooftop, events and airport transfers, alongside a dedicated city '
+        + 'guide.' },
+      { h:'The Result',
+        t:'A cohesive brand presence across print, digital and social. Authentic photography taken '
+        + 'inside the hotel now supports the website and a planned content calendar, giving the '
+        + 'hotel a consistent voice throughout the season.' }
     ] },
 
   { title:'Restaurant Centrum', group:'centrum', cat:['Branding','Content Creation','Social Media'], year:'',
-    intro:'The hotel’s dining room, cooking Kosovar food with a modern hand. The kitchen was '
-    + 'already good; the pictures had to agree with the plate.',
+    intro:'Restaurant Centrum is the dining room of Hotel Centrum, serving Kosovar cuisine with a '
+    + 'contemporary approach. We created its brand identity and lead its photography and social'
+    + ' media.',
     sections:[
-      { h:'Identity',
-        t:'A quiet mark and a palette lifted straight out of the room: timber, stone and the '
-        + 'gold of the table linen. Restrained on purpose, so that it never competes with what '
-        + 'is on the plate, and so it sits under the hotel without vanishing into it.' },
-      { h:'The food',
-        t:'Photographed as it leaves the pass, on the slate it is served on, lit warm rather '
-        + 'than clinical. Every dish shot the way it arrives at the table instead of being '
-        + 'rebuilt for the camera.' },
-      { h:'Social',
-        t:'A month of posts planned at a time, so the feed reads as one restaurant with one '
-        + 'voice rather than a run of separate photographs.' }
+      { h:'The Challenge',
+        t:'The restaurant needed an identity of its own that stayed connected to the hotel, and '
+        + 'visual content that reflected the quality of its kitchen.' },
+      { h:'Our Approach',
+        t:'We designed a restrained mark and a palette drawn from the interior, timber, stone and '
+        + 'gold, so the brand supports the food rather than competing with it. Every dish is '
+        + 'photographed as it is served, in warm light, without being restaged for the camera.' },
+      { h:'The Result',
+        t:'A distinct yet complementary brand within the Centrum group, and a social presence '
+        + 'planned a month in advance that presents the restaurant with one consistent voice.' }
     ] },
 
   { title:'Utopia Rooftop', group:'centrum', cat:['Branding','Web Design','Content Creation','Social Media'], year:'',
     url:'https://utopia-rooftop.com/',
-    intro:'Third floor of Hotel Centrum, with the old town spread out underneath it. A rooftop '
-    + 'is read at night, in low light, from a table, so Utopia got a monogram, a menu worth '
-    + 'holding, a site that takes the booking, and the photography and feed that carry all of it.',
+    intro:'Utopia is the rooftop bar on the third floor of Hotel Centrum, overlooking Prizren’s old'
+    + ' town. We delivered its brand identity, printed menu, website with table reservations, '
+    + 'photography and social media.',
     sections:[
-      { h:'Identity',
-        t:'One monogram, drawn to work small and in the dark: gold on navy, pressed into the '
-        + 'coasters and foiled on the menu. It had to read as its own address rather than as a '
-        + 'hotel amenity, at a size where a logo is a shape before it is a name.' },
-      { h:'The site',
-        t:'The old town falls quiet and a hidden universe opens over the rooftops of Prizren. '
-        + 'The navigation is written the way that is spoken: The Rooftop, The Experience, The '
-        + 'Invitation. A visitor is being invited rather than handed a menu bar. Booking '
-        + 'then runs on a plan of the roof itself: the date, the hour and the actual table, '
-        + 'because up here which table you get is most of what you are choosing.' },
-      { h:'Menu, photography and social',
-        t:'The list is a bound book rather than a card, heavy, navy and foil-blocked, and the '
-        + 'golden hour is sold as an event rather than a drink. Cocktails shot on the bar in the '
-        + 'light the bar actually has, grain and shadow left in, because a rooftop lit like a '
-        + 'studio looks like anywhere else.' }
+      { h:'The Challenge',
+        t:'Utopia needed to be positioned as a destination in its own right rather than a hotel '
+        + 'amenity, with a brand that performs at night and in low light, and a booking experience '
+        + 'that reflects its exclusivity.' },
+      { h:'Our Approach',
+        t:'We created a gold-on-navy monogram applied across coasters and a foil-blocked, bound '
+        + 'menu. The website presents the venue as an invitation, The Rooftop, The Experience, The '
+        + 'Invitation, and includes a reservation system built on a plan of the terrace, so guests '
+        + 'choose the date, the time and their exact table.' },
+      { h:'The Result',
+        t:'A premium, recognisable brand experience from the first visit to the website to the '
+        + 'table itself, supported by atmospheric photography that captures the venue in its own '
+        + 'evening light.' }
     ] },
 
   { title:'Nook95', cat:['Content Creation','Social Media'], year:'',
-    intro:'Nook 95 stands where the old Corner Bar stood, and that history was the strongest '
-    + 'thing it had. We built the content around it: archive beside new photography, and a feed '
-    + 'that keeps telling the story.',
+    intro:'Nook 95 stands on the site of the former Corner Bar. We manage its content '
+    + 'creation and social media, building the brand around the heritage of its location.',
     sections:[
-      { h:'The story',
-        t:'E Kaluara Krijoi te Ardhmen. Archive photographs of the Corner Bar run in the feed '
-        + 'alongside the tables of today, so the place is introduced as a continuation rather '
-        + 'than as a new opening.' },
-      { h:'Photography',
-        t:'Black and white for the room and the people in it, full colour for the food. Two '
-        + 'registers in one feed, and the contrast between them carries more of the voice than '
-        + 'any single post does.' },
-      { h:'Social',
-        t:'Planned in advance, published on a steady rhythm and answered in the comments. On a '
-        + 'bar this local, community management is most of the work.' }
+      { h:'The Challenge',
+        t:'As a new venue in a well-known location, Nook 95 needed to establish its own identity '
+        + 'while respecting the history its audience already felt connected to.' },
+      { h:'Our Approach',
+        t:'Under the line “E Kaluara Krijoi te Ardhmen”, we combined archive photography of the '
+        + 'Corner Bar with new content from the venue today. Black-and-white photography presents '
+        + 'the space and its people, while full colour is reserved for the food.' },
+      { h:'The Result',
+        t:'A distinctive, story-led feed that positions Nook 95 as the continuation of a local '
+        + 'landmark, supported by consistent publishing and active community management.' }
     ] },
 
   { title:'Casper Go', cat:['Branding','Content Creation','Social Media'], year:'',
-    intro:'Food delivery lives on a phone and arrives in a paper bag. Casper Go needed an '
-    + 'identity that survives both, so we drew one, photographed it and ran the feed it lives on.',
+    intro:'Casper Go is a food delivery service. We created its brand identity, packaging and '
+    + 'illustrated brand world, and manage its content and social media.',
     sections:[
-      { h:'Identity',
-        t:'A wordmark with a wobble in it, an orange you can pick out through a car window, and '
-        + 'a delivery mark that still reads at the size of an app icon. None of it is quiet, '
-        + 'which is the point.' },
-      { h:'Packaging and the world around it',
-        t:'The bag is the only part of the brand a customer actually holds, so it carries the '
-        + 'logo at full size. Around it an illustrated cast, Casper World, gives the feed '
-        + 'something to run on when there is no new photograph.' },
-      { h:'Content and social',
-        t:'Shot where the food is really collected: a hand through a car window, a bag on an '
-        + 'orange stool, the van mark on the side of the box. Porosia. K’tu.' }
+      { h:'The Challenge',
+        t:'A delivery brand lives on two surfaces: the phone screen and the paper bag. The identity'
+        + ' needed to be instantly recognisable on both, from the size of an app icon to full-scale'
+        + ' packaging.' },
+      { h:'Our Approach',
+        t:'We developed a playful wordmark, a high-visibility orange palette and a delivery mark '
+        + 'designed to stay legible at small sizes. The packaging carries the logo at full scale, '
+        + 'and Casper World, an illustrated character set, extends the brand across social content.' },
+      { h:'The Result',
+        t:'A bold, consistent identity across app, packaging and social media, with content '
+        + 'captured in real delivery moments under the campaign line “Porosia. K’tu.”' }
     ] },
 
   { title:'Sunna Collection', cat:['Content Creation','Social Media'], year:'',
-    intro:'Evening and bridal wear sells on drape, light and a single silhouette. We photograph '
-    + 'Sunna Collection and run its feed, with the clothes treated as objects worth framing.',
+    intro:'Sunna Collection designs evening and bridal wear. We lead its photography and social '
+    + 'media management.',
     sections:[
-      { h:'Look book',
-        t:'Each piece lit on its own against warm ground and shot for the fall of the fabric '
-        + 'rather than the styling around it. Gowns photographed the way jewellery is.' },
-      { h:'The frame',
-        t:'A gilded frame turns a product shot into a portrait and gives a seasonal drop, '
-        + 'Vjeshtë 2025, an edge that is recognisable in a feed otherwise full of clothes.' },
-      { h:'Social',
-        t:'Studio work and worn shots alternate, so every piece is shown both as it hangs and '
-        + 'as it moves.' }
+      { h:'The Challenge',
+        t:'In a crowded fashion feed, the collection needed imagery that brought out the quality of'
+        + ' each piece: its fabric, its drape and its silhouette.' },
+      { h:'Our Approach',
+        t:'Each garment is lit individually against a warm backdrop and photographed with the focus'
+        + ' on the fabric rather than the styling. For the Vjeshtë 2025 collection, a signature '
+        + 'gilded frame turns product images into portraits.' },
+      { h:'The Result',
+        t:'A refined, recognisable visual language, with studio photography and on-model content '
+        + 'alternating to show each piece both as it hangs and as it moves.' }
     ] },
 
   { title:'Selita', cat:['Content Creation','Social Media'], year:'',
-    intro:'A dark room, a gold monogram and a wall of wine. Selita is photographed and published '
-    + 'the way it is experienced, after sunset.',
+    intro:'Selita is a restaurant and bar. We produce its photography and manage its social '
+    + 'media.',
     sections:[
-      { h:'Photography',
-        t:'Low light, kept low. The bottles behind the bar, a coupe on the pass, the wine wall '
-        + 'lit from inside, exposed for the room rather than corrected back to daylight.' },
-      { h:'Type and captions',
-        t:'A gold script set over the photograph carries the short lines, “But first, cocktail”, '
-        + 'so a post lands at a glance, which is all a post gets.' },
-      { h:'Social',
-        t:'A planned calendar of drinks, dishes and the room itself, published to a schedule the '
-        + 'bar can hold through a whole season rather than a good month.' }
+      { h:'The Challenge',
+        t:'The venue’s atmosphere, low light, a gold monogram and a wall of wine, is its '
+        + 'strongest asset, and conventional bright photography would lose it.' },
+      { h:'Our Approach',
+        t:'We photograph the dishes, the drinks and the room in their own evening light, '
+        + 'preserving the mood of the venue. Short captions in gold script, such as “But first, '
+        + 'cocktail”, make every post readable at a glance.' },
+      { h:'The Result',
+        t:'A cohesive feed that communicates the Selita experience, published through a content '
+        + 'calendar designed to be sustained across the whole season.' }
     ] },
 
   { title:'TwinRims', cat:['Web Design'], year:'',
     url:'https://twinrims.com/',
-    intro:'Premium-Veredelung für dein Fahrzeug. Wheels, wraps and exhaust systems out of a '
-    + 'workshop in Beringen. It is work nobody wants until they have seen it finished, which is the '
-    + 'whole brief for the site.',
+    intro:'TwinRims is a vehicle customisation workshop in Beringen, Switzerland, specialising in '
+    + 'wheels, wraps and exhaust systems. We designed and developed its website.',
     sections:[
-      { h:'Approach',
-        t:'Nothing here is bought off a page: a customer picks a look, then books the car in. So '
-        + 'the site is a portfolio and not a shop: no prices, no cart, just the work at full '
-        + 'width and a short route to getting in touch.' },
-      { h:'Interface',
-        t:'The photography is the product, so the design gets out of its way. Dark ground, '
-        + 'full-bleed images, and type small enough that a wheel never has to share the screen '
-        + 'with a paragraph.' },
-      { h:'Build',
-        t:'German throughout, and responsive down to a phone, because a good half of this gets '
-        + 'looked at while standing next to the car.' }
+      { h:'The Challenge',
+        t:'Customers choose TwinRims on the quality of its finished work. The website needed to '
+        + 'showcase that work and turn interest into enquiries.' },
+      { h:'Our Approach',
+        t:'We built a portfolio-led website rather than an online shop: no prices and no checkout, '
+        + 'just full-width project photography on a dark background, minimal typography and a '
+        + 'direct path to contact.' },
+      { h:'The Result',
+        t:'A premium, German-language website, optimised for mobile, that presents the workshop’s '
+        + 'craftsmanship under the line “Premium-Veredelung für dein Fahrzeug”.' }
     ] },
 
   { title:'BauVision Sanierung', cat:['Web Design'], year:'',
     url:'https://bauvision-sanierung.de/',
-    intro:'A renovation and interior fit-out firm in Schorndorf, selling work that is only '
-    + 'visible once it is finished. The site had to make the finished thing the argument.',
+    intro:'BauVision Sanierung is a renovation and interior fit-out company based in Schorndorf, '
+    + 'Germany. We designed and developed its website.',
     sections:[
-      { h:'Structure',
-        t:'Ihre Vision. Unser Handwerk. The headline does the selling; under it the site answers '
-        + 'what a client actually arrives wanting to know, in that order: who you are, what you '
-        + 'do, how to reach you. The four Leistungen sit together on one page: Sanierungen, '
-        + 'Trockenbau, schlüsselfertige Bäder, Bodenbeläge.' },
-      { h:'Interface',
-        t:'One red against white, and a lot of air. The photographs are of sites and rooms '
-        + 'mid-work, which is what the trade honestly looks like, and the type stays out of '
-        + 'their way.' },
-      { h:'Build',
-        t:'Laid out for the phone first and checked on one at every step, since that is where a '
-        + 'trade site is usually opened, often standing in the room being quoted.' }
+      { h:'The Challenge',
+        t:'Renovation work is hard to sell before it can be seen. The website needed to build trust'
+        + ' quickly and communicate the company’s services clearly.' },
+      { h:'Our Approach',
+        t:'Led by the headline “Ihre Vision. Unser Handwerk.”, the site answers a visitor’s key '
+        + 'questions in order: who the company is, what it offers and how to get in touch. Its four'
+        + ' core services, Sanierungen, Trockenbau, schlüsselfertige Bäder and Bodenbeläge, are '
+        + 'presented together on one page.' },
+      { h:'The Result',
+        t:'A clean, mobile-first website in a red and white palette, with authentic project '
+        + 'photography and a structure designed for clients who often browse on site.' }
     ] },
 
   { title:'VAS Office', cat:['Web Design'], year:'',
     url:'https://vasoffice.com/',
-    intro:'An architecture office in Prizren working across buildings, urban design and spatial '
-    + 'research. In their own words: spaces that belong to their place without simply '
-    + 'reproducing it. The site had to be built on the same principle.',
+    intro:'VAS Office is an architecture practice in Prizren working across architecture, urban '
+    + 'design and spatial research. We designed and developed its website.',
     sections:[
-      { h:'Approach',
-        t:'A building is judged in plan, in section and on site, so a project is given room to '
-        + 'be shown more than one way. Full-width frames, the scroll left to do the pacing, and '
-        + 'nothing captioned on top of the work.' },
-      { h:'Interface',
-        t:'Clarity, proportion and permanence are what the practice asks of a building, so the '
-        + 'page asks the same of itself: one weight of type, a fixed measure, wide margins, and '
-        + 'no motion that outlives its usefulness.' },
-      { h:'Structure',
-        t:'Projects, Media and Publications each behave differently, because a built work, a '
-        + 'photograph and a written piece are not the same object. Beside them sits Random, a '
-        + 'way into the archive for someone who does not yet know what they are looking for.' }
+      { h:'The Challenge',
+        t:'The practice needed a digital presence that reflects its principles of clarity, '
+        + 'proportion and permanence, and that presents very different kinds of work, buildings, '
+        + 'media and publications, each on its own terms.' },
+      { h:'Our Approach',
+        t:'We designed a restrained interface with a single type weight, generous margins and full-'
+        + 'width imagery, so projects can be shown in plan, in section and on site. Projects, Media'
+        + ' and Publications each have a dedicated structure, complemented by a Random feature for '
+        + 'exploring the archive.' },
+      { h:'The Result',
+        t:'A website that works as an extension of the practice itself: precise, calm and built to '
+        + 'let the work lead.' }
     ] },
 
   { title:'INKfection Tattoo',
     cat:['Branding','Web Design','Video','Content Creation','Social Media'], year:'',
     url:'https://inkfectiontatto.com/',
-    intro:'A studio at Shadervan in Prizren, working custom, rework and coverup. A tattoo shop '
-    + 'sells two things at once: the work on the skin, and the hand that makes it. So we built '
-    + 'the identity, then shot both, stills and video, and run the feed they live on.',
+    intro:'INKfection is a tattoo studio at Shadervan in Prizren, specialising in custom work, '
+    + 'reworks and cover-ups. We delivered its brand identity, website, video, photography and '
+    + 'social media.',
     sections:[
-      { h:'Identity',
-        t:'Fine-line work needs a fine-line brand: black, thin, and quiet enough that nothing '
-        + 'competes with the design on the arm beside it. The same restraint runs through the '
-        + 'name cards each artist gets in the feed.' },
-      { h:'The site',
-        t:'Get inked or go home. The line does the work; everything under it is built to end in '
-        + 'one action, because the studio wants the appointment made and the idea talked through '
-        + 'before anyone turns up. Four sections, and nothing standing between a visitor and the '
-        + 'booking.' },
-      { h:'Video, photography and social',
-        t:'The machine, the stencil, the first pass, cut short and cut close, because the part '
-        + 'people want to watch is the part that takes the longest. Around it, finished work '
-        + 'photographed in the studio’s own red light and portraits in black and white, with '
-        + 'every artist credited by name.' }
+      { h:'The Challenge',
+        t:'A tattoo studio sells both the finished work and the skill of the artists behind it. The'
+        + ' brand needed to showcase both, and make booking a consultation simple.' },
+      { h:'Our Approach',
+        t:'We created a minimal, fine-line identity in black that never competes with the artwork. '
+        + 'The website, led by the line “Get inked or go home”, is built around a single action: '
+        + 'booking. Short-form video captures the process from stencil to first line, while '
+        + 'photography documents finished pieces and artist portraits.' },
+      { h:'The Result',
+        t:'A complete, consistent brand across web, video and social media, with every artist '
+        + 'credited by name and a clear path from discovery to appointment.' }
     ] }
 ];
 
@@ -4205,10 +4197,10 @@ function initLost(){
    the first 12% of it held still; the current portrait is 1.14x,
    one away 0.9x, two away 0.74x, each scaled from its top edge, and
    the strip slides so the current one sits at the middle of the
-   screen, the progress eased over about 0.12s. Phone, portrait: 1.5
-   screens a person, names in 90px rows, each portrait opening under
-   its name over the first half of its stretch and closing over the
-   second while the column steps up a row.
+   screen, the progress eased over about 0.12s. Phone, portrait: 1.1
+   screens for each change of person, names in 90px rows, one portrait
+   always open under its name, closing as the next one opens while the
+   column steps up a row (see drawPhone).
    ========================================================== */
 function initTeamScroll(){
   var sec = document.getElementById('team');
@@ -4299,13 +4291,40 @@ function initTeamScroll(){
   function measure(){
     phone = window.matchMedia(PHONE).matches;
     vh = window.innerHeight;
-    len = phone ? n * vh * 1.5 : vh * Math.max(1.5, n * 0.62);
+    /* phone: a screen and a tenth for each change of person, not K95's
+       1.5 screens a person, which with every portrait shut in between
+       was mostly scrolling past an empty stage */
+    len = phone ? (n - 1) * vh * 1.1 : vh * Math.max(1.5, n * 0.62);
     pin.style.height = (stage.offsetHeight + len) + 'px';
     if (phone){
       var w = Math.min(stage.offsetWidth * 0.75, 265);
       figH = Math.round(w * 4 / 3);
       mobFigs.forEach(function(f){ f.style.height = figH + 'px'; });
+      /* The last person is left centred on a stage a screen tall, so
+         once the pin lets go the empty bottom of that stage scrolled past
+         before anything came after it: about 170px of nothing, and the
+         footer's own margin on top of that. The next thing up is pulled
+         in over it, so after Edison comes the usual gap between sections
+         and no more. It only arrives in the last few pixels of the pin,
+         while the last portrait is already held still, and clear below it. */
+      var endGap = stage.offsetHeight - (vh / 2 + figH / 2 + ROW / 2);
+      pin.style.marginBottom = -Math.max(0, Math.round(endGap)) + 'px';
+      /* The same at the top: Jozef opens centred too, the same empty
+         stretch of stage above him, under the title's own margin. The
+         stage is drawn up over it until the space from the title to his
+         name is the footer's margin, the gap left after Edison, so the
+         section sits between two equal gaps. The stage is see-through,
+         and it has scrolled the title away before it pins. */
+      var title = $('.display-title', sec);
+      var tGap = title ? parseFloat(getComputedStyle(title).marginBottom) || 0 : 0;
+      var foot = document.querySelector('#siteFooter > *');
+      var want = foot ? parseFloat(getComputedStyle(foot).marginTop) || 0 : 110;
+      var head = $('.team-mob__head', pin), row = $('.team-mob__row', pin);
+      var inHead = head && row ? row.getBoundingClientRect().top - head.getBoundingClientRect().top : 0;
+      var startGap = vh / 2 - figH / 2 - ROW / 2 + inHead;
+      pin.style.marginTop = Math.round(want - tGap - startGap) + 'px';
     } else {
+      pin.style.marginBottom = pin.style.marginTop = '';
       baseH = vp.clientWidth * 4 / 3;
       track.style.setProperty('--base-h', baseH.toFixed(1) + 'px');
       var mid = namesUl.offsetHeight / 2;
@@ -4348,14 +4367,21 @@ function initTeamScroll(){
        below it; with three the column ran up under the nav and left the
        lower half empty, so the open row (name and portrait) is centred,
        and the column stops stepping once the last person is up */
+    /* One portrait is always open. K95 shut each one before opening
+       the next, and between people, and before the first and after the
+       last, the screen was two thirds empty. Here the next opens as the
+       one before it closes, the two always one portrait tall between
+       them, so the column only ever slides; the first is open when the
+       section arrives and the last is still open as it leaves. Each
+       change is held still for a quarter of its stretch at either end. */
     var T = vh * 0.5 - figH / 2;
-    var seg = Math.min(Math.floor(k * n), n - 1);
-    var A = Math.max(0, Math.min(1, (k - seg / n) * n));
-    var u = Math.min(n - 1, seg + (A > 0.5 ? (A - 0.5) * 2 : 0));
-    mob.style.transform = 'translate3d(0,' + (T - ROW / 2 - u * ROW).toFixed(2) + 'px,0)';
+    var q = k * (n - 1);
+    var seg = Math.min(Math.floor(q), n - 2);
+    var t = Math.max(0, Math.min(1, (q - seg - 0.25) / 0.5));
+    t = t * t * (3 - 2 * t);
+    mob.style.transform = 'translate3d(0,' + (T - ROW / 2 - (seg + t) * ROW).toFixed(2) + 'px,0)';
     mobWraps.forEach(function(wrap, i){
-      var g = Math.max(0, Math.min(1, (k - i / n) * n));
-      var open = g < 0.5 ? g * 2 : (1 - g) * 2;
+      var open = i === seg ? 1 - t : i === seg + 1 ? t : 0;
       wrap.style.height = Math.round(open * figH) + 'px';
     });
   }
@@ -4592,6 +4618,7 @@ function initContact(){
 
   /* --- the form ------------------------------------------------------- */
   var form = document.getElementById('contactForm');
+  var eyes = initEyes(document.getElementById('contactEyes'), form);
   if (!form) return;
   var status = document.getElementById('contactStatus');
   var chips  = $$('.chip', form);
@@ -4616,6 +4643,7 @@ function initContact(){
     e.preventDefault();
     /* the honeypot: a person never sees the field, a bot fills it */
     if (val('company')) return;
+    eyes.blink(2);
 
     var picked = chips.filter(function(c){ return c.getAttribute('aria-pressed') === 'true'; })
                       .map(function(c){ return c.textContent.trim(); });
@@ -4716,6 +4744,158 @@ function initContact(){
 }
 
 /* ==========================================================
+   THE EYES
+   A pair of eyes, on the contact rail and over the 404. Each eye aims at
+   the pointer on its own, so they cross when you come close. While
+   something inside `watch` has focus they turn to it instead, to the
+   caret end of the text in an input, and follow along as you type. They
+   blink every few seconds, and blink() is there for a moment worth one.
+
+   With `wander` (the 404) they are lost: once the pointer has been still
+   for a couple of seconds, or has left the window, or on a phone where
+   there is no pointer to follow, they look around the room, now and then
+   back at you.
+
+   Each pupil is eased towards its target in one rAF loop that stops as
+   soon as both have settled, so nothing runs while nothing moves. The
+   eye's position is read fresh every frame, which keeps the aim right
+   while the page scrolls under a still pointer.
+   ========================================================== */
+function initEyes(root, watch, opts){
+  opts = opts || {};
+  var noop = { blink:function(){} };
+  if (!root) return noop;
+  var eyes = $$('.eye', root).map(function(el){
+    return { el:el, pupil:$('.eye__pupil', el), x:0, y:0 };
+  });
+  if (!eyes.length) return noop;
+
+  var pointer = null;      /* last pointer position, viewport px */
+  var focused = null;      /* the element being looked at */
+  var gaze = null;         /* where a lost pair is looking: a direction, or null for straight ahead */
+  var lastMove = 0;
+  var raf = 0;
+  var measure = document.createElement('canvas').getContext('2d');
+  var WANDER_AFTER = 2400;
+
+  function lost(){ return opts.wander && (!pointer || Date.now() - lastMove > WANDER_AFTER); }
+
+  /* where the eyes should look: a focused element first, then the
+     pointer, and a lost pair wherever its gaze has gone */
+  function target(){
+    if (focused){
+      var r = focused.getBoundingClientRect();
+      var x = r.left + r.width / 2;
+      if (focused.tagName === 'INPUT' && measure){
+        var cs = getComputedStyle(focused);
+        measure.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+        var w = measure.measureText(focused.value || focused.placeholder || '').width;
+        x = r.left + Math.min(r.width, w);
+      }
+      return { x:x, y:r.top + r.height / 2 };
+    }
+    if (lost()){
+      if (!gaze) return null;
+      var c = root.getBoundingClientRect();
+      return { x:c.left + c.width / 2 + gaze.x * 1e4, y:c.top + c.height / 2 + gaze.y * 1e4 };
+    }
+    return pointer;
+  }
+
+  function tick(){
+    raf = 0;
+    var t = target();
+    var moving = false;
+    eyes.forEach(function(e){
+      var r = e.el.getBoundingClientRect();
+      var max = r.width * .22;
+      var tx = 0, ty = 0;
+      if (t){
+        var dx = t.x - (r.left + r.width / 2);
+        var dy = t.y - (r.top + r.height / 2);
+        var d = Math.sqrt(dx * dx + dy * dy) || 1;
+        /* full reach from a few eye-widths out; closer, the pupil leans
+           only part way, so a pointer over the eye is looked AT */
+        var k = Math.min(1, d / (r.width * 2.5)) * max / d;
+        tx = dx * k; ty = dy * k;
+      }
+      e.x += (tx - e.x) * (reduce ? 1 : .2);
+      e.y += (ty - e.y) * (reduce ? 1 : .2);
+      if (Math.abs(tx - e.x) > .1 || Math.abs(ty - e.y) > .1) moving = true;
+      e.pupil.style.transform = 'translate3d(' + e.x.toFixed(2) + 'px,' + e.y.toFixed(2) + 'px,0)';
+    });
+    if (moving) raf = requestAnimationFrame(tick);
+  }
+  function kick(){ if (!raf) raf = requestAnimationFrame(tick); }
+
+  /* whichever happened last wins: moving the pointer takes the eyes off
+     the field, and typing in it brings them back */
+  function track(e){
+    /* a touch leaves no pointer behind once the finger lifts, so on a
+       phone a tap is looked at and then the pair goes back to wandering */
+    pointer = { x:e.clientX, y:e.clientY };
+    lastMove = Date.now();
+    kick();
+  }
+  window.addEventListener('pointermove', function(e){ focused = null; track(e); }, { passive:true });
+  window.addEventListener('pointerdown', track, { passive:true });
+  /* out of the window: nothing to follow, so a lost pair is lost at once */
+  document.addEventListener('pointerleave', function(){ lastMove = 0; kick(); });
+  window.addEventListener('scroll', kick, { passive:true });
+  window.addEventListener('resize', kick);
+
+  if (watch){
+    watch.addEventListener('focusin', function(e){
+      if (e.target.matches('input, textarea, button, a')){ focused = e.target; kick(); }
+    });
+    watch.addEventListener('focusout', function(){ focused = null; kick(); });
+    watch.addEventListener('input', function(e){ focused = e.target; kick(); });
+  }
+
+  /* --- looking around ----------------------------------------------------- */
+  /* Mostly to the sides and up, the way you look for a way out; about one
+     look in four comes back to you. Reduced motion keeps them still. */
+  if (opts.wander && !reduce){
+    (function look(){
+      setTimeout(function(){
+        if (!document.hidden && lost()){
+          if (Math.random() < .25) gaze = null;
+          else {
+            var a = (Math.random() < .5 ? Math.PI : 0) + (Math.random() - .5) * 1.6 - .25;
+            gaze = { x:Math.cos(a), y:Math.sin(a) * .7 };
+          }
+          kick();
+        }
+        look();
+      }, 700 + Math.random() * 1500);
+    })();
+  }
+
+  /* --- blinking --------------------------------------------------------- */
+  var blinkTimer = 0;
+  function blink(times){
+    times = times || 1;
+    root.classList.add('is-blinking');
+    setTimeout(function(){
+      root.classList.remove('is-blinking');
+      if (times > 1) setTimeout(function(){ blink(times - 1); }, 140);
+    }, 130);
+  }
+  function scheduleBlink(){
+    clearTimeout(blinkTimer);
+    blinkTimer = setTimeout(function(){
+      if (!document.hidden) blink(Math.random() < .2 ? 2 : 1);
+      scheduleBlink();
+    }, 2600 + Math.random() * 3400);
+  }
+  /* A blink every few seconds is motion nobody asked for; with reduced
+     motion the eyes still look, but only blink when blink() is called. */
+  if (!reduce) scheduleBlink();
+
+  return { blink:blink };
+}
+
+/* ==========================================================
    BOOT: builders first, kernel second
    ========================================================== */
 buildFooter();
@@ -4725,7 +4905,7 @@ if (page === 'works'){ initWorksBackdrop(); initWorks(); initWorksGL(); initWork
 if (page === 'project'){ initWorksBackdrop(true); initProject(); }
 if (page === 'studio'){ initPongHero(); initStudioIndex(); initStudioSteps(); initTeamScroll(); }
 if (page === 'contacts') initContact();
-if (page === '404') initLost();
+if (page === '404'){ initLost(); initEyes(document.getElementById('lostEyes'), document.getElementById('lost'), { wander:true }); }
 /* Every sub-page, not just studio, K95 carries the mark on every page.
    The homepage is left out on purpose: its tunnel already holds the same
    mark at the centre of the scene for the whole scroll. */

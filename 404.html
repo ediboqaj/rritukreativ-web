@@ -35,7 +35,7 @@
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/poppins-400-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/poppins-500-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/poppins-700-latin.woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=43f5cd4e">
+<link rel="stylesheet" href="assets/css/site.css?v=472dd723">
 </head>
 <body data-page="404">
 
@@ -63,6 +63,14 @@
 <main class="lost" id="lost">
   <canvas class="lost__screen" id="lostScreen" aria-hidden="true"></canvas>
   <div class="lost__inner">
+    <!-- Somebody as lost as you are, peering over the 404. Real elements
+         over the canvas rather than drawn on it, laid over the top of the
+         column so the canvas's layout is not moved. initEyes() in
+         assets/js/site.js; decoration only, so hidden from readers. -->
+    <div class="eyes lost__eyes" id="lostEyes" aria-hidden="true" data-cursor="Hi">
+      <span class="eye"><span class="eye__pupil"></span></span>
+      <span class="eye"><span class="eye__pupil"></span></span>
+    </div>
     <h1 class="lost__code" data-lost-draw>404</h1>
     <p class="lost__title" data-lost-draw>Page not found.</p>
     <p class="lost__copy" data-lost-draw>The page you are looking for does not exist or has been moved.</p>
@@ -72,6 +80,6 @@
 </main>
 
 <div class="cursor" id="cursor"><span class="cursor__label" id="cursorLabel"></span></div>
-<script src="assets/js/site.js?v=5133581d"></script>
+<script src="assets/js/site.js?v=fb6c8367"></script>
 </body>
 </html>

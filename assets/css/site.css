@@ -539,6 +539,9 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
   line-height:1.42;
   letter-spacing:0;
 }
+/* a second paragraph of the same intro follows at a paragraph's gap,
+   not the section's */
+.lede + .lede{ margin-top:1em; }
 .section{ margin-top:var(--space-high); }
 .section__kick{ opacity:.5; margin:0 0 28px; }
 
@@ -1051,6 +1054,19 @@ body[data-page="404"] .gradient--top{ display:none; }
   text-shadow:0 1px 10px rgba(0,0,0,.45);
 }
 .lost__home-dot{ width:12px; height:12px; border-radius:50%; background:currentColor; flex-shrink:0; }
+/* The eyes peer over the 404, sized off the same min(40vw, 50vh) as the
+   digits so the pair keeps its place against them at any size. Out of
+   the flow, hung from the top of the column, because the canvas lays its
+   text out from the boxes in that column. The shadow is the text's, so
+   they sit in the same picture. */
+.lost__eyes{
+  --eye:clamp(34px,min(40vw,50vh) * .15,110px);
+  /* the digits' tops sit below the top of their box; .07 of the 404's
+     size brings the pair down onto them */
+  position:absolute; left:50%; top:calc(clamp(96px,min(40vw,50vh),880px) * .07);
+  transform:translate(-50%,-100%);
+}
+.lost__eyes .eye{ box-shadow:inset 0 -6px 14px rgba(67,27,77,.18), 0 2px 18px rgba(0,0,0,.5); }
 .lost__crt{
   position:fixed; inset:0; z-index:2; pointer-events:none;
   border-radius:clamp(18px,2.6vw,46px);
@@ -1370,6 +1386,38 @@ textarea.field__input{ resize:vertical; min-height:110px; }
 .rail-block ul{ list-style:none; margin:0; padding:0; display:grid; gap:8px; }
 .rail-block a{ color:var(--color-white); text-decoration:none; }
 .rail-block a:hover{ opacity:.65; }
+
+/* ---- the watching eyes (initContactEyes) ---------------------------- */
+/* Paper whites on the brand purple, a near-black pupil with a glint. The
+   lid is a pseudo-element in the page's own purple that drops from the
+   top, so a blink looks like the eye closing rather than going out. */
+.eyes{ --eye:clamp(64px,6.4vw,96px); display:flex; gap:calc(var(--eye) * .14); }
+.eye{
+  position:relative; flex:0 0 auto;
+  width:var(--eye); height:var(--eye); border-radius:50%;
+  background:var(--color-paper);
+  box-shadow:inset 0 -6px 14px rgba(67,27,77,.18);
+  overflow:hidden;
+}
+.eye::after{
+  content:''; position:absolute; inset:-2px;
+  background:var(--color-bg);
+  transform:scaleY(0); transform-origin:50% 0;
+  transition:transform .09s ease-in;
+}
+.eyes.is-blinking .eye::after{ transform:scaleY(1); }
+.eye__pupil{
+  position:absolute; left:50%; top:50%;
+  width:38%; height:38%; margin:-19% 0 0 -19%;
+  border-radius:50%;
+  background:#150818;
+  will-change:transform;
+}
+.eye__pupil::after{
+  content:''; position:absolute; right:14%; top:16%;
+  width:30%; height:30%; border-radius:50%;
+  background:var(--color-white);
+}
 
 .now{ display:flex; align-items:baseline; flex-wrap:wrap; gap:8px 16px; }
 .now__time{
