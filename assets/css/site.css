@@ -983,7 +983,11 @@ html.wipe-in .wipe{ transform:translate3d(0,0,0); transition:none; }
   border-top:1px solid var(--color-line); opacity:.75;
 }
 .index-card__live{ display:inline-flex; align-items:center; gap:9px; }
-.index-card__live .dot{ width:6px; height:6px; animation:indexPulse 2.4s ease-in-out infinite; }
+.index-card__live .dot{ width:6px; flex-shrink:0; height:6px; animation:indexPulse 2.4s ease-in-out infinite; }
+/* two sentences, and where the line is too short for both it breaks
+   between them, never inside one */
+.index-card__where{ line-height:1.5; }
+.index-card__where span{ display:inline-block; }
 .index-card__time{ font-variant-numeric:tabular-nums; letter-spacing:.05em; }
 @keyframes indexPulse{ 0%,100%{ opacity:1 } 50%{ opacity:.2 } }
 @media (prefers-reduced-motion:reduce){

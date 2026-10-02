@@ -874,6 +874,11 @@ body.is-focusing .card-info{ opacity:0; }
    over the stage, so from here it would be dimmed and unclickable.
    Moved by placeModes() in the script, and back down on a phone. */
 .nav .stage__modes{ grid-column:1 / -1; grid-row:1; justify-self:center; }
+/* The header stays above the open menu, so the switch came with it and
+   sat on top of the menu's links. It fades out with the page it
+   belongs to; the works page does the same with its Grid / List switch. */
+.nav .stage__modes{ transition:opacity .35s ease; }
+body.menu-open .nav .stage__modes{ opacity:0; pointer-events:none; }
 /* all three on the one row: the switch spans it to centre itself, which
    would otherwise push the logo and the menu down to a second */
 .nav .nav__logo,.nav .nav__menu-btn{ grid-row:1; }
@@ -1291,7 +1296,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
      photography lands, nothing else needs to know.
      ========================================================== */
   /* The real client list. Mirrored, same order, by PROJECTS in
-     assets/js/site.js, because project/?p=slug addresses them by
+     assets/js/site.js, because project/<slug>/ addresses them by
      index. Add a client in one place and it must go in the other.
 
      Names and services are both real now. Services run in one fixed
@@ -1305,7 +1310,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
     { title:'Nook95',               cat:'Content Creation, Social Media' },
     { title:'Casper Go',            cat:'Branding, Content Creation, Social Media' },
     { title:'Sunna Collection',     cat:'Content Creation, Social Media' },
-    { title:'Selita',               cat:'Content Creation, Social Media' },
+    { title:'Selita Resto Bar', slug:'selita', cat:'Content Creation, Social Media' },
     { title:'TwinRims',             cat:'Web Design' },
     { title:'BauVision Sanierung',  cat:'Web Design' },
     { title:'VAS Office',           cat:'Web Design' },
@@ -1366,6 +1371,10 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
   function slug(s){
     return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   }
+  /* the folder and the /project/<slug>/ address: the name's slug, unless the entry
+     pins its own (a client renamed on the page keeps its folder and its
+     links); the same rule as slugOf in site.js */
+  function slugOf(p){ return p.slug || slug(p.title); }
   /* Thirty-six cards over eleven clients means each one comes round
      three or four times, and until now every one of those passes showed
      the identical photograph. So each client has three card crops and
@@ -1385,7 +1394,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
      3x the homepage: two still nearly doubles it at half the cost. */
   var CARD_VARIANTS = COARSE ? 2 : 3;
   function cardFile(p, v){
-    return 'assets/img/work/' + slug(p.title)
+    return 'assets/img/work/' + slugOf(p)
          + '/thumb' + (v ? (v + 1) : '') + (COARSE ? '-sm' : '') + '.webp';
   }
   /* A card is 56x76px on a phone against 114x155 on a desktop, and even
@@ -2598,7 +2607,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
         a.className = 'card';
         /* real destination: the ring repeats the 13 projects, and every
            copy of a project opens the same detail page */
-        a.href = 'project/?p=' + slug(proj.title);
+        a.href = 'project/' + slugOf(proj) + '/';
         /* the read-out panel is the hover affordance here, so no big cursor */
         a.dataset.title = proj.title;
         a.dataset.cat = proj.cat;
@@ -2746,7 +2755,7 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
       PROJECTS.forEach(function(p, k){
         var li = document.createElement('li');
         var a = document.createElement('a');
-        a.href = 'project/?p=' + slug(p.title);
+        a.href = 'project/' + slugOf(p) + '/';
         a.textContent = p.title + ' / ' + p.cat;
         li.appendChild(a); idxList.appendChild(li);
       });

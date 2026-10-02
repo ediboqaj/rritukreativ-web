@@ -97,6 +97,9 @@ function wrapLoop(sm){
    1 + 2 + 1 = 4 photos, matching 01, 04 in every folder. Add a
    fourth section and the page starts asking for 05.
 
+   `slug`, where present, pins the folder and the page address when the
+   displayed name is not the folder's name (see slugOf).
+
    `t` is written into innerHTML, so no raw & or angle brackets
    in the body copy, spell "and". `intro` goes in via
    textContent and takes anything.
@@ -212,7 +215,7 @@ var PROJECTS = [
         + 'alternating to show each piece both as it hangs and as it moves.' }
     ] },
 
-  { title:'Selita', cat:['Content Creation','Social Media'], year:'',
+  { title:'Selita Resto Bar', slug:'selita', cat:['Content Creation','Social Media'], year:'',
     intro:'Selita is a restaurant and bar. We produce its photography and manage its social '
     + 'media.',
     sections:[
@@ -345,12 +348,19 @@ var SITE_ROOT = (function(){
 function slug(s){
   return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
+/* A project's folder under assets/img/work and its /project/<slug>/
+   address. From
+   the name, unless the entry carries its own `slug`: a client renamed
+   on the page (Selita became Selita Resto Bar) keeps the folder and the
+   address it already had, so no photograph moves and no link sent out
+   earlier breaks. index.html carries the same rule. */
+function slugOf(p){ return p.slug || slug(p.title); }
 function work(i, file){
   var p = PROJECTS[i % PROJECTS.length];
   /* SITE_ROOT, because this is called from /works/ and /project/ as
      well as from the root: a bare 'assets/...' resolved to
      /works/assets/... and every photograph 404'd. */
-  return SITE_ROOT + 'assets/img/work/' + slug(p.title) + '/' + file;
+  return SITE_ROOT + 'assets/img/work/' + slugOf(p) + '/' + file;
 }
 /* .webp throughout. Same pictures, 33% fewer bytes: a project page was
    1.9MB of photographs and the works grid 4.3MB, which on a phone is
@@ -358,12 +368,12 @@ function work(i, file){
 function thumb(i){ return work(i, 'thumb.webp'); }
 /* One place that builds a project link, so the URL shape is changed here
    and nowhere else. */
-function projectHref(i){ return SITE_ROOT + 'project/?p=' + slug(PROJECTS[i].title); }
+function projectHref(i){ return SITE_ROOT + 'project/' + slugOf(PROJECTS[i]) + '/'; }
 /* Slug first, then a bare number for links shared before the change. */
 function indexOfProject(raw){
   raw = String(raw || '').toLowerCase();
   for (var i = 0; i < PROJECTS.length; i++){
-    if (slug(PROJECTS[i].title) === raw) return i;
+    if (slugOf(PROJECTS[i]) === raw) return i;
   }
   var n = parseInt(raw, 10);
   if (!isNaN(n)) return ((n % PROJECTS.length) + PROJECTS.length) % PROJECTS.length;
@@ -728,7 +738,11 @@ function initWorks(){
       grid.appendChild(a);
       wireMissing(a);
 
-      if (!list) return;
+      /* The fillers that finish the grid's last row (see copyOrder) are
+         for the grid alone. A list has no row to finish, and carrying
+         them put one client in the list twice, Sunna Collection again
+         after the last name of every copy. */
+      if (!list || slot >= PROJECTS.length) return;
       var li = document.createElement('li');
       li.className = 'work-row';
       li.dataset.cats = p.cat.join('|');
@@ -2073,25 +2087,33 @@ function initWorksGL(){
 }
 
 /* ==========================================================
-   PROJECT PAGE: one template, filled from ?p=N
+   PROJECT PAGE: one template, filled for the project in the address
    ========================================================== */
 function initProject(){
   var title = document.getElementById('projTitle');
   if (!title) return;
 
-  /* ?p= is a slug now: project.html?p=twinrims rather than ?p=7. The
-     number said nothing to anyone reading it, and worse, it was a
-     POSITION: adding a client at the front silently repointed every link
-     ever shared. A slug is tied to the client instead.
+  /* WHICH PROJECT. Each has a page of its own now, /project/selita/, a
+     copy of this template written by tools/build-projects.js, and the
+     folder name in the address says which one it is.
 
-     Old numeric links still resolve, so anything already sent out keeps
-     working. Anything unrecognised, a typo or a client since removed,
-     goes to all works. It used to fall back to the first project, which
-     put Hotel Centrum's case study under whatever name the link carried,
-     and a wrong client is worse than a list to choose from. */
-  var raw = new URLSearchParams(location.search).get('p') || '';
-  var q = indexOfProject(raw);
-  if (q < 0){ location.replace(SITE_ROOT + 'works/'); return; }
+     The older address, /project/?p=selita, lands on the template
+     itself. It still works: a slug or one of the bare numbers from
+     before the slugs is sent on to the page it names, so nothing shared
+     earlier breaks. Anything unrecognised, a typo or a client since
+     removed, goes to all works; it used to fall back to the first
+     project, which put Hotel Centrum's case study under whatever name
+     the link carried, and a wrong client is worse than a list to choose
+     from. */
+  /* with or without the closing slash: a host adds it, but not every
+     local server does, and /project/selita should still be Selita */
+  var here = location.pathname.match(/\/project\/([^\/]+?)(?:\/(?:index\.html)?)?$/);
+  var q = indexOfProject(here ? decodeURIComponent(here[1]) : '');
+  if (q < 0){
+    var old = indexOfProject(new URLSearchParams(location.search).get('p') || '');
+    location.replace(old < 0 ? SITE_ROOT + 'works/' : projectHref(old));
+    return;
+  }
   var p = PROJECTS[q];
 
   document.title = p.title + ' | Rritu Kreativ Studio';

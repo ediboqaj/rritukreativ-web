@@ -16,7 +16,9 @@ sitemap.xml         15 URLs; the host in it wants checking before launch
 works/index.html    all works — grid / list views, endless
 studio/index.html   studio — approach, services, process, team
 contacts/index.html contact
-project/index.html  one template for every project, filled from ?p=<slug>
+project/index.html  the template for every project page
+project/<slug>/     one generated page per client (tools/build-projects.js)
+tools/              build-projects.js: writes the project pages and their sitemap lines
 assets/
   css/site.css      shared styles for the sub-pages
   js/site.js        shared behaviour: content, page builders, motion
@@ -54,7 +56,14 @@ project page. The entries are mirrored by the array at the top of
 `index.html`'s script, which feeds the homepage tunnel; keep the two in the
 same order.
 
-Project URLs are slugs, not positions — `project/?p=twinrims` — so adding a
+Every project has its own page, `project/twinrims/`. They are **generated**:
+edit `project/index.html` (the template), then run `node tools/build-projects.js`,
+which copies it into `project/<slug>/index.html` for each client with that
+client's own title, description and link-preview picture. Run it again after
+changing the template, after re-stamping `?v=` on the CSS or JS, and after adding
+or renaming a client. Old `project/?p=twinrims` links still work; they forward.
+
+Project URLs are slugs, not positions, so adding a
 client at the front of the array no longer repoints every link ever shared.
 The slug is the title lowercased and hyphenated, and it is also the folder
 name its photography lives in.

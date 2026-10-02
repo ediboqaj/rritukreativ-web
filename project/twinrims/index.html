@@ -1,0 +1,116 @@
+<!doctype html>
+<!-- GENERATED from project/index.html by tools/build-projects.js. Edit the template, not this file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TwinRims | Rritu Kreativ Studio</title>
+<meta name="description" content="TwinRims is a vehicle customisation workshop in Beringen, Switzerland, specialising in wheels, wraps and exhaust systems. We designed and developed its…">
+<link rel="canonical" href="https://rritukreativ.studio/project/twinrims/">
+<!-- Tab icon. SVG first because it is one shape at any size and stays
+     crisp on a 2x screen; the PNG is the fallback for anything that
+     will not take an SVG icon. Both are built from the same traced RR
+     path the footer uses, so the mark has one definition on the site. -->
+<link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../assets/img/favicon-180.png">
+
+<!-- Link previews. Every url is absolute: WhatsApp, Facebook and LinkedIn
+     show no picture for a relative one. -->
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://rritukreativ.studio/project/twinrims/">
+<meta property="og:site_name" content="Rritu Kreativ Studio">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="TwinRims | Rritu Kreativ Studio">
+<meta property="og:description" content="TwinRims is a vehicle customisation workshop in Beringen, Switzerland, specialising in wheels, wraps and exhaust systems. We designed and developed its…">
+<meta property="og:image" content="https://rritukreativ.studio/assets/img/og/project-twinrims.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TwinRims">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TwinRims | Rritu Kreativ Studio">
+<meta name="twitter:description" content="TwinRims is a vehicle customisation workshop in Beringen, Switzerland, specialising in wheels, wraps and exhaust systems. We designed and developed its…">
+<meta name="twitter:image" content="https://rritukreativ.studio/assets/img/og/project-twinrims.jpg">
+<!-- THIS IS THE TEMPLATE. tools/build-projects.js copies it into
+     project/<slug>/index.html for every client and writes that client's
+     own title, description, canonical address and preview picture over
+     the generic ones here, which a link scraper needs since it runs no
+     JavaScript. Edit this file, then run the script; never edit the
+     copies. Opened directly, this page only forwards an old
+     ?p=<slug> link to the page it names, hence the noindex above. -->
+<script>try{if(sessionStorage.getItem('k-wipe')==='1')document.documentElement.classList.add('wipe-in')}catch(e){}</script>
+<!-- The type, preloaded ahead of the stylesheet that asks for it.
+     Discovered only after the CSS parsed, the three faces landed late
+     enough that the swap out of Helvetica reflowed the page ~370ms in:
+     on studio that moved the hero 5px and scored a layout shift of
+     0.35, which is a quarter of the way into Google's failing band.
+     Regular, medium and bold latin, which is everything above the fold;
+     latin-ext follows normally, since it only carries the accents. -->
+<link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/poppins-400-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/poppins-500-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/poppins-700-latin.woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/css/site.css?v=4f35e287">
+</head>
+<body data-page="project">
+
+<div class="wipe" id="wipe"></div>
+<div class="app-bg"></div>
+<div class="grain"></div>
+<div class="gradient gradient--top"></div>
+
+<header class="nav grid" id="nav">
+  <a class="nav__logo" href="../../"><b>Rritu</b>&nbsp;Kreativ</a>
+  <button class="nav__menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="mobileMenu">Menu</button>
+</header>
+
+<!-- contents built in JS: see buildMobileMenu() -->
+<nav class="mobile-menu" id="mobileMenu" aria-hidden="true"></nav>
+
+<main class="page">
+
+  <!-- The eyebrow used to read "[, ]", the year, which is not known for
+       any of these, rendered as a dash in brackets. It was the first
+       thing on the page and it looked like a bug. The services go there
+       instead: real, short, and true of every project. -->
+  <section class="proj-head wrap">
+    <p class="eyebrow label" data-reveal="up"><span class="dot"></span><span id="projCats"></span></p>
+    <h1 class="hero-title" id="projTitle" data-reveal="words">TwinRims</h1>
+  </section>
+
+  <figure class="proj-hero" data-reveal="up">
+    <!-- src is written by initProject(). Every hero in the archive is the
+         same shape, so the intrinsic size can be declared here and the
+         box is reserved before the bytes arrive. -->
+    <img id="projHero" alt="" decoding="async" width="2400" height="1500">
+  </figure>
+
+  <!-- Was three equal columns of small grey text straight after the
+       hero, a dead band exactly where the page should be making its
+       case. The intro is the best writing on the page, so it is now a
+       lede at lede size, and the supporting detail sits under a rule
+       beneath it rather than competing with it. -->
+  <section class="proj-lede wrap">
+    <p class="proj-lede__p" id="projIntro" data-reveal="words"></p>
+    <div class="proj-lede__foot" data-reveal="up">
+      <div class="proj-lede__roles">
+        <p class="label">Roles</p>
+        <ul id="projRoles"></ul>
+      </div>
+      <div class="proj-lede__cta" id="projVisit"></div>
+    </div>
+  </section>
+
+  <div id="projBody"></div>
+
+  <a class="next wrap" id="nextLink" href="#" data-cursor="Next">
+    <p class="label">Next project</p>
+    <span class="next__title" id="nextTitle"></span>
+  </a>
+
+</main>
+
+<div id="siteFooter"></div>
+<div class="cursor" id="cursor"><span class="cursor__label" id="cursorLabel"></span></div>
+<script src="../../assets/js/site.js?v=e4d04f85"></script>
+</body>
+</html>
