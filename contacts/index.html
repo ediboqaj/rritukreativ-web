@@ -41,7 +41,7 @@
 <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/poppins-400-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/poppins-500-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/poppins-700-latin.woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/site.css?v=4f35e287">
+<link rel="stylesheet" href="../assets/css/site.css?v=74cacc6a">
 </head>
 <body data-page="contacts">
 
@@ -74,7 +74,11 @@
          with no other change. It needs JS either way, which is why the
          address, the phone and the accounts are all still written out
          beside it as plain links. -->
-    <form class="contact-form" id="contactForm" novalidate data-reveal="up">
+    <form class="contact-form" id="contactForm" novalidate data-reveal="up"
+          method="post" action="https://formsubmit.co/hello@rritukreativ.studio">
+      <!-- used only when the page script is not running; with it, initContact() sends -->
+      <input type="hidden" name="_subject" value="New project enquiry">
+      <input type="hidden" name="_template" value="table">
       <p class="label section__kick">Start a project</p>
 
       <fieldset class="chips-set">
@@ -90,22 +94,23 @@
 
       <label class="field">
         <span class="field__label label">Your name</span>
-        <input class="field__input" type="text" name="name" required autocomplete="name" placeholder="Name">
+        <input class="field__input" type="text" name="name" required maxlength="120" autocomplete="name" placeholder="Name">
       </label>
 
       <label class="field">
         <span class="field__label label">Email</span>
-        <input class="field__input" type="email" name="email" required autocomplete="email" placeholder="you@yourbusiness.com">
+        <input class="field__input" type="email" name="email" required maxlength="200" autocomplete="email" placeholder="you@yourbusiness.com">
       </label>
 
       <label class="field">
         <span class="field__label label">About the project</span>
-        <textarea class="field__input" name="message" rows="4" required placeholder="What are you opening, launching or rebuilding?"></textarea>
+        <textarea class="field__input" name="message" rows="4" required maxlength="5000" placeholder="What are you opening, launching or rebuilding?"></textarea>
       </label>
 
       <!-- honeypot: a real visitor never sees it, a bot fills everything in -->
       <div class="trap" aria-hidden="true">
         <label>Do not fill this in<input type="text" name="company" tabindex="-1" autocomplete="off"></label>
+        <input type="text" name="_honey" tabindex="-1" autocomplete="off">
       </div>
 
       <button class="form-submit" type="submit">
@@ -163,6 +168,6 @@
 
 <div id="siteFooter"></div>
 <div class="cursor" id="cursor"><span class="cursor__label" id="cursorLabel"></span></div>
-<script src="../assets/js/site.js?v=e4d04f85"></script>
+<script src="../assets/js/site.js?v=9a2aeb6f"></script>
 </body>
 </html>

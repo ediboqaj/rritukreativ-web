@@ -34,7 +34,9 @@ Options -Indexes
 
   # Things that are in the project folder but are not part of the site.
   # They should not be uploaded at all; if they are, they stay private.
-  RewriteRule (^|/)\.(git|vscode) - [R=404,L]
+  # every dot-file and dot-folder (.git, .gitignore, .vscode ...), except
+  # .well-known, which hosts use to prove the domain for its certificate
+  RewriteRule (^|/)\.(?!well-known) - [R=404,L]
   RewriteRule ^(tools|export)(/|$) - [R=404,L]
   RewriteRule ^assets/img/work/[^/]+/_source(/|$) - [R=404,L]
   RewriteRule ^README\.md$ - [R=404,L]
@@ -44,6 +46,7 @@ Options -Indexes
 <IfModule mod_mime.c>
   AddType image/webp .webp
   AddType font/woff2 .woff2
+  AddType video/mp4 .mp4
   AddType image/svg+xml .svg
   AddType text/javascript .js
   AddCharset utf-8 .html .css .js .xml .svg
@@ -71,4 +74,38 @@ Options -Indexes
   ExpiresByType image/jpeg "access plus 1 month"
   ExpiresByType image/png "access plus 1 month"
   ExpiresByType image/svg+xml "access plus 1 month"
+  ExpiresByType video/mp4 "access plus 1 month"
+</IfModule>
+
+# ------------------------------------------------------------
+# Security headers.
+# - nosniff: a file is only ever treated as the type it was sent as
+# - frame-ancestors / X-Frame-Options: the site cannot be shown inside
+#   someone else's page (clickjacking)
+# - Referrer-Policy: other sites see that a visitor came from here,
+#   never the full address they were on
+# - Permissions-Policy: no camera, microphone, location or payment
+#   access, which the site never asks for
+# - Content-Security-Policy: scripts, styles, fonts and pictures only
+#   from this site; the contact form may talk to FormSubmit; images
+#   may also come from picsum.photos, the stand-in used if a project
+#   photograph is ever missing. 'unsafe-inline' is there because each
+#   page carries a small script and the homepage its whole scene
+#   inline; it still stops a script loading from anywhere else.
+# If something stops working after an edit, the browser console names
+# the line of this policy it broke.
+# ------------------------------------------------------------
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://picsum.photos https://fastly.picsum.photos; font-src 'self'; connect-src 'self' https://formsubmit.co; form-action 'self' https://formsubmit.co; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
+  Header unset X-Powered-By
+
+  # Tell browsers to use HTTPS only, for a year. Switch this on ONLY
+  # once https://rritukreativ.studio opens with a valid certificate:
+  # a browser that has seen it will refuse plain http for the whole
+  # year, so a broken certificate would lock visitors out.
+  # Header always set Strict-Transport-Security "max-age=31536000"
 </IfModule>

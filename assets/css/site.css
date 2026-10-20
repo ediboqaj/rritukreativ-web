@@ -1507,6 +1507,35 @@ textarea.field__input{ resize:vertical; min-height:110px; }
 }
 .fig-two figure{ margin:0; }
 @media (max-width:640px){ .fig-two{ grid-template-columns:1fr; } }
+.proj-more__grid{
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:var(--gap);
+  margin-top:clamp(28px,3vw,48px);
+  padding:0 var(--margin);
+}
+/* three across on a desktop, where a tile then stands about the size
+   the clips are cut at (600px), two on anything narrower */
+@media (min-width:901px){
+  .proj-more__grid{ grid-template-columns:repeat(6,1fr); }
+  .proj-more__item{ grid-column:span 2; }
+  .proj-more__item.proj-more__item--wide{ grid-column:span 4; }
+  .proj-more__item.proj-more__item--pair-lg{ grid-column:span 3; }
+}
+@media (max-width:640px){ .proj-more__grid{ gap:10px; } }
+.proj-more .proj-more__item{ margin:0; }
+/* a landscape clip across two columns; dense flow lets the photos after
+   it fill any hole it leaves, so the grid never shows a gap mid-way */
+.proj-more__grid{ grid-auto-flow:row dense; }
+.proj-more__item--wide{ grid-column:span 2; }
+.proj-more__item--wide video{ aspect-ratio:auto; height:100%; }
+@media (max-width:900px){ .proj-more__item--fill-sm{ grid-column:span 2; } }
+.proj-more .proj-more__item img,
+.proj-more__item video{
+  display:block; width:100%; height:auto;
+  aspect-ratio:4/5; object-fit:cover;
+  background:var(--color-paper);
+}
+
 /* Text in the first five columns, the portrait in the other seven, the
    text held in view beside it while the picture scrolls past. */
 .fig-offset{ align-items:start; }
@@ -1756,6 +1785,7 @@ textarea.field__input{ resize:vertical; min-height:110px; }
 }
 /* the source images advertise themselves */
 .proj-sec img, .proj-hero img{ cursor:zoom-in; }
+.proj-more img{ cursor:default; }
 body.lightbox-open{ overflow:hidden; }
 
 @media (max-width:640px){

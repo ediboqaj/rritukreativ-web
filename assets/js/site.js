@@ -97,6 +97,12 @@ function wrapLoop(sm){
    1 + 2 + 1 = 4 photos, matching 01, 04 in every folder. Add a
    fourth section and the page starts asking for 05.
 
+   `more`, optional, is the gallery at the foot of the project page:
+   photo files in assets/img/work/<slug>/ and .mp4 clips in
+   assets/video/<slug>/ (each with a .webp still of the same name),
+   shown in the order listed; a clip named *-wide.mp4 is landscape and
+   spans two columns. tools/add-media.py makes all of them.
+
    `slug`, where present, pins the folder and the page address when the
    displayed name is not the folder's name (see slugOf).
 
@@ -106,6 +112,9 @@ function wrapLoop(sm){
    ========================================================== */
 var PROJECTS = [
   { title:'Hotel Centrum', group:'centrum', cat:['Branding','Web Design','Content Creation','Social Media'], year:'',
+    more:['more-01.webp', 'more-02.webp', 'more-03.webp', 'more-04.webp', 'more-05.webp',
+          'more-06.webp', 'more-07.webp', 'more-08.webp', 'more-09.webp', 'more-10.webp',
+          'more-11.webp', 'more-12.webp'],
     url:'https://hotelcentrumprizren.com/',
     intro:'Hotel Centrum is a family-run hotel in the heart of Prizren, and one of the first in the'
     + ' city built to international standards after the war. We delivered a complete brand '
@@ -129,6 +138,9 @@ var PROJECTS = [
     ] },
 
   { title:'Restaurant Centrum', group:'centrum', cat:['Branding','Content Creation','Social Media'], year:'',
+    more:['more-01.webp', 'more-02.webp', 'more-03.webp', 'more-04.webp', 'more-05.webp',
+          'more-06.webp', 'more-07.webp', 'more-08.webp', 'more-09.webp', 'more-10.webp',
+          'more-11.webp'],
     intro:'Restaurant Centrum is the dining room of Hotel Centrum, serving Kosovar cuisine with a '
     + 'contemporary approach. We created its brand identity and lead its photography and social'
     + ' media.',
@@ -146,6 +158,7 @@ var PROJECTS = [
     ] },
 
   { title:'Utopia Rooftop', group:'centrum', cat:['Branding','Web Design','Content Creation','Social Media'], year:'',
+    more:['more-01.webp', 'more-02.webp', 'more-03.webp', 'more-04.webp', 'more-05.webp'],
     url:'https://utopia-rooftop.com/',
     intro:'Utopia is the rooftop bar on the third floor of Hotel Centrum, overlooking Prizren’s old'
     + ' town. We delivered its brand identity, printed menu, website with table reservations, '
@@ -167,6 +180,10 @@ var PROJECTS = [
     ] },
 
   { title:'Nook95', cat:['Content Creation','Social Media'], year:'',
+    more:['ice-coffee-wide.mp4', 'more-01.webp', 'more-02.webp', 'more-03.webp', 'more-04.webp',
+          'more-05.webp', 'quesadilla-wide.mp4', 'more-06.webp', 'more-07.webp', 'more-08.webp',
+          'more-09.webp', 'more-10.webp', 'more-11.webp', 'more-12.webp', 'more-13.webp',
+          'more-14.webp'],
     intro:'Nook 95 stands on the site of the former Corner Bar. We manage its content '
     + 'creation and social media, building the brand around the heritage of its location.',
     sections:[
@@ -200,6 +217,8 @@ var PROJECTS = [
     ] },
 
   { title:'Sunna Collection', cat:['Content Creation','Social Media'], year:'',
+    more:['more-01.webp', 'more-02.webp', 'more-03.webp', 'more-04.webp', 'more-05.webp',
+          'more-06.webp', 'more-07.webp', 'more-08.webp', 'more-09.webp'],
     intro:'Sunna Collection designs evening and bridal wear. We lead its photography and social '
     + 'media management.',
     sections:[
@@ -216,6 +235,9 @@ var PROJECTS = [
     ] },
 
   { title:'Selita Resto Bar', slug:'selita', cat:['Content Creation','Social Media'], year:'',
+    more:['soufle.mp4', 'menu.mp4', 'pasta.mp4', 'more-01.webp', 'more-02.webp', 'more-03.webp',
+          'more-04.webp', 'more-05.webp', 'more-06.webp', 'more-07.webp', 'more-08.webp',
+          'more-09.webp', 'more-10.webp', 'more-11.webp', 'more-12.webp'],
     intro:'Selita is a restaurant and bar. We produce its photography and manage its social '
     + 'media.',
     sections:[
@@ -232,6 +254,9 @@ var PROJECTS = [
     ] },
 
   { title:'TwinRims', cat:['Web Design'], year:'',
+    more:['more-01.webp', 'more-02.webp', 'more-03.webp', 'more-04.webp', 'more-05.webp',
+          'more-06.webp', 'more-07.webp', 'more-08.webp', 'more-09.webp', 'more-10.webp',
+          'more-11.webp', 'more-12.webp'],
     url:'https://twinrims.com/',
     intro:'TwinRims is a vehicle customisation workshop in Beringen, Switzerland, specialising in '
     + 'wheels, wraps and exhaust systems. We designed and developed its website.',
@@ -267,6 +292,10 @@ var PROJECTS = [
     ] },
 
   { title:'VAS Office', cat:['Web Design'], year:'',
+    more:['more-01.webp', 'more-02.webp', 'more-03.webp', 'more-04.webp', 'more-05.webp',
+          'more-06.webp', 'more-07.webp', 'more-08.webp', 'more-09.webp', 'more-10.webp',
+          'more-11.webp', 'more-12.webp', 'more-13.webp', 'more-14.webp', 'more-15.webp',
+          'more-16.webp', 'more-17.webp', 'more-18.webp'],
     url:'https://vasoffice.com/',
     intro:'VAS Office is an architecture practice in Prizren working across architecture, urban '
     + 'design and spatial research. We designed and developed its website.',
@@ -286,6 +315,7 @@ var PROJECTS = [
     ] },
 
   { title:'INKfection Tattoo',
+    more:['more-01.webp', 'more-02.webp', 'more-03.webp', 'more-04.webp'],
     cat:['Branding','Web Design','Video','Content Creation','Social Media'], year:'',
     url:'https://inkfectiontatto.com/',
     intro:'INKfection is a tattoo studio at Shadervan in Prizren, specialising in custom work, '
@@ -391,6 +421,28 @@ function onMissing(img, url){
 }
 /* innerHTML-built images carry their fallback as data attributes and
    get wired after insertion, rather than an inline onerror string. */
+/* Clips that play only while on screen (the project gallery). */
+function wireClips(root){
+  var vids = $$('video', root);
+  if (!vids.length) return;
+  var auto = !reduce && !(navigator.connection && navigator.connection.saveData)
+             && 'IntersectionObserver' in window;
+  if (!auto){ vids.forEach(function(v){ v.controls = true; }); return; }
+  vids.forEach(function(v){ v.muted = true; v.defaultMuted = true; });
+  var seen = new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      var v = e.target;
+      if (e.isIntersecting && !document.hidden){
+        var go = v.play();
+        if (go && go.catch) go.catch(function(){ v.controls = true; });   /* autoplay refused: let them press play */
+      } else v.pause();
+    });
+  }, { threshold:0.5 });
+  vids.forEach(function(v){ seen.observe(v); });
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) vids.forEach(function(v){ v.pause(); });
+  });
+}
 function wireMissing(root){
   var imgs = root.querySelectorAll('img[data-fb]');
   for (var i = 0; i < imgs.length; i++) onMissing(imgs[i], imgs[i].getAttribute('data-fb'));
@@ -2249,6 +2301,65 @@ function initProject(){
     body.appendChild(sec);
   });
 
+  /* ---- the gallery --------------------------------------------------
+     Everything a client has beyond the four photographs the chapters
+     take: PROJECTS[].more, photos and clips in any order. Three columns
+     on a desktop, two on a phone, every piece the same 4:5 frame, so a
+     mix of shapes still reads as one grid.
+
+     Light by construction. Photos are lazy, so a long gallery costs
+     nothing until it is scrolled to. A clip downloads nothing but its
+     still until it is half on screen, then plays muted and looping,
+     and pauses again the moment it leaves, so only what is in view is
+     ever decoding. With reduced motion or Save-Data it never starts
+     on its own: the still shows with the player's own controls, to
+     play by hand. The photos join the lightbox and the paper wave
+     like every other picture on the page; the clips do neither. */
+  if (p.more && p.more.length){
+    var vdir = SITE_ROOT + 'assets/video/' + slugOf(p) + '/';
+    function isWide(f){ return /-wide\.mp4$/i.test(f); }
+    /* Two columns on a phone: an odd number of cells would leave the
+       last tile alone at the foot, so the last ordinary tile (photo or
+       upright clip; a wide one already spans both) takes the whole row. */
+    var fillAt = -1;
+    if (p.more.reduce(function(n, f){ return n + (isWide(f) ? 2 : 1); }, 0) % 2)
+      for (var fi = p.more.length - 1; fi >= 0; fi--) if (!isWide(p.more[fi])) { fillAt = fi; break; }
+    /* Three columns on a desktop (a six-track grid, a tile taking two):
+       one or two left over would leave the last row short, so the last
+       two ordinary tiles widen to half a row each, or with one over the
+       last four do, as two pairs. Wide clips count as two. */
+    var cellsLg = p.more.reduce(function(n, f){ return n + (isWide(f) ? 2 : 1); }, 0);
+    var pairLg = {}, need = [0, 4, 2][cellsLg % 3];
+    if (cellsLg > 3) for (var pk = p.more.length - 1; pk >= 0 && need > 0; pk--)
+      if (!isWide(p.more[pk])) { pairLg[pk] = 1; need--; }
+    var cells = p.more.map(function(f, k){
+      var fill = (k === fillAt ? ' proj-more__item--fill-sm' : '') + (pairLg[k] ? ' proj-more__item--pair-lg' : '');
+      if (/\.mp4$/i.test(f)){
+        var still = vdir + f.replace(/\.mp4$/i, '.webp');
+        /* a -wide clip stays landscape and spans two columns */
+        var wide = isWide(f);
+        return '<figure class="proj-more__item proj-more__item--clip' + (wide ? ' proj-more__item--wide' : '') + fill + '" data-reveal="up">'
+          + '<video muted loop playsinline preload="none" width="' + (wide ? 960 : 600) + '" height="' + (wide ? 540 : 800) + '" poster="' + still + '">'
+          + '<source src="' + vdir + f + '" type="video/mp4"></video></figure>';
+      }
+      return '<figure class="proj-more__item' + fill + '" data-reveal="up">'
+        + '<img src="' + work(q, f) + '" alt="' + p.title + '" loading="lazy" decoding="async" width="1240" height="1550">'
+        + '</figure>';
+    }).join('');
+    var more = document.createElement('section');
+    more.className = 'proj-sec proj-more';
+    more.innerHTML =
+      '<div class="proj-sec__text wrap">'
+      + '<p class="label section__kick" data-reveal="up">'
+      +   '<span class="proj-sec__num">' + ('0' + (SECTIONS.length + 1)).slice(-2) + '</span>Gallery'
+      + '</p></div>'
+      + '<div class="proj-more__grid">' + cells + '</div>';
+    wireMissing(more);
+    fadeIn(more);
+    body.appendChild(more);
+    wireClips(more);
+  }
+
   /* ---- the live site ------------------------------------------------
      Only where there is one. A case study for a site you cannot open is
      a dead end, and the visitor most likely to click it is the one most
@@ -2818,7 +2929,9 @@ function fitHeadlines(){
    full-size copies is five downloads nobody asked for.
    ========================================================== */
 function initLightbox(){
-  var shots = $$('#projHero, #projBody img');
+  /* the hero and the chapter photographs; the gallery at the foot
+     (.proj-more) is browsed in place and does not open full screen */
+  var shots = $$('#projHero, #projBody .proj-sec:not(.proj-more) img');
   if (!shots.length) return;
 
   var box = document.createElement('div');
