@@ -201,7 +201,7 @@ var PROJECTS = [
     ] },
 
   { title:'Casper Go', cat:['Branding','Content Creation','Social Media'], year:'',
-    more:['bag-tour.mp4', 'more-02.webp', 'more-01.webp', 'sauce.mp4'],
+    more:['bag-tour.mp4', 'more-02.webp', 'more-01.webp'],
     intro:'Casper Go is a food delivery service. We created its brand identity, packaging and '
     + 'illustrated brand world, and manage its content and social media.',
     sections:[
