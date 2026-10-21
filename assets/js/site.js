@@ -2422,7 +2422,8 @@ function initProject(){
   next.href = projectHref(n);
   document.getElementById('nextTitle').textContent = PROJECTS[n].title;
 
-  initLightbox();
+  /* no full-screen viewer: photographs stay in the page (initLightbox is
+     kept, unused, should it ever be wanted back) */
   initDistort();
   fitHeadlines();
 }

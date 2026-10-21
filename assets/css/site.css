@@ -1784,8 +1784,6 @@ textarea.field__input{ resize:vertical; min-height:110px; }
   margin:0; opacity:.6;
 }
 /* the source images advertise themselves */
-.proj-sec img, .proj-hero img{ cursor:zoom-in; }
-.proj-more img{ cursor:default; }
 body.lightbox-open{ overflow:hidden; }
 
 @media (max-width:640px){
