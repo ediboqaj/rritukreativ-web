@@ -8,8 +8,8 @@ Prepare photos and videos for a project's gallery.
 is made web-ready and written where the site looks for it:
 
   photo (jpg, png, webp, heic is not supported)
-      cropped to 4:5 around --focus, 1240x1550, WebP q80
-      -> assets/img/work/<slug>/more-NN.webp           (~150-300KB)
+      cropped to 4:5 around --focus, 960x1200, WebP q80
+      -> assets/img/work/<slug>/more-NN.webp           (~80-200KB)
       and the same photo cut 3:4 for the homepage cards, so it can come
       up there too (set `cards:` on the client in index.html to the
       highest NN):
@@ -86,11 +86,12 @@ def photo(slug, src, focus):
     os.makedirs(folder, exist_ok=True)
     im = Image.open(src).convert('RGB')
     x, y, w, h = crop_box(im.width, im.height, 4 / 5, focus)
-    im = im.crop((x, y, x + w, y + h)).resize((1240, 1550), Image.LANCZOS)
+    im = im.crop((x, y, x + w, y + h)).resize((1240, 1550), Image.LANCZOS)  # card cuts come from this size
     nn = next_more(folder)
     name = 'more-%02d.webp' % nn
     out = os.path.join(folder, name)
-    im.save(out, 'WEBP', quality=80, method=6)
+    # the gallery shows it at most ~650px wide and never full screen, so 960 is plenty
+    im.resize((960, 1200), Image.LANCZOS).save(out, 'WEBP', quality=80, method=6)
     # the homepage card cut: 3:4 from the 4:5, full height
     cw = round(im.height * 3 / 4); x = (im.width - cw) // 2
     card = im.crop((x, 0, x + cw, im.height))

@@ -1316,13 +1316,16 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
   var PROJECTS = [
     { title:'Hotel Centrum',        cat:'Branding, Content Creation, Social Media', cards:12 },
     { title:'Restaurant Centrum',   cat:'Branding, Content Creation, Social Media', cards:11 },
-    { title:'Utopia Rooftop',       cat:'Branding, Content Creation, Social Media', cards:5 },
+    { title:'Utopia Rooftop',       cat:'Branding, Content Creation, Social Media', cards:5,
+      video:['assets/video/utopia-rooftop/flowers.mp4', 'assets/video/utopia-rooftop/cocktail.mp4'] },
     { title:'Nook95',               cat:'Content Creation, Social Media',
       /* card-01 .. card-14 join the three thumbs (see CARD PHOTOS) */
       cards:14,
       video:['assets/video/nook95/ice-coffee.mp4', 'assets/video/nook95/quesadilla.mp4'] },
-    { title:'Casper Go',            cat:'Branding, Content Creation, Social Media' },
-    { title:'Sunna Collection',     cat:'Content Creation, Social Media', cards:9 },
+    { title:'Casper Go',            cat:'Branding, Content Creation, Social Media', cards:2,
+      video:['assets/video/casper-go/sauce.mp4', 'assets/video/casper-go/bag-tour.mp4'] },
+    { title:'Sunna Collection',     cat:'Content Creation, Social Media', cards:9,
+      video:['assets/video/sunna-collection/new-collection.mp4', 'assets/video/sunna-collection/rack.mp4', 'assets/video/sunna-collection/red-phone.mp4'] },
     { title:'Selita Resto Bar', slug:'selita', cat:'Content Creation, Social Media',
       cards:12,
       /* short loops, 600x800, silent; see CARD VIDEO */
@@ -1330,7 +1333,8 @@ html.smooth-scroll{ scroll-behavior:auto !important; }
     { title:'TwinRims',             cat:'Web Design', cards:12 },
     { title:'BauVision Sanierung',  cat:'Web Design' },
     { title:'VAS Office',           cat:'Web Design', cards:18 },
-    { title:'INKfection Tattoo',     cat:'Branding, Video, Content Creation, Social Media', cards:4 }
+    { title:'INKfection Tattoo',     cat:'Branding, Video, Content Creation, Social Media', cards:4,
+      video:['assets/video/inkfection-tattoo/horse.mp4', 'assets/video/inkfection-tattoo/forest-sleeve.mp4', 'assets/video/inkfection-tattoo/back-piece.mp4'] }
   ];
   /* the foot of the stage says how much work is in the ring */
   (function(){ var n = document.getElementById('stageCount'); if (n) n.textContent = PROJECTS.length; })();

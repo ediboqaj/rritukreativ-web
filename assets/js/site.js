@@ -158,7 +158,8 @@ var PROJECTS = [
     ] },
 
   { title:'Utopia Rooftop', group:'centrum', cat:['Branding','Web Design','Content Creation','Social Media'], year:'',
-    more:['more-01.webp', 'more-02.webp', 'more-03.webp', 'more-04.webp', 'more-05.webp'],
+    more:['retro-tv-wide.mp4', 'more-01.webp', 'more-02.webp', 'cocktail.mp4', 'more-03.webp',
+          'more-04.webp', 'flowers.mp4', 'more-05.webp'],
     url:'https://utopia-rooftop.com/',
     intro:'Utopia is the rooftop bar on the third floor of Hotel Centrum, overlooking Prizren’s old'
     + ' town. We delivered its brand identity, printed menu, website with table reservations, '
@@ -200,6 +201,7 @@ var PROJECTS = [
     ] },
 
   { title:'Casper Go', cat:['Branding','Content Creation','Social Media'], year:'',
+    more:['bag-tour.mp4', 'more-02.webp', 'more-01.webp', 'sauce.mp4'],
     intro:'Casper Go is a food delivery service. We created its brand identity, packaging and '
     + 'illustrated brand world, and manage its content and social media.',
     sections:[
@@ -217,8 +219,9 @@ var PROJECTS = [
     ] },
 
   { title:'Sunna Collection', cat:['Content Creation','Social Media'], year:'',
-    more:['more-01.webp', 'more-02.webp', 'more-03.webp', 'more-04.webp', 'more-05.webp',
-          'more-06.webp', 'more-07.webp', 'more-08.webp', 'more-09.webp'],
+    more:['new-collection.mp4', 'more-01.webp', 'more-02.webp', 'more-03.webp', 'rack.mp4',
+          'more-04.webp', 'more-05.webp', 'more-06.webp', 'red-phone.mp4', 'more-07.webp',
+          'more-08.webp', 'more-09.webp'],
     intro:'Sunna Collection designs evening and bridal wear. We lead its photography and social '
     + 'media management.',
     sections:[
@@ -315,7 +318,8 @@ var PROJECTS = [
     ] },
 
   { title:'INKfection Tattoo',
-    more:['more-01.webp', 'more-02.webp', 'more-03.webp', 'more-04.webp'],
+    more:['horse.mp4', 'more-01.webp', 'more-02.webp', 'forest-sleeve.mp4', 'more-03.webp',
+          'more-04.webp', 'back-piece.mp4'],
     cat:['Branding','Web Design','Video','Content Creation','Social Media'], year:'',
     url:'https://inkfectiontatto.com/',
     intro:'INKfection is a tattoo studio at Shadervan in Prizren, specialising in custom work, '
@@ -2343,7 +2347,7 @@ function initProject(){
           + '<source src="' + vdir + f + '" type="video/mp4"></video></figure>';
       }
       return '<figure class="proj-more__item' + fill + '" data-reveal="up">'
-        + '<img src="' + work(q, f) + '" alt="' + p.title + '" loading="lazy" decoding="async" width="1240" height="1550">'
+        + '<img src="' + work(q, f) + '" alt="' + p.title + '" loading="lazy" decoding="async" width="960" height="1200">'
         + '</figure>';
     }).join('');
     var more = document.createElement('section');
