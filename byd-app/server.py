@@ -9,7 +9,7 @@ from pathlib import Path
 
 from aiohttp import web
 
-from cars import COMMANDS, NEEDS_PIN, CarError, DemoCar, RealCar
+from cars import COMMANDS, NEEDS_PIN, CarError, DemoCar, OverdriveCar, RealCar
 
 HERE = Path(__file__).parent
 STATIC = HERE / "static"
@@ -173,12 +173,20 @@ def main():
     load_env()
     env = os.environ.get
     mode = env("CAR_MODE", "demo")
-    if mode not in ("demo", "byd"):
-        raise SystemExit("CAR_MODE must be demo or byd.")
+    if mode not in ("demo", "overdrive", "byd"):
+        raise SystemExit("CAR_MODE must be demo, overdrive or byd.")
     insecure = env("APP_INSECURE_HTTP") == "1"
-    if insecure and mode == "byd":
+    if insecure and mode != "demo":
         raise SystemExit("APP_INSECURE_HTTP is for the demo only. Use HTTPS with a real car.")
-    car = RealCar() if mode == "byd" else DemoCar()
+    try:
+        car = {
+            "demo": DemoCar,
+            "byd": RealCar,
+            "overdrive": lambda: OverdriveCar(env("OVERDRIVE_URL", ""), env("OVERDRIVE_CODE", ""),
+                                              env("CAR_NAME") or "Sea Lion 07"),
+        }[mode]()
+    except CarError as error:
+        raise SystemExit(str(error)) from None
     app = make_app(car, env("APP_PASSWORD", ""), env("APP_PIN", ""), https=not insecure)
     # No access log: it would add nothing useful and record when you use the car.
     web.run_app(app, host=env("HOST") or "127.0.0.1", port=int(env("PORT") or 8080), access_log=None)

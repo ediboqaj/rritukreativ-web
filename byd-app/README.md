@@ -4,14 +4,21 @@ A private phone app for a BYD Sealion 7 (Sealion 07). It shows battery, range, t
 charging and location, and can lock, unlock, heat or cool, sound the horn, flash the lights, vent
 the windows, open the trunk and start charging.
 
-    Phone → server.py (yours) → BYD cloud → car
+There are two ways to reach a real car. **Which one depends on where the car was sold.**
 
-BYD has no public API for this. The app uses [pyBYD](https://pypi.org/project/pybyd/), an
-unofficial library. BYD can change or block it at any time, and using it may breach their terms.
-Keep the official app and your key with you.
+| Car | Setting | Path |
+|---|---|---|
+| Built for China, imported | `CAR_MODE=overdrive` | Phone → your server → OverDrive on the car's screen |
+| Sold in Europe or elsewhere outside China | `CAR_MODE=byd` | Phone → your server → BYD's cloud → car |
 
-**Tested so far:** the simulated car, and the real-car code against fake replies. It has not yet
-been run against a real car.
+An imported Chinese car isn't registered with BYD's overseas cloud, so the second way can't work for it.
+
+Neither way is official. [OverDrive](https://github.com/yash-srivastava/Overdrive-release) is an open-source
+app for BYD screens, and [pyBYD](https://pypi.org/project/pybyd/) is an unofficial library. Either can stop
+working after a BYD update, and using them may affect your warranty. Always carry your key.
+
+**Tested so far:** the simulated car, and both real-car modes against stand-ins built from the source code of
+OverDrive (25 December 2026) and pyBYD 0.0.98. Neither has been run against a real car yet.
 
 ## Try it with the simulated car
 
@@ -24,7 +31,28 @@ Needs Python 3.11 or newer.
 
 Open http://localhost:8080. (In Safari, set `APP_INSECURE_HTTP=1` for the demo.)
 
-## Connect the real car
+## Connect an imported Chinese car
+
+You need internet in the car that stays on while it is parked. The car's Chinese SIM may not work in Europe;
+a phone hotspot leaves with you, so use a 4G router or a local SIM in a USB modem.
+
+1. **Install OverDrive on the car's screen** by following its
+   [setup guide](https://www.overdrive.qd.je/guide/). It needs Wireless ADB, which some BYD software versions
+   block. Do this parked, and don't update or change the car's own software for it.
+2. **Test it on its own first.** Open its dashboard from your phone on the same Wi-Fi. If it can't read the car
+   or lock it there, this app can't either.
+3. **Turn on Tailscale** in OverDrive and install Tailscale on your server and phone, all with one account. Don't
+   use the public tunnels (Cloudflared, Zrok) for this.
+4. In `.env`, set `CAR_MODE=overdrive`, `OVERDRIVE_URL` (the car's Tailscale address with port 8080) and
+   `OVERDRIVE_CODE` (the access code OverDrive shows). Restart `server.py`.
+5. Stand next to the car with the key in your hand. Compare the battery, range and lock state first, then try
+   flash, lock and unlock.
+6. Switch the car off, wait an hour and try again. This shows whether your car keeps OverDrive reachable while
+   parked. Check the 12 V battery over the first few days: staying awake uses it.
+
+Not available this way: starting a charge, because OverDrive does that through BYD's cloud.
+
+## Connect a car sold outside China
 
 1. Create a second BYD account and share the car with it from your main one. Two apps on one
    account sign each other out.

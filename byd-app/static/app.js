@@ -74,6 +74,9 @@ function show() {
   const power = [car.charge_kw > 0 && `${car.charge_kw} kW`, car.minutes_to_full > 0 && `${duration(car.minutes_to_full)} left`].filter(Boolean);
   text("charge-state", car.charging ? ["Charging", ...power].join(", ") : either(car.plugged_in, "Plugged in, not charging", "Not plugged in"));
   $("bar").style.width = `${car.battery ?? 0}%`;
+  $("charge").hidden = !car.can_start_charging;
+  text("charge-hint", car.can_start_charging ? "BYD can't stop a charge remotely. Unlock the car to unplug it."
+    : "Charging starts when you plug in. Starting or stopping it from here isn't possible.");
   text("charge", busy === "charge_start" ? "Starting…" : "Start charging");
 
   text("windows-state", either(car.windows_open, "Open", "Closed"));

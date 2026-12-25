@@ -2,7 +2,7 @@
 // A simulated car inside the browser, so the interface can be tried without a server.
 {
 const car = {
-  demo: true, controls: true, name: "Sealion 7", battery: 72, range_km: 338, odometer_km: 12480,
+  demo: true, controls: true, can_start_charging: true, name: "Sealion 7", battery: 72, range_km: 338, odometer_km: 12480,
   locked: true, climate_on: false, target_temp: 21, inside_temp: 14, outside_temp: 6,
   plugged_in: true, charging: false, charge_kw: null, minutes_to_full: null,
   windows_open: false, trunk_open: false, doors_open: false, tyres: [2.5, 2.5, 2.6, 2.6], tyre_unit: "bar",
