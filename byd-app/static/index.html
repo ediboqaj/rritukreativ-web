@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Sealion 7</title>
+<meta name="theme-color" content="#0b5f6b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sealion 7">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<form id="login" class="login" hidden>
+  <h1>My Sealion 7</h1>
+  <label for="password">App password</label>
+  <input id="password" type="password" autocomplete="current-password" required>
+  <p id="login-error" class="error" role="alert"></p>
+  <button class="main">Sign in</button>
+</form>
+
+<main id="app" hidden>
+  <section class="stage" aria-label="Car status">
+    <header>
+      <div>
+        <h1 id="name">Sealion 7</h1>
+        <p id="updated">Loading…</p>
+      </div>
+      <button id="refresh" class="round" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg></button>
+    </header>
+
+    <div class="charge">
+      <p><strong id="battery">–</strong><span>battery</span></p>
+      <p><strong id="range">–</strong><span>range</span></p>
+    </div>
+
+    <div class="carwrap">
+      <svg id="car" viewBox="0 0 240 470" role="img" aria-label="The car seen from above">
+        <defs>
+          <linearGradient id="paint" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#eef3f3"/><stop offset="1" stop-color="#c3d3d5"/></linearGradient>
+          <linearGradient id="glass" x1="0" x2="1" y2="1"><stop offset="0" stop-color="#29474f"/><stop offset="1" stop-color="#10252b"/></linearGradient>
+        </defs>
+        <path fill="#074852" d="M56 60C60 28 90 26 134 26s76 6 78 40l4 330c-1 40-24 56-82 56s-80-14-82-54z"/>
+        <g fill="#13262b"><rect x="27" y="82" width="16" height="62" rx="6"/><rect x="197" y="82" width="16" height="62" rx="6"/><rect x="27" y="326" width="16" height="66" rx="6"/><rect x="197" y="326" width="16" height="66" rx="6"/></g>
+        <path fill="url(#paint)" d="M34 168c-14-2-22 4-22 12 8 4 16 4 24 2zM206 168c14-2 22 4 22 12-8 4-16 4-24 2z"/>
+        <path fill="url(#paint)" d="M120 12c44 0 72 10 80 44 5 24 5 62 3 104-2 50-2 104 1 160 2 44 2 74-6 98-8 26-34 36-78 36s-70-10-78-36c-8-24-8-54-6-98 3-56 3-110 1-160-2-42-2-80 3-104 8-34 36-44 80-44z"/>
+        <path fill="none" stroke="#a9bfc2" stroke-width="2" d="M66 34c6 40 2 76-6 104M174 34c-6 40-2 76 6 104M92 26c4 36 4 70 0 98M148 26c-4 36-4 70 0 98"/>
+        <path fill="#fff" stroke="#8fb0b5" d="M46 60c2-20 12-30 28-36-4 14-12 26-28 36zM194 60c-2-20-12-30-28-36 4 14 12 26 28 36z"/>
+        <path fill="url(#glass)" d="M54 158c20-18 42-22 66-22s46 4 66 22c-4 18-8 28-14 38-32-8-72-8-104 0-6-10-10-20-14-38z"/>
+        <path fill="url(#glass)" d="M70 206c32-7 68-7 100 0 3 44 3 88 0 134-32 5-68 5-100 0-3-46-3-90 0-134z"/>
+        <path fill="none" stroke="#3f6771" stroke-width="2" d="M68 272h104"/>
+        <path id="trunk" d="M66 354c36 5 72 5 108 0 6 20 10 36 14 52-40 10-96 10-136 0 4-16 8-32 14-52z"/>
+        <g class="win"><path d="M48 172c6 10 10 20 13 32v58H47c0-32 0-62 1-90z"/><path d="M192 172c-6 10-10 20-13 32v58h14c0-32 0-62-1-90z"/><path d="M47 270h14v66c-3 10-7 18-13 26-1-30-1-62-1-92z"/><path d="M193 270h-14v66c3 10 7 18 13 26 1-30 1-62 1-92z"/></g>
+        <path fill="none" stroke="#d9303a" stroke-width="7" stroke-linecap="round" d="M48 426c40 14 104 14 144 0"/>
+      </svg>
+      <dl id="tyres" aria-label="Tyre pressure"></dl>
+    </div>
+    <p id="facts"></p>
+  </section>
+
+  <div class="sheet">
+    <p id="notice" class="notice" role="status" hidden></p>
+
+    <section class="lockrow">
+      <button id="lock" class="lock" disabled><svg viewBox="0 0 24 24"><path id="shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/><rect x="5" y="11" width="14" height="9" rx="2"/></svg><span><b id="lock-state">–</b><small id="lock-action">Checking</small></span></button>
+      <button data-cmd="find" disabled><svg viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4v-13l-5 4zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg>Horn</button>
+      <button data-cmd="flash" disabled><svg viewBox="0 0 24 24"><path d="M11 6c-5 0-8 3-8 6s3 6 8 6c2-4 2-8 0-12zM15 7l6-1M15.500 12H21M15 17l6 1"/></svg>Lights</button>
+    </section>
+
+    <section>
+      <h2>Climate</h2>
+      <p id="climate-state" class="state">–</p>
+      <div class="stepper">
+        <button id="cooler" class="round" aria-label="Lower temperature"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <output id="target">21°</output>
+        <button id="warmer" class="round" aria-label="Raise temperature"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+      </div>
+      <fieldset id="minutes"><legend>Run for (minutes)</legend></fieldset>
+      <button id="climate" class="main" disabled>Start climate</button>
+    </section>
+
+    <section>
+      <h2>Charging</h2>
+      <p id="charge-state" class="state">–</p>
+      <div class="bar"><i id="bar"></i></div>
+      <button id="charge" data-cmd="charge_start" class="main" disabled>Start charging</button>
+      <p class="hint">BYD can't stop a charge remotely. Unlock the car to unplug it.</p>
+    </section>
+
+    <section>
+      <h2>Openings</h2>
+      <div class="line"><span>Windows<small id="windows-state">–</small></span><button id="windows" disabled>Vent</button></div>
+      <div class="line"><span>Trunk<small id="trunk-state">–</small></span><button id="trunk-button" disabled>Open</button></div>
+      <div class="line"><span>Doors<small id="doors-state">–</small></span></div>
+    </section>
+
+    <section>
+      <h2>Location</h2>
+      <p id="place" class="state">–</p>
+      <a id="map" class="main" target="_blank" rel="noopener noreferrer" hidden>Open in Maps</a>
+    </section>
+
+    <button id="logout" class="quiet">Sign out</button>
+  </div>
+</main>
+
+<dialog id="ask" aria-labelledby="ask-title">
+  <form id="ask-form">
+    <h2 id="ask-title"></h2>
+    <p id="ask-text"></p>
+    <label for="pin">App PIN</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" required>
+    <p id="ask-error" class="error" role="alert"></p>
+    <div class="pair"><button type="button" id="ask-cancel">Cancel</button><button id="ask-ok" class="main"></button></div>
+  </form>
+</dialog>
+<p id="toast" role="status" hidden></p>
+
+<script src="app.js"></script>
+</body>
+</html>
